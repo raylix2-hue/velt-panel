@@ -23,7 +23,7 @@
 
   <!-- 1. APERCU -->
   <section x-show="tab === 'overview'" class="space-y-4">
-    <div class="altare-card overflow-hidden">
+    <div class="velt-card overflow-hidden">
       <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-white/[0.08]">
         <div class="p-4 sm:p-5">
           <div class="text-xs text-zinc-400">Comptes</div>
@@ -54,7 +54,7 @@
     <input type="text" x-model="userSearch" placeholder="Rechercher pseudo ou email..."
            class="w-full sm:max-w-xs px-3 py-2 text-sm rounded-md bg-[#0d0d0f] border border-white/[0.1] text-white">
 
-    <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
+    <div class="velt-card divide-y divide-white/[0.06] overflow-hidden">
       <template x-for="u in filteredUsers()" :key="u.id">
         <div class="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
@@ -79,7 +79,7 @@
 
   <!-- 3. SERVEURS -->
   <section x-show="tab === 'servers'" style="display:none;" class="space-y-3">
-    <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
+    <div class="velt-card divide-y divide-white/[0.06] overflow-hidden">
       <template x-for="s in servers" :key="s.identifier">
         <div class="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
@@ -104,7 +104,7 @@
 
   <!-- 4. AFK & ECONOMIE -->
   <section x-show="tab === 'afk'" style="display:none;" class="space-y-4">
-    <div class="altare-card p-4 sm:p-5 space-y-4 max-w-xl">
+    <div class="velt-card p-4 sm:p-5 space-y-4 max-w-xl">
       <div class="flex items-center justify-between">
         <span class="text-sm font-medium text-white">AFK actif</span>
         <input type="checkbox" x-model="afk.enabled" class="w-4 h-4 accent-orange-500">
@@ -124,7 +124,7 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button type="button" @click="saveAfk()" class="px-4 py-2 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer</button>
+        <button type="button" @click="saveAfk()" class="px-4 py-2 rounded-md text-xs font-medium text-white" style="background: var(--velt-accent)">Enregistrer</button>
         <button type="button" @click="clearAfk()" class="px-3 py-2 rounded-md bg-[#18181b] border border-white/[0.08] text-xs text-zinc-300">Vider sessions (<span x-text="afkSessions"></span>)</button>
       </div>
     </div>
@@ -134,7 +134,7 @@
   <section x-show="tab === 'themes'" style="display:none;" class="space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       <template x-for="th in themes" :key="th.id">
-        <div class="altare-card p-4 flex flex-col justify-between gap-3">
+        <div class="velt-card p-4 flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-white truncate" x-text="th.name"></span>
@@ -149,14 +149,14 @@
                     x-text="activeThemeId === th.id ? 'Actif' : 'Appliquer'"></button>
             <button type="button" @click="openEditTheme(th)" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-300">Modifier</button>
             <a :href="`/api/admin/themes/${th.id}/export`" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-300" title="Exporter JSON">↓</a>
-            <button type="button" x-show="th.id !== 'altare-orange'" @click="deleteTheme(th)" class="px-2 py-1.5 rounded-md bg-red-500/10 border border-red-500/25 text-red-400 text-xs" title="Supprimer">×</button>
+            <button type="button" x-show="th.id !== 'velt-obsidian'" @click="deleteTheme(th)" class="px-2 py-1.5 rounded-md bg-red-500/10 border border-red-500/25 text-red-400 text-xs" title="Supprimer">×</button>
           </div>
         </div>
       </template>
     </div>
 
     <!-- Inline Theme Editor -->
-    <div x-show="editingTheme" style="display:none;" class="altare-card p-4 space-y-3 max-w-2xl border-orange-500/30">
+    <div x-show="editingTheme" style="display:none;" class="velt-card p-4 space-y-3 max-w-2xl border-orange-500/30">
       <div class="flex items-center justify-between">
         <span class="text-sm font-semibold text-white">Modifier le thème</span>
         <button type="button" @click="editingTheme = null" class="text-xs text-zinc-400 hover:text-white">Fermer</button>
@@ -179,12 +179,12 @@
         <label class="space-y-1"><span class="text-zinc-500">Carte</span><input type="color" x-model="editingTheme.colors.card" class="h-8 w-full rounded bg-transparent border border-white/10"></label>
         <label class="space-y-1"><span class="text-zinc-500">Accent</span><input type="color" x-model="editingTheme.colors.accent" class="h-8 w-full rounded bg-transparent border border-white/10"></label>
       </div>
-      <button type="button" @click="saveEditTheme()" class="px-4 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer & appliquer</button>
+      <button type="button" @click="saveEditTheme()" class="px-4 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--velt-accent)">Enregistrer & appliquer</button>
     </div>
 
     <!-- Create or Import Theme -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <div class="altare-card p-4 space-y-3">
+      <div class="velt-card p-4 space-y-3">
         <div class="text-sm font-medium text-white">Nouveau thème</div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <input type="text" x-model="newTheme.name" placeholder="Nom" class="col-span-2 px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
@@ -196,10 +196,10 @@
             <option value="12px">12px</option>
           </select>
         </div>
-        <button type="button" @click="createTheme()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Créer</button>
+        <button type="button" @click="createTheme()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--velt-accent)">Créer</button>
       </div>
 
-      <div class="altare-card p-4 space-y-2.5">
+      <div class="velt-card p-4 space-y-2.5">
         <div class="text-sm font-medium text-white">Importer un thème (JSON)</div>
         <textarea x-model="importThemeJson" rows="2" placeholder='{"id":"mon-theme","name":"Mon Thème","colors":{"accent":"#3b82f6"}}' class="w-full px-3 py-1.5 text-xs font-mono rounded-md bg-[#09090b] border border-white/[0.1] text-white"></textarea>
         <button type="button" @click="importTheme()" class="px-3.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.1] text-xs font-medium text-white">Importer</button>
@@ -209,7 +209,7 @@
 
   <!-- 6. PLUGINS COMMUNAUTAIRES -->
   <section x-show="tab === 'plugins'" style="display:none;" class="space-y-4">
-    <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
+    <div class="velt-card divide-y divide-white/[0.06] overflow-hidden">
       <template x-for="p in plugins" :key="p.id">
         <div class="p-3.5 sm:px-4 space-y-3">
           <div class="flex items-center justify-between gap-3">
@@ -254,7 +254,7 @@
               </template>
             </div>
             <div class="flex items-center gap-2 pt-1">
-              <button type="button" @click="savePluginConfig(p)" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer</button>
+              <button type="button" @click="savePluginConfig(p)" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--velt-accent)">Enregistrer</button>
               <button type="button" @click="editingPluginId = null" class="px-2.5 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white">Fermer</button>
             </div>
           </div>
@@ -264,17 +264,17 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <div class="altare-card p-4 space-y-3">
+      <div class="velt-card p-4 space-y-3">
         <div class="text-sm font-medium text-white">Créer un plugin</div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input type="text" x-model="newPlugin.name" placeholder="Nom" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
           <input type="text" x-model="newPlugin.ui.badge" placeholder="Badge" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
           <input type="text" x-model="newPlugin.ui.message" placeholder="Message" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
         </div>
-        <button type="button" @click="createPlugin()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Installer</button>
+        <button type="button" @click="createPlugin()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--velt-accent)">Installer</button>
       </div>
 
-      <div class="altare-card p-4 space-y-2.5">
+      <div class="velt-card p-4 space-y-2.5">
         <div class="text-sm font-medium text-white">Importer un plugin (JSON)</div>
         <textarea x-model="importPluginJson" rows="2" placeholder='{"id":"mon-plugin","name":"Mon Plugin","ui":{"badge":"NEW","message":"Hello"}}' class="w-full px-3 py-1.5 text-xs font-mono rounded-md bg-[#09090b] border border-white/[0.1] text-white"></textarea>
         <button type="button" @click="importPlugin()" class="px-3.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.1] text-xs font-medium text-white">Importer</button>
@@ -284,7 +284,7 @@
 
   <!-- 7. CONFIG / BRANDING -->
   <section x-show="tab === 'config'" style="display:none;" class="space-y-4">
-    <div class="altare-card p-4 sm:p-5 space-y-3 max-w-xl">
+    <div class="velt-card p-4 sm:p-5 space-y-3 max-w-xl">
       <div>
         <label class="block text-xs text-zinc-400 mb-1">Nom du panel</label>
         <input type="text" x-model="branding.name" class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
@@ -303,13 +303,13 @@
           <input type="color" x-model="branding.accentColor" class="w-full h-9 rounded bg-transparent border border-white/10">
         </div>
       </div>
-      <button type="button" @click="saveBranding()" class="px-4 py-2 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer</button>
+      <button type="button" @click="saveBranding()" class="px-4 py-2 rounded-md text-xs font-medium text-white" style="background: var(--velt-accent)">Enregistrer</button>
     </div>
   </section>
 
   <!-- 8. DOCS -->
   <section x-show="tab === 'docs'" style="display:none;" class="space-y-3 max-w-2xl">
-    <div class="altare-card p-4 space-y-2 text-xs text-zinc-300">
+    <div class="velt-card p-4 space-y-2 text-xs text-zinc-300">
       <div class="text-sm font-semibold text-white">Thèmes (<code class="font-mono text-orange-400">extensions/themes/*.json</code>)</div>
       <pre class="p-3 rounded-md bg-[#09090b] border border-white/[0.06] font-mono text-[11px] overflow-x-auto text-zinc-300">{
   "id": "mon-theme",
@@ -321,7 +321,7 @@
 }</pre>
     </div>
 
-    <div class="altare-card p-4 space-y-2 text-xs text-zinc-300">
+    <div class="velt-card p-4 space-y-2 text-xs text-zinc-300">
       <div class="text-sm font-semibold text-white">Plugins (<code class="font-mono text-orange-400">extensions/plugins/&lt;id&gt;/plugin.json</code>)</div>
       <pre class="p-3 rounded-md bg-[#09090b] border border-white/[0.06] font-mono text-[11px] overflow-x-auto text-zinc-300">{
   "id": "mon-plugin",
@@ -348,7 +348,7 @@ function adminApp() {
     afk: { enabled: true, coins: 1, every: 60, daily: 150 },
     afkSessions: 0,
     themes: [],
-    activeThemeId: 'altare-orange',
+    activeThemeId: 'velt-obsidian',
     plugins: [],
     branding: { name: '', logoUrl: '', currency: 'HCoins', accentColor: '#ea580c' },
     newTheme: { name: '', colors: { bg: '#09090b', surface: '#111113', card: '#0d0d0f', accent: '#3b82f6' }, radius: '8px' },

@@ -1,4 +1,4 @@
-# Heliactyl Next — Altare Edition
+# Velt Panel
 
 Panel cloud & Pterodactyl minimaliste (mobile + desktop), avec :
 - **Assistant `/setup`** au premier lancement (nom, logo, couleur, compte admin, mode démo ou Pterodactyl réel).

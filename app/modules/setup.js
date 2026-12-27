@@ -6,7 +6,7 @@
  *  /_/ /_/\___/_/_/\__,_/\___/\__/\__, /_/
  *                               /____/
  *
- *   First-Run Setup Wizard Module (Altare Edition)
+ *   First-Run Setup Wizard Module (Velt)
  */
 
 const heliactylModule = {

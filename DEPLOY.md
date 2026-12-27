@@ -1,6 +1,6 @@
-# Heliactyl Next — Édition Altare (Mobile-First)
+# Velt Panel (Mobile-First)
 
-Refonte mobile-first de **Heliactyl Next (`3.2.1-beta.1`)** inspirée de l'esthétique sombre minimaliste de `console.altare.gg`, avec backend de démonstration local réactif optionnel.
+Refonte mobile-first de **Heliactyl Next (`3.2.1-beta.1`)** avec backend de démonstration local réactif optionnel.
 
 ## Assistant de première installation (`/setup`)
 
@@ -37,12 +37,12 @@ npm start
 4. Lancez via Node.js (`npm start`) ou Docker :
 
 ```bash
-docker build -t heliactyl-next-altare .
-docker run -d -p 3000:3000 -v $(pwd)/config.toml:/app/config.toml -v $(pwd)/storage:/app/storage heliactyl-next-altare
+docker build -t velt-panel .
+docker run -d -p 3000:3000 -v $(pwd)/config.toml:/app/config.toml -v $(pwd)/storage:/app/storage velt-panel
 ```
 
 ## Ce qui a été ajouté / modifié
 
-- Interface mobile-first Altare : `top.ejs`, `bottom.ejs`, `dashboard.ejs`, `servers.ejs`, `server/manage.ejs`, `wallet.ejs`, `store.ejs`, `auth/auth.ejs`, `auth/register.ejs`.
+- Interface mobile-first Velt : `top.ejs`, `bottom.ejs`, `dashboard.ejs`, `servers.ejs`, `server/manage.ejs`, `wallet.ejs`, `store.ejs`, `auth/auth.ejs`, `auth/register.ejs`.
 - Proxy WebSocket local & endpoint `/api/server/:id/resources` dans `app/modules/servers/websocket.js`.
 - Mock Pterodactyl HTTP/WebSocket réactif dans `demo/mock-pterodactyl.js` (commandes `help`, `list`, `tps`, `plugins`, `version`, `save-all`, `say`, `stop`, `restart` clairement marquées `[SIMULÉ]`).

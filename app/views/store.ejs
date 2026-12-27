@@ -18,7 +18,7 @@
 
   <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <!-- RAM -->
-    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+    <div class="velt-card p-5 flex flex-col justify-between gap-4">
       <div>
         <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Mémoire</div>
         <div class="text-xl font-semibold text-white mt-1">+<%= (storeCfg.ram.per / 1024).toFixed(0) %> GiB RAM</div>
@@ -30,7 +30,7 @@
     </div>
 
     <!-- Disk -->
-    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+    <div class="velt-card p-5 flex flex-col justify-between gap-4">
       <div>
         <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Stockage</div>
         <div class="text-xl font-semibold text-white mt-1">+<%= (storeCfg.disk.per / 1024).toFixed(0) %> GiB Disque</div>
@@ -42,7 +42,7 @@
     </div>
 
     <!-- CPU -->
-    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+    <div class="velt-card p-5 flex flex-col justify-between gap-4">
       <div>
         <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Processeur</div>
         <div class="text-xl font-semibold text-white mt-1">+<%= storeCfg.cpu.per %>% CPU</div>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- Slots -->
-    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+    <div class="velt-card p-5 flex flex-col justify-between gap-4">
       <div>
         <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Emplacements</div>
         <div class="text-xl font-semibold text-white mt-1">+<%= storeCfg.servers.per %> Serveur</div>

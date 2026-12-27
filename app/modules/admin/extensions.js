@@ -363,7 +363,7 @@ module.exports.load = async function (router, db) {
   router.get("/admin/extensions", adminOnly, async (_req, res) => {
     const themes = readThemes();
     const plugins = readPlugins();
-    const activeThemeId = (await db.get("active_theme_id")) || "altare-orange";
+    const activeThemeId = (await db.get("active_theme_id")) || "velt-obsidian";
     const pluginStates = (await db.get("plugins_state")) || {};
     const branding = (await db.get("panel_branding")) || null;
     const hydratedPlugins = [];
@@ -424,15 +424,15 @@ module.exports.load = async function (router, db) {
 
   router.post("/admin/themes/delete", adminOnly, async (req, res) => {
     const id = safeId(req.body?.id);
-    if (!id || id === "altare-orange") {
+    if (!id || id === "velt-obsidian") {
       return res.status(400).json({ error: "Le thème par défaut ne peut pas être supprimé." });
     }
     const themePath = path.join(THEMES_DIR, `${id}.json`);
     if (fs.existsSync(themePath)) fs.unlinkSync(themePath);
     const activeThemeId = await db.get("active_theme_id");
     if (activeThemeId === id) {
-      await db.set("active_theme_id", "altare-orange");
-      const fallback = readThemes().find(t => t.id === "altare-orange") || null;
+      await db.set("active_theme_id", "velt-obsidian");
+      const fallback = readThemes().find(t => t.id === "velt-obsidian") || null;
       await db.set("active_theme", fallback);
     }
     res.json({ ok: true });

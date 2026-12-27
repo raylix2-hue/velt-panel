@@ -26,17 +26,17 @@
         %>
         :root {
             color-scheme: dark;
-            --altare-bg: <%= _brandBg %>;
-            --altare-surface: <%= _brandSurface %>;
-            --altare-card: <%= _brandCard %>;
-            --altare-border: rgba(255, 255, 255, 0.08);
-            --altare-orange: <%= _brandAccent %>;
-            --altare-orange-soft: rgba(234, 88, 12, 0.14);
-            --altare-radius: <%= _brandRadius %>;
+            --velt-bg: <%= _brandBg %>;
+            --velt-surface: <%= _brandSurface %>;
+            --velt-card: <%= _brandCard %>;
+            --velt-border: rgba(255, 255, 255, 0.08);
+            --velt-accent: <%= _brandAccent %>;
+            --velt-accent-soft: rgba(234, 88, 12, 0.14);
+            --velt-radius: <%= _brandRadius %>;
         }
         * { box-sizing: border-box; }
         html, body {
-            background-color: var(--altare-bg);
+            background-color: var(--velt-bg);
             color: #f4f4f5;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             margin: 0;
@@ -48,10 +48,10 @@
         .heavy { font-family: 'Inter', system-ui, sans-serif !important; text-transform: none !important; font-weight: 600 !important; letter-spacing: -0.02em; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .altare-card {
-            background-color: var(--altare-card);
-            border: 1px solid var(--altare-border);
-            border-radius: var(--altare-radius);
+        .velt-card {
+            background-color: var(--velt-card);
+            border: 1px solid var(--velt-border);
+            border-radius: var(--velt-radius);
         }
         .status-dot-online {
             background-color: #10b981;
@@ -72,7 +72,7 @@
         .animate-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
 
         /* =========================================================
-           Global Altare Theme Unification for all legacy EJS views
+           Global Velt Theme Unification for all legacy EJS views
            Ensures files, backups, allocations, plugins, settings,
            subusers, create, account, profile, admin, etc. match
            the exact obsidian + accent aesthetic with crisp 8px radii.
@@ -102,8 +102,8 @@
         #application main .bg-white\/\[0\.03\],
         #application main .bg-gray-900\/50,
         #application main .bg-zinc-900\/50 {
-            background-color: var(--altare-card) !important;
-            border-color: var(--altare-border) !important;
+            background-color: var(--velt-card) !important;
+            border-color: var(--velt-border) !important;
         }
         #application main .bg-white\/10,
         #application main .bg-\[\#101017\],
@@ -116,11 +116,11 @@
         #application main .hover\:bg-white\/5:hover {
             background-color: #1a1a1f !important;
         }
-        /* Replace legacy Heliactyl indigo accents with active Altare accent */
+        /* Replace legacy Heliactyl indigo accents with active Velt accent */
         #application main .bg-indigo-500,
         #application main .bg-indigo-600,
         #application main .bg-indigo-700 {
-            background-color: var(--altare-orange) !important;
+            background-color: var(--velt-accent) !important;
             border-color: transparent !important;
             color: #ffffff !important;
         }
@@ -151,15 +151,15 @@
         #application main .ring-indigo-500,
         #application main .focus\:ring-indigo-500:focus,
         #application main .focus\:border-indigo-500:focus {
-            --tw-ring-color: var(--altare-orange) !important;
-            border-color: var(--altare-orange) !important;
+            --tw-ring-color: var(--velt-accent) !important;
+            border-color: var(--velt-accent) !important;
         }
         /* Clean hairline borders */
         #application main .border-white\/5,
         #application main .border-white\/10,
         #application main .border-gray-700,
         #application main .border-gray-800 {
-            border-color: var(--altare-border) !important;
+            border-color: var(--velt-border) !important;
         }
         /* Crisp dark form inputs across all pages */
         #application main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
@@ -173,7 +173,7 @@
         #application main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
         #application main select:focus,
         #application main textarea:focus {
-            border-color: var(--altare-orange) !important;
+            border-color: var(--velt-accent) !important;
             outline: none;
         }
         /* Crisp dark tables (files, backups, subusers, allocations) */
@@ -182,7 +182,7 @@
         }
         #application main thead {
             background-color: #111113;
-            border-bottom: 1px solid var(--altare-border);
+            border-bottom: 1px solid var(--velt-border);
         }
         #application main th {
             color: #a1a1aa;
@@ -234,7 +234,7 @@
     });
   }
 %>
-  <!-- Altare-inspired Sticky Header Shell -->
+  <!-- Velt Sticky Header Shell -->
   <header class="sticky top-0 z-40 w-full bg-[#111113]/95 backdrop-blur-md border-b border-white/[0.08]">
     <!-- Row 1: Brand + Team Switcher | Search + Coins + Bell + Avatar -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
@@ -331,7 +331,7 @@
       </div>
     </div>
 
-    <!-- Row 2: Compact Horizontal Icon + Pill Tabs (Mobile-first like Altare) -->
+    <!-- Row 2: Compact Horizontal Icon + Pill Tabs (Mobile-first) -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
       <% navTabs.forEach((tab) => { const active = tab.match(currentPath); %>
         <a href="<%= tab.href %>"

@@ -78,7 +78,7 @@ function getPlugins() {
 }
 
 async function getActiveThemeCss(db) {
-  const activeId = (await db.get('active_theme_id')) || 'altare-orange';
+  const activeId = (await db.get('active_theme_id')) || 'velt-obsidian';
   const theme = getThemes().find(t => t.id === activeId);
   if (!theme || !theme._hasCss || !theme._dir) return '';
   try {
