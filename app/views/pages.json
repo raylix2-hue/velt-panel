@@ -8,6 +8,7 @@
     },
     "pages": {
         "website": "website/website.ejs",
+        "setup": "setup.ejs",
         "vps": "website/vps.ejs",
         "dashboard": "dashboard.ejs",
         "auth": "auth/auth.ejs",

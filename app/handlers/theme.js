@@ -18,10 +18,12 @@ async function renderData(req, theme, db) {
   let extraresources = userId ? await db.get("extra-" + userId) || { ram: 0, disk: 0, cpu: 0, servers: 0 } : null;
   let coins = settings.api.client.coins.enabled && userId ? await db.get("coins-" + userId) || 0 : null;
   let plesk = userId ? await db.get("plesk-" + userId) || null : null;
+  let branding = (await db.get("panel_branding")) || null;
 
   let renderdata = {
     req,
     settings,
+    branding,
     userinfo,
     packagename: packageId,
     extraresources,

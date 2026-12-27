@@ -79,6 +79,17 @@ async function seed() {
   await db.set('activity_log_demo3srv', [
     { timestamp: new Date(Date.now() - 1000 * 60 * 600).toISOString(), action: 'server:stop', user: 'DemoAdmin', details: '[SIMULÉ] Proxy arrêté' }
   ]);
+  await db.set('setup_completed', true);
+  await db.set('panel_branding', {
+    name: 'Heliactyl Next (Démo)',
+    tagline: 'Panel de démonstration local',
+    logoUrl: '',
+    accentColor: '#ea580c',
+    currency: 'HCoins',
+    timezone: 'Europe/Paris',
+    defaultLocale: 'fr',
+    mode: 'demo'
+  });
 
   await db.close();
   console.log('[SEED DEMO] SQLite database initialized at', DB_PATH);

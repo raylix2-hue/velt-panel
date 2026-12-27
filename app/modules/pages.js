@@ -30,6 +30,15 @@ module.exports.load = async function (router, db) {
         return next();
       }
 
+      // First-run Setup Wizard gate
+      const setupCompleted = Boolean(await db.get("setup_completed"));
+      if (!setupCompleted && req.path !== "/setup") {
+        return res.redirect("/setup");
+      }
+      if (setupCompleted && req.path === "/setup") {
+        return res.redirect(req.session.userinfo ? "/dashboard" : "/auth");
+      }
+
       if (
         req.session.pterodactyl &&
         req.session.pterodactyl.id !==
