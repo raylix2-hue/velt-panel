@@ -16,9 +16,9 @@
 
 <main class="w-full px-3 sm:px-6 py-5 sm:py-8 space-y-5">
   <% if (typeof activePlugins !== 'undefined' && Array.isArray(activePlugins)) { %>
-    <% activePlugins.filter(p => p.slot === 'dashboard_top' && p.ui && p.ui.message).forEach(p => { %>
-      <div class="altare-card px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm">
-        <span class="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/25 text-orange-400 text-[10px] font-semibold shrink-0"><%= p.ui.badge || 'PLUGIN' %></span>
+    <% activePlugins.filter(p => p.slot === 'dashboard_top' && p.ui && p.ui.message).forEach(p => { const pColor = /^#[0-9a-fA-F]{6}$/.test(p.ui.color || '') ? p.ui.color : '#ea580c'; %>
+      <div class="altare-card px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm" style="border-left: 2px solid <%= pColor %>">
+        <span class="px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 text-white" style="background: <%= pColor %>"><%= p.ui.badge || 'PLUGIN' %></span>
         <span class="text-zinc-200 truncate"><%= p.ui.message %></span>
       </div>
     <% }); %>
@@ -158,6 +158,15 @@
       <% } %>
     </div>
   </section>
+
+  <% if (typeof activePlugins !== 'undefined' && Array.isArray(activePlugins)) { %>
+    <% activePlugins.filter(p => p.slot === 'dashboard_bottom' && p.ui && p.ui.message).forEach(p => { const pColor = /^#[0-9a-fA-F]{6}$/.test(p.ui.color || '') ? p.ui.color : '#ea580c'; %>
+      <div class="altare-card px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm" style="border-left: 2px solid <%= pColor %>">
+        <span class="px-2 py-0.5 rounded text-[10px] font-semibold shrink-0 text-white" style="background: <%= pColor %>"><%= p.ui.badge || 'PLUGIN' %></span>
+        <span class="text-zinc-200 truncate"><%= p.ui.message %></span>
+      </div>
+    <% }); %>
+  <% } %>
 
   <% if (isLocalDemo) { %>
     <p class="text-[11px] text-zinc-500 text-center pb-4">

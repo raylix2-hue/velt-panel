@@ -137,32 +137,73 @@
         <div class="altare-card p-4 flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-semibold text-white" x-text="th.name"></span>
+              <span class="text-sm font-semibold text-white truncate" x-text="th.name"></span>
               <span class="w-4 h-4 rounded-sm border border-white/15 shrink-0" :style="`background:${th.colors?.accent || '#ea580c'}`"></span>
             </div>
-            <div class="text-xs text-zinc-500" x-text="`${th.author} • v${th.version}`"></div>
+            <div class="text-xs text-zinc-500" x-text="`${th.author} • v${th.version} • ${th.radius || '8px'}`"></div>
           </div>
-          <button type="button" @click="applyTheme(th.id)"
-                  class="w-full py-1.5 rounded-md text-xs font-medium transition border"
-                  :class="activeThemeId === th.id ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-[#18181b] hover:bg-[#27272a] border-white/[0.1] text-white'"
-                  x-text="activeThemeId === th.id ? 'Actif' : 'Appliquer'"></button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" @click="applyTheme(th.id)"
+                    class="flex-1 py-1.5 rounded-md text-xs font-medium transition border"
+                    :class="activeThemeId === th.id ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-[#18181b] hover:bg-[#27272a] border-white/[0.1] text-white'"
+                    x-text="activeThemeId === th.id ? 'Actif' : 'Appliquer'"></button>
+            <button type="button" @click="openEditTheme(th)" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-300">Modifier</button>
+            <a :href="`/api/admin/themes/${th.id}/export`" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-300" title="Exporter JSON">↓</a>
+            <button type="button" x-show="th.id !== 'altare-orange'" @click="deleteTheme(th)" class="px-2 py-1.5 rounded-md bg-red-500/10 border border-red-500/25 text-red-400 text-xs" title="Supprimer">×</button>
+          </div>
         </div>
       </template>
     </div>
 
-    <div class="altare-card p-4 space-y-3 max-w-xl">
-      <div class="text-sm font-medium text-white">Nouveau thème</div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <input type="text" x-model="newTheme.name" placeholder="Nom" class="col-span-2 px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
-        <input type="color" x-model="newTheme.colors.accent" title="Accent" class="h-8 w-full rounded bg-transparent border border-white/10">
-        <select x-model="newTheme.radius" class="px-2 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+    <!-- Inline Theme Editor -->
+    <div x-show="editingTheme" style="display:none;" class="altare-card p-4 space-y-3 max-w-2xl border-orange-500/30">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold text-white">Modifier le thème</span>
+        <button type="button" @click="editingTheme = null" class="text-xs text-zinc-400 hover:text-white">Fermer</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input type="text" x-model="editingTheme.name" placeholder="Nom" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        <input type="text" x-model="editingTheme.author" placeholder="Auteur" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        <select x-model="editingTheme.radius" class="px-2 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+          <option value="0px">0px (sharp)</option>
           <option value="4px">4px</option>
           <option value="6px">6px</option>
           <option value="8px">8px</option>
+          <option value="10px">10px</option>
           <option value="12px">12px</option>
         </select>
       </div>
-      <button type="button" @click="createTheme()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Créer & ajouter</button>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <label class="space-y-1"><span class="text-zinc-500">Fond</span><input type="color" x-model="editingTheme.colors.bg" class="h-8 w-full rounded bg-transparent border border-white/10"></label>
+        <label class="space-y-1"><span class="text-zinc-500">Header</span><input type="color" x-model="editingTheme.colors.surface" class="h-8 w-full rounded bg-transparent border border-white/10"></label>
+        <label class="space-y-1"><span class="text-zinc-500">Carte</span><input type="color" x-model="editingTheme.colors.card" class="h-8 w-full rounded bg-transparent border border-white/10"></label>
+        <label class="space-y-1"><span class="text-zinc-500">Accent</span><input type="color" x-model="editingTheme.colors.accent" class="h-8 w-full rounded bg-transparent border border-white/10"></label>
+      </div>
+      <button type="button" @click="saveEditTheme()" class="px-4 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer & appliquer</button>
+    </div>
+
+    <!-- Create or Import Theme -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="altare-card p-4 space-y-3">
+        <div class="text-sm font-medium text-white">Nouveau thème</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <input type="text" x-model="newTheme.name" placeholder="Nom" class="col-span-2 px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+          <input type="color" x-model="newTheme.colors.accent" title="Accent" class="h-8 w-full rounded bg-transparent border border-white/10">
+          <select x-model="newTheme.radius" class="px-2 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+            <option value="4px">4px</option>
+            <option value="6px">6px</option>
+            <option value="8px">8px</option>
+            <option value="12px">12px</option>
+          </select>
+        </div>
+        <button type="button" @click="createTheme()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Créer</button>
+      </div>
+
+      <div class="altare-card p-4 space-y-2.5">
+        <div class="text-sm font-medium text-white">Importer un thème (JSON)</div>
+        <textarea x-model="importThemeJson" rows="2" placeholder='{"id":"mon-theme","name":"Mon Thème","colors":{"accent":"#3b82f6"}}' class="w-full px-3 py-1.5 text-xs font-mono rounded-md bg-[#09090b] border border-white/[0.1] text-white"></textarea>
+        <button type="button" @click="importTheme()" class="px-3.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.1] text-xs font-medium text-white">Importer</button>
+      </div>
     </div>
   </section>
 
@@ -170,28 +211,74 @@
   <section x-show="tab === 'plugins'" style="display:none;" class="space-y-4">
     <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
       <template x-for="p in plugins" :key="p.id">
-        <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="text-sm font-medium text-white truncate" x-text="p.name"></div>
-            <div class="text-xs text-zinc-500 truncate" x-text="`${p.author} • v${p.version} — ${p.description || ''}`"></div>
+        <div class="p-3.5 sm:px-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-white truncate" x-text="p.name"></div>
+              <div class="text-xs text-zinc-500 truncate" x-text="`${p.author} • v${p.version}`"></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" @click="openPluginSettings(p)" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-300">Paramètres</button>
+              <a :href="`/api/admin/plugins/${p.id}/export`" class="px-2 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-300" title="Exporter JSON">↓</a>
+              <button type="button" @click="togglePlugin(p)"
+                      class="px-3 py-1.5 rounded-md border text-xs font-medium"
+                      :class="p.enabled ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-[#18181b] border-white/[0.1] text-zinc-400'"
+                      x-text="p.enabled ? 'ON' : 'OFF'"></button>
+              <button type="button" @click="deletePlugin(p)" class="px-2 py-1.5 rounded-md bg-red-500/10 border border-red-500/25 text-red-400 text-xs" title="Supprimer">×</button>
+            </div>
           </div>
-          <button type="button" @click="togglePlugin(p)"
-                  class="px-3 py-1.5 rounded-md border text-xs font-medium shrink-0"
-                  :class="p.enabled ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-[#18181b] border-white/[0.1] text-zinc-400'"
-                  x-text="p.enabled ? 'ON' : 'OFF'"></button>
+
+          <!-- Dynamic Plugin Settings Panel -->
+          <div x-show="editingPluginId === p.id" style="display:none;" class="p-3 rounded-md bg-[#09090b] border border-white/[0.08] space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <template x-for="f in (p.settings || [])" :key="f.key">
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1" x-text="f.label"></label>
+                  <template x-if="f.type === 'text' || f.type === 'number'">
+                    <input :type="f.type" x-model="pluginDraft[f.key]" class="w-full px-2.5 py-1.5 text-xs rounded-md bg-[#111113] border border-white/[0.1] text-white">
+                  </template>
+                  <template x-if="f.type === 'color'">
+                    <input type="color" x-model="pluginDraft[f.key]" class="w-full h-8 rounded bg-transparent border border-white/10">
+                  </template>
+                  <template x-if="f.type === 'boolean'">
+                    <input type="checkbox" x-model="pluginDraft[f.key]" class="w-4 h-4 accent-orange-500">
+                  </template>
+                  <template x-if="f.type === 'select'">
+                    <select x-model="pluginDraft[f.key]" class="w-full px-2.5 py-1.5 text-xs rounded-md bg-[#111113] border border-white/[0.1] text-white">
+                      <template x-for="opt in (f.options || [])" :key="opt">
+                        <option :value="opt" x-text="opt"></option>
+                      </template>
+                    </select>
+                  </template>
+                </div>
+              </template>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" @click="savePluginConfig(p)" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer</button>
+              <button type="button" @click="editingPluginId = null" class="px-2.5 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white">Fermer</button>
+            </div>
+          </div>
         </div>
       </template>
       <div x-show="plugins.length === 0" class="p-6 text-center text-xs text-zinc-500">Aucun plugin installé.</div>
     </div>
 
-    <div class="altare-card p-4 space-y-3 max-w-xl">
-      <div class="text-sm font-medium text-white">Ajouter un plugin bandeau</div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input type="text" x-model="newPlugin.name" placeholder="Nom" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
-        <input type="text" x-model="newPlugin.ui.badge" placeholder="Badge (INFO)" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
-        <input type="text" x-model="newPlugin.ui.message" placeholder="Message court" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="altare-card p-4 space-y-3">
+        <div class="text-sm font-medium text-white">Créer un plugin</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" x-model="newPlugin.name" placeholder="Nom" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+          <input type="text" x-model="newPlugin.ui.badge" placeholder="Badge" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+          <input type="text" x-model="newPlugin.ui.message" placeholder="Message" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        </div>
+        <button type="button" @click="createPlugin()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Installer</button>
       </div>
-      <button type="button" @click="createPlugin()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Installer</button>
+
+      <div class="altare-card p-4 space-y-2.5">
+        <div class="text-sm font-medium text-white">Importer un plugin (JSON)</div>
+        <textarea x-model="importPluginJson" rows="2" placeholder='{"id":"mon-plugin","name":"Mon Plugin","ui":{"badge":"NEW","message":"Hello"}}' class="w-full px-3 py-1.5 text-xs font-mono rounded-md bg-[#09090b] border border-white/[0.1] text-white"></textarea>
+        <button type="button" @click="importPlugin()" class="px-3.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.1] text-xs font-medium text-white">Importer</button>
+      </div>
     </div>
   </section>
 
@@ -266,6 +353,11 @@ function adminApp() {
     branding: { name: '', logoUrl: '', currency: 'HCoins', accentColor: '#ea580c' },
     newTheme: { name: '', colors: { bg: '#09090b', surface: '#111113', card: '#0d0d0f', accent: '#3b82f6' }, radius: '8px' },
     newPlugin: { name: '', ui: { badge: 'INFO', message: '' } },
+    editingTheme: null,
+    importThemeJson: '',
+    editingPluginId: null,
+    pluginDraft: {},
+    importPluginJson: '',
     tabs: [
       { id: 'overview', label: 'Aperçu' },
       { id: 'users', label: 'Comptes' },
@@ -357,9 +449,62 @@ function adminApp() {
       const r = await fetch('/api/admin/themes/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.newTheme) });
       if (r.ok) { this.newTheme.name = ''; this.notify('Thème créé'); this.loadExtensions(); }
     },
+    openEditTheme(th) {
+      this.editingTheme = JSON.parse(JSON.stringify(th));
+    },
+    async saveEditTheme() {
+      if (!this.editingTheme) return;
+      const r = await fetch('/api/admin/themes/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.editingTheme) });
+      if (r.ok) {
+        const id = this.editingTheme.id;
+        await fetch('/api/admin/themes/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+        this.editingTheme = null;
+        this.notify('Thème mis à jour');
+        setTimeout(() => location.reload(), 400);
+      }
+    },
+    async deleteTheme(th) {
+      if (!confirm(`Supprimer le thème ${th.name} ?`)) return;
+      const r = await fetch('/api/admin/themes/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: th.id }) });
+      if (r.ok) { this.notify('Thème supprimé'); this.loadExtensions(); }
+    },
+    async importTheme() {
+      if (!this.importThemeJson.trim()) return;
+      const r = await fetch('/api/admin/themes/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ json: this.importThemeJson }) });
+      if (r.ok) { this.importThemeJson = ''; this.notify('Thème importé'); this.loadExtensions(); }
+      else { this.notify('JSON invalide'); }
+    },
     async togglePlugin(p) {
       const r = await fetch('/api/admin/plugins/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, enabled: !p.enabled }) });
       if (r.ok) { p.enabled = !p.enabled; this.notify(p.enabled ? 'Plugin activé' : 'Plugin désactivé'); }
+    },
+    openPluginSettings(p) {
+      if (this.editingPluginId === p.id) { this.editingPluginId = null; return; }
+      const draft = {};
+      (p.settings || []).forEach(f => {
+        draft[f.key] = (p.config && p.config[f.key] !== undefined) ? p.config[f.key] : f.default;
+      });
+      this.pluginDraft = draft;
+      this.editingPluginId = p.id;
+    },
+    async savePluginConfig(p) {
+      const r = await fetch('/api/admin/plugins/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, config: this.pluginDraft }) });
+      if (r.ok) {
+        p.config = (await r.json()).config;
+        this.editingPluginId = null;
+        this.notify('Paramètres enregistrés');
+      }
+    },
+    async deletePlugin(p) {
+      if (!confirm(`Supprimer le plugin ${p.name} ?`)) return;
+      const r = await fetch('/api/admin/plugins/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id }) });
+      if (r.ok) { this.notify('Plugin supprimé'); this.loadExtensions(); }
+    },
+    async importPlugin() {
+      if (!this.importPluginJson.trim()) return;
+      const r = await fetch('/api/admin/plugins/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ json: this.importPluginJson }) });
+      if (r.ok) { this.importPluginJson = ''; this.notify('Plugin importé'); this.loadExtensions(); }
+      else { this.notify('JSON invalide'); }
     },
     async createPlugin() {
       if (!this.newPlugin.name.trim() || !this.newPlugin.ui.message.trim()) return;

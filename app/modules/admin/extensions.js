@@ -1,7 +1,7 @@
 /**
  * Admin Super-Console & Community Extensions API
- * Allows admins to manage accounts, servers, AFK, branding, themes, and plugins
- * directly from Heliactyl without opening Pterodactyl.
+ * Full CRUD, live configuration, and JSON import/export for Themes & Plugins
+ * (purely declarative JSON — zero arbitrary server-side JS execution).
  */
 
 const heliactylModule = {
@@ -18,10 +18,14 @@ const loadConfig = require("../../handlers/config.js");
 
 const THEMES_DIR = path.resolve("./extensions/themes");
 const PLUGINS_DIR = path.resolve("./extensions/plugins");
+const ALLOWED_RADII = ["0px", "4px", "6px", "8px", "10px", "12px"];
+const ALLOWED_SLOTS = ["dashboard_top", "dashboard_bottom"];
 
 function safeId(input) {
   return String(input || "")
     .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-_]/g, "")
     .slice(0, 48);
 }
@@ -43,6 +47,67 @@ function isSafeHttpUrl(url) {
 function ensureDirs() {
   if (!fs.existsSync(THEMES_DIR)) fs.mkdirSync(THEMES_DIR, { recursive: true });
   if (!fs.existsSync(PLUGINS_DIR)) fs.mkdirSync(PLUGINS_DIR, { recursive: true });
+}
+
+function sanitizeTheme(raw, forcedId = null) {
+  const id = safeId(forcedId || raw.id || raw.name);
+  if (!id) return null;
+  return {
+    id,
+    name: String(raw.name || id).trim().slice(0, 48),
+    author: String(raw.author || "Community").trim().slice(0, 40),
+    version: String(raw.version || "1.0.0").trim().slice(0, 16),
+    description: String(raw.description || "").trim().slice(0, 140),
+    colors: {
+      bg: isHex(raw.colors?.bg) ? raw.colors.bg : "#09090b",
+      surface: isHex(raw.colors?.surface) ? raw.colors.surface : "#111113",
+      card: isHex(raw.colors?.card) ? raw.colors.card : "#0d0d0f",
+      border: "rgba(255, 255, 255, 0.08)",
+      accent: isHex(raw.colors?.accent) ? raw.colors.accent : "#ea580c"
+    },
+    radius: ALLOWED_RADII.includes(raw.radius) ? raw.radius : "8px"
+  };
+}
+
+function sanitizeSettingsSchema(schema) {
+  if (!Array.isArray(schema)) return [];
+  const allowedTypes = ["text", "number", "boolean", "color", "select"];
+  return schema
+    .filter(s => s && typeof s.key === "string" && allowedTypes.includes(s.type))
+    .slice(0, 20)
+    .map(s => ({
+      key: safeId(s.key),
+      label: String(s.label || s.key).trim().slice(0, 40),
+      type: s.type,
+      default: s.default ?? "",
+      options: Array.isArray(s.options) ? s.options.map(o => String(o).slice(0, 40)).slice(0, 12) : undefined
+    }));
+}
+
+function sanitizePlugin(raw, forcedId = null) {
+  const id = safeId(forcedId || raw.id || raw.name);
+  if (!id) return null;
+  const slot = ALLOWED_SLOTS.includes(raw.slot) ? raw.slot : "dashboard_top";
+  const settings = sanitizeSettingsSchema(raw.settings);
+  const badge = String(raw.ui?.badge || "PLUGIN").trim().slice(0, 20);
+  const message = String(raw.ui?.message || "").trim().slice(0, 200);
+  const color = isHex(raw.ui?.color) ? raw.ui.color : "#ea580c";
+  return {
+    id,
+    name: String(raw.name || id).trim().slice(0, 48),
+    author: String(raw.author || "Community").trim().slice(0, 40),
+    version: String(raw.version || "1.0.0").trim().slice(0, 16),
+    description: String(raw.description || "").trim().slice(0, 140),
+    enabled: Boolean(raw.enabled),
+    slot,
+    ui: { badge, message, color },
+    settings: settings.length > 0 ? settings : [
+      { key: "badge", label: "Badge", type: "text", default: badge },
+      { key: "message", label: "Message", type: "text", default: message },
+      { key: "color", label: "Couleur", type: "color", default: color },
+      { key: "slot", label: "Position", type: "select", options: ALLOWED_SLOTS, default: slot }
+    ]
+  };
 }
 
 function readThemes() {
@@ -97,7 +162,6 @@ module.exports.load = async function (router, db) {
       } catch {}
 
       const afkSessionsObj = (await db.get("afkSessions")) || {};
-      const afkActive = Object.keys(afkSessionsObj).length;
       const themes = readThemes();
       const plugins = readPlugins();
       const pluginStates = (await db.get("plugins_state")) || {};
@@ -108,7 +172,7 @@ module.exports.load = async function (router, db) {
         banned: bannedCount,
         servers: serversCount,
         coins: Number(totalCoins.toFixed(2)),
-        afkActive,
+        afkActive: Object.keys(afkSessionsObj).length,
         themes: themes.length,
         plugins: plugins.length,
         enabledPlugins
@@ -295,21 +359,31 @@ module.exports.load = async function (router, db) {
     res.json({ ok: true, branding: next });
   });
 
-  // ==================== EXTENSIONS: THEMES & PLUGINS ====================
+  // ==================== EXTENSIONS OVERVIEW ====================
   router.get("/admin/extensions", adminOnly, async (_req, res) => {
     const themes = readThemes();
     const plugins = readPlugins();
     const activeThemeId = (await db.get("active_theme_id")) || "altare-orange";
     const pluginStates = (await db.get("plugins_state")) || {};
     const branding = (await db.get("panel_branding")) || null;
+    const hydratedPlugins = [];
+    for (const p of plugins) {
+      const cfg = (await db.get(`plugin_config-${p.id}`)) || {};
+      hydratedPlugins.push({
+        ...p,
+        enabled: pluginStates[p.id] ?? Boolean(p.enabled),
+        config: cfg
+      });
+    }
     res.json({
       themes,
       activeThemeId,
       branding,
-      plugins: plugins.map(p => ({ ...p, enabled: pluginStates[p.id] ?? Boolean(p.enabled) }))
+      plugins: hydratedPlugins
     });
   });
 
+  // ==================== THEMES CRUD + IMPORT/EXPORT ====================
   router.post("/admin/themes/apply", adminOnly, async (req, res) => {
     const id = safeId(req.body?.id);
     const theme = readThemes().find(t => t.id === id);
@@ -325,33 +399,67 @@ module.exports.load = async function (router, db) {
   });
 
   router.post("/admin/themes/create", adminOnly, async (req, res) => {
+    const theme = sanitizeTheme(req.body || {});
+    if (!theme) return res.status(400).json({ error: "ID de thème invalide." });
+    ensureDirs();
+    fs.writeFileSync(path.join(THEMES_DIR, `${theme.id}.json`), JSON.stringify(theme, null, 2), "utf8");
+    res.status(201).json({ ok: true, theme });
+  });
+
+  router.post("/admin/themes/update", adminOnly, async (req, res) => {
+    const id = safeId(req.body?.id);
+    if (!id) return res.status(400).json({ error: "ID invalide." });
+    const themePath = path.join(THEMES_DIR, `${id}.json`);
+    if (!fs.existsSync(themePath)) return res.status(404).json({ error: "Thème introuvable." });
+    const theme = sanitizeTheme(req.body, id);
+    fs.writeFileSync(themePath, JSON.stringify(theme, null, 2), "utf8");
+    const activeThemeId = await db.get("active_theme_id");
+    if (activeThemeId === id) {
+      await db.set("active_theme", theme);
+      const branding = (await db.get("panel_branding")) || {};
+      await db.set("panel_branding", { ...branding, accentColor: theme.colors.accent });
+    }
+    res.json({ ok: true, theme });
+  });
+
+  router.post("/admin/themes/delete", adminOnly, async (req, res) => {
+    const id = safeId(req.body?.id);
+    if (!id || id === "altare-orange") {
+      return res.status(400).json({ error: "Le thème par défaut ne peut pas être supprimé." });
+    }
+    const themePath = path.join(THEMES_DIR, `${id}.json`);
+    if (fs.existsSync(themePath)) fs.unlinkSync(themePath);
+    const activeThemeId = await db.get("active_theme_id");
+    if (activeThemeId === id) {
+      await db.set("active_theme_id", "altare-orange");
+      const fallback = readThemes().find(t => t.id === "altare-orange") || null;
+      await db.set("active_theme", fallback);
+    }
+    res.json({ ok: true });
+  });
+
+  router.post("/admin/themes/import", adminOnly, async (req, res) => {
     try {
-      const raw = req.body || {};
-      const id = safeId(raw.id || raw.name);
-      if (!id) return res.status(400).json({ error: "ID de thème invalide." });
-      const theme = {
-        id,
-        name: String(raw.name || id).trim().slice(0, 48),
-        author: String(raw.author || "Community").trim().slice(0, 40),
-        version: String(raw.version || "1.0.0").trim().slice(0, 16),
-        description: String(raw.description || "").trim().slice(0, 120),
-        colors: {
-          bg: isHex(raw.colors?.bg) ? raw.colors.bg : "#09090b",
-          surface: isHex(raw.colors?.surface) ? raw.colors.surface : "#111113",
-          card: isHex(raw.colors?.card) ? raw.colors.card : "#0d0d0f",
-          border: "rgba(255, 255, 255, 0.08)",
-          accent: isHex(raw.colors?.accent) ? raw.colors.accent : "#ea580c"
-        },
-        radius: ["0px", "4px", "6px", "8px", "10px", "12px"].includes(raw.radius) ? raw.radius : "8px"
-      };
+      const parsed = typeof req.body?.json === "string" ? JSON.parse(req.body.json) : req.body;
+      const theme = sanitizeTheme(parsed || {});
+      if (!theme) return res.status(400).json({ error: "JSON de thème invalide." });
       ensureDirs();
-      fs.writeFileSync(path.join(THEMES_DIR, `${id}.json`), JSON.stringify(theme, null, 2), "utf8");
+      fs.writeFileSync(path.join(THEMES_DIR, `${theme.id}.json`), JSON.stringify(theme, null, 2), "utf8");
       res.status(201).json({ ok: true, theme });
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(400).json({ error: "JSON invalide." });
     }
   });
 
+  router.get("/admin/themes/:id/export", adminOnly, (req, res) => {
+    const id = safeId(req.params.id);
+    const theme = readThemes().find(t => t.id === id);
+    if (!theme) return res.status(404).json({ error: "Thème introuvable." });
+    res.setHeader("Content-Disposition", `attachment; filename="${id}.json"`);
+    res.json(theme);
+  });
+
+  // ==================== PLUGINS CRUD + SETTINGS + IMPORT/EXPORT ====================
   router.post("/admin/plugins/toggle", adminOnly, async (req, res) => {
     const id = safeId(req.body?.id);
     const enabled = Boolean(req.body?.enabled);
@@ -363,33 +471,72 @@ module.exports.load = async function (router, db) {
     res.json({ ok: true, id, enabled });
   });
 
+  router.post("/admin/plugins/config", adminOnly, async (req, res) => {
+    const id = safeId(req.body?.id);
+    const plugin = readPlugins().find(p => p.id === id);
+    if (!plugin) return res.status(404).json({ error: "Plugin introuvable." });
+    const rawCfg = req.body?.config || {};
+    const cleanCfg = {};
+    const schema = Array.isArray(plugin.settings) ? plugin.settings : [];
+    for (const field of schema) {
+      const val = rawCfg[field.key];
+      if (val === undefined) continue;
+      if (field.type === "boolean") cleanCfg[field.key] = Boolean(val);
+      else if (field.type === "number") cleanCfg[field.key] = Number(val) || 0;
+      else if (field.type === "color") cleanCfg[field.key] = isHex(val) ? val : field.default;
+      else if (field.type === "select") cleanCfg[field.key] = (field.options || []).includes(val) ? val : field.default;
+      else cleanCfg[field.key] = String(val).slice(0, 200);
+    }
+    await db.set(`plugin_config-${id}`, cleanCfg);
+    res.json({ ok: true, id, config: cleanCfg });
+  });
+
   router.post("/admin/plugins/create", adminOnly, async (req, res) => {
+    const plugin = sanitizePlugin(req.body || {});
+    if (!plugin) return res.status(400).json({ error: "ID de plugin invalide." });
+    const pluginDir = path.join(PLUGINS_DIR, plugin.id);
+    fs.mkdirSync(pluginDir, { recursive: true });
+    fs.writeFileSync(path.join(pluginDir, "plugin.json"), JSON.stringify(plugin, null, 2), "utf8");
+    const states = (await db.get("plugins_state")) || {};
+    states[plugin.id] = true;
+    await db.set("plugins_state", states);
+    res.status(201).json({ ok: true, plugin });
+  });
+
+  router.post("/admin/plugins/import", adminOnly, async (req, res) => {
     try {
-      const raw = req.body || {};
-      const id = safeId(raw.id || raw.name);
-      if (!id) return res.status(400).json({ error: "ID de plugin invalide." });
-      const plugin = {
-        id,
-        name: String(raw.name || id).trim().slice(0, 48),
-        author: String(raw.author || "Community").trim().slice(0, 40),
-        version: String(raw.version || "1.0.0").trim().slice(0, 16),
-        description: String(raw.description || "").trim().slice(0, 120),
-        enabled: true,
-        slot: "dashboard_top",
-        ui: {
-          badge: String(raw.ui?.badge || "PLUGIN").trim().slice(0, 16),
-          message: String(raw.ui?.message || "").trim().slice(0, 180)
-        }
-      };
-      const pluginDir = path.join(PLUGINS_DIR, id);
+      const parsed = typeof req.body?.json === "string" ? JSON.parse(req.body.json) : req.body;
+      const plugin = sanitizePlugin(parsed || {});
+      if (!plugin) return res.status(400).json({ error: "JSON de plugin invalide." });
+      const pluginDir = path.join(PLUGINS_DIR, plugin.id);
       fs.mkdirSync(pluginDir, { recursive: true });
       fs.writeFileSync(path.join(pluginDir, "plugin.json"), JSON.stringify(plugin, null, 2), "utf8");
       const states = (await db.get("plugins_state")) || {};
-      states[id] = true;
+      states[plugin.id] = Boolean(plugin.enabled);
       await db.set("plugins_state", states);
       res.status(201).json({ ok: true, plugin });
-    } catch (err) {
-      res.status(500).json({ error: err.message });
+    } catch {
+      res.status(400).json({ error: "JSON invalide." });
     }
+  });
+
+  router.post("/admin/plugins/delete", adminOnly, async (req, res) => {
+    const id = safeId(req.body?.id);
+    if (!id) return res.status(400).json({ error: "ID invalide." });
+    const pluginDir = path.join(PLUGINS_DIR, id);
+    if (fs.existsSync(pluginDir)) fs.rmSync(pluginDir, { recursive: true, force: true });
+    const states = (await db.get("plugins_state")) || {};
+    delete states[id];
+    await db.set("plugins_state", states);
+    await db.delete(`plugin_config-${id}`);
+    res.json({ ok: true });
+  });
+
+  router.get("/admin/plugins/:id/export", adminOnly, (req, res) => {
+    const id = safeId(req.params.id);
+    const plugin = readPlugins().find(p => p.id === id);
+    if (!plugin) return res.status(404).json({ error: "Plugin introuvable." });
+    res.setHeader("Content-Disposition", `attachment; filename="${id}-plugin.json"`);
+    res.json(plugin);
   });
 };

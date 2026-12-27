@@ -2,12 +2,19 @@
   "id": "welcome-banner",
   "name": "Welcome Banner",
   "author": "Community",
-  "version": "1.0.0",
-  "description": "Affiche un bandeau discret sur le dashboard.",
+  "version": "1.1.0",
+  "description": "Bandeau configurable sur le dashboard.",
   "enabled": false,
   "slot": "dashboard_top",
   "ui": {
     "badge": "INFO",
-    "message": "Bienvenue sur votre console cloud."
-  }
+    "message": "Bienvenue sur votre console cloud.",
+    "color": "#ea580c"
+  },
+  "settings": [
+    { "key": "badge", "label": "Badge", "type": "text", "default": "INFO" },
+    { "key": "message", "label": "Message", "type": "text", "default": "Bienvenue sur votre console cloud." },
+    { "key": "color", "label": "Couleur", "type": "color", "default": "#ea580c" },
+    { "key": "slot", "label": "Position", "type": "select", "options": ["dashboard_top", "dashboard_bottom"], "default": "dashboard_top" }
+  ]
 }

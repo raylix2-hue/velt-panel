@@ -30,7 +30,20 @@ async function renderData(req, theme, db) {
         const mPath = path.join(pluginsDir, dir, 'plugin.json');
         if (!fsSync.existsSync(mPath)) continue;
         const p = JSON.parse(fsSync.readFileSync(mPath, 'utf8'));
-        if (p && p.id && (states[p.id] ?? p.enabled)) activePlugins.push(p);
+        if (p && p.id && (states[p.id] ?? p.enabled)) {
+          const cfg = (await db.get(`plugin_config-${p.id}`)) || {};
+          const mergedUi = {
+            badge: cfg.badge ?? p.ui?.badge ?? 'PLUGIN',
+            message: cfg.message ?? p.ui?.message ?? '',
+            color: cfg.color ?? p.ui?.color ?? '#ea580c'
+          };
+          activePlugins.push({
+            ...p,
+            slot: cfg.slot ?? p.slot ?? 'dashboard_top',
+            ui: mergedUi,
+            config: cfg
+          });
+        }
       }
     }
   } catch {}
