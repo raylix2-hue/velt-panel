@@ -58,6 +58,142 @@
             50% { opacity: 0.55; }
         }
         .animate-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
+
+        /* =========================================================
+           Global Altare Theme Unification for all legacy EJS views
+           Ensures files, backups, allocations, plugins, settings,
+           subusers, create, account, profile, admin, etc. match
+           the exact obsidian + accent aesthetic with crisp 8px radii.
+           ========================================================= */
+        #application main {
+            color: #e4e4e7;
+        }
+        /* Crisp 8px max radii across legacy rounded-xl/2xl/3xl panels */
+        #application main .rounded-3xl,
+        #application main .rounded-2xl,
+        #application main .rounded-xl {
+            border-radius: 0.5rem !important;
+        }
+        #application main .md\:rounded-tl-3xl,
+        #application main .md\:rounded-tr-3xl,
+        #application main .md\:rounded-bl-3xl,
+        #application main .md\:rounded-br-3xl {
+            border-radius: 0.5rem !important;
+        }
+        #application main button.rounded-full,
+        #application main a.rounded-full {
+            border-radius: 0.375rem !important;
+        }
+        /* Normalize legacy translucent white glass cards to solid obsidian */
+        #application main .bg-white\/5,
+        #application main .bg-white\/\[0\.02\],
+        #application main .bg-white\/\[0\.03\],
+        #application main .bg-gray-900\/50,
+        #application main .bg-zinc-900\/50 {
+            background-color: var(--altare-card) !important;
+            border-color: var(--altare-border) !important;
+        }
+        #application main .bg-white\/10,
+        #application main .bg-\[\#101017\],
+        #application main .bg-\[\#0e0f13\],
+        #application main .bg-gray-800,
+        #application main .bg-zinc-800 {
+            background-color: #141417 !important;
+        }
+        #application main .hover\:bg-white\/10:hover,
+        #application main .hover\:bg-white\/5:hover {
+            background-color: #1a1a1f !important;
+        }
+        /* Replace legacy Heliactyl indigo accents with active Altare accent */
+        #application main .bg-indigo-500,
+        #application main .bg-indigo-600,
+        #application main .bg-indigo-700 {
+            background-color: var(--altare-orange) !important;
+            border-color: transparent !important;
+            color: #ffffff !important;
+        }
+        #application main .hover\:bg-indigo-500:hover,
+        #application main .hover\:bg-indigo-600:hover,
+        #application main .hover\:bg-indigo-700:hover {
+            filter: brightness(0.92);
+        }
+        #application main .bg-indigo-500\/10,
+        #application main .bg-indigo-500\/15,
+        #application main .bg-indigo-500\/20,
+        #application main .bg-indigo-900\/50,
+        #application main .bg-indigo-950\/50 {
+            background-color: rgba(234, 88, 12, 0.14) !important;
+            border-color: rgba(234, 88, 12, 0.28) !important;
+        }
+        #application main .text-indigo-300,
+        #application main .text-indigo-400,
+        #application main .text-indigo-500 {
+            color: #fb923c !important;
+        }
+        #application main .border-indigo-500,
+        #application main .border-indigo-500\/20,
+        #application main .border-indigo-500\/30,
+        #application main .border-indigo-700 {
+            border-color: rgba(234, 88, 12, 0.35) !important;
+        }
+        #application main .ring-indigo-500,
+        #application main .focus\:ring-indigo-500:focus,
+        #application main .focus\:border-indigo-500:focus {
+            --tw-ring-color: var(--altare-orange) !important;
+            border-color: var(--altare-orange) !important;
+        }
+        /* Clean hairline borders */
+        #application main .border-white\/5,
+        #application main .border-white\/10,
+        #application main .border-gray-700,
+        #application main .border-gray-800 {
+            border-color: var(--altare-border) !important;
+        }
+        /* Crisp dark form inputs across all pages */
+        #application main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+        #application main select,
+        #application main textarea {
+            background-color: #09090b;
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #f4f4f5;
+            border-radius: 0.375rem;
+        }
+        #application main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
+        #application main select:focus,
+        #application main textarea:focus {
+            border-color: var(--altare-orange) !important;
+            outline: none;
+        }
+        /* Crisp dark tables (files, backups, subusers, allocations) */
+        #application main table {
+            border-collapse: collapse;
+        }
+        #application main thead {
+            background-color: #111113;
+            border-bottom: 1px solid var(--altare-border);
+        }
+        #application main th {
+            color: #a1a1aa;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+        #application main tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background-color 0.12s;
+        }
+        #application main tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+        /* Remove harsh blue shadows / glow from legacy buttons */
+        #application main .shadow-indigo-500\/20,
+        #application main .shadow-lg {
+            box-shadow: none !important;
+        }
+        /* Subtle dark scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
     </style>
 </head>
 <body class="min-h-screen bg-[#09090b] text-zinc-100">
