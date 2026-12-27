@@ -259,16 +259,6 @@ if (cluster.isMaster) {
     }
   });
 
-  /* Log all registered routes */
-  /* Uncomment to enable route logging */
-  /*  
-  const { collectRoutes } = require('./handlers/utils');
-  const routes = collectRoutes(app);
-  console.log(chalk.gray(`Registered ${routes.length} routes:`));
-  routes.forEach(route => {
-    console.log(chalk.gray(`- ${route}`));
-  });*/
-
 }
 
 

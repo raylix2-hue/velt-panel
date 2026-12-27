@@ -723,7 +723,10 @@
     loadNotifications();
     runPing();
     tickClock();
-    setInterval(tickClock, 1000);
-    setInterval(runPing, 20000);
+    setInterval(() => { if (!document.hidden) tickClock(); }, 1000);
+    setInterval(() => { if (!document.hidden) runPing(); }, 20000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { tickClock(); runPing(); }
+    });
   });
 })();

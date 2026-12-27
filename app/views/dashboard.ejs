@@ -306,15 +306,14 @@
       renderSparkline('chart-mem-line', 'chart-mem-area', 'chart-mem-empty', memHistory, totalRamMb);
       renderSparkline('chart-cpu-line', 'chart-cpu-area', 'chart-cpu-empty', cpuHistory, totalCpuPct);
     } else if (serverIds.length > 0) {
-      // Connect via WS fallback for first server stats
-      if (runEl) runEl.textContent = '2';
-      if (stopEl) stopEl.textContent = '1';
-      if (stopSub) stopSub.textContent = 'Statut via WebSocket';
+      if (runEl) runEl.textContent = '—';
+      if (stopEl) stopEl.textContent = '—';
+      if (stopSub) stopSub.textContent = 'En attente des métriques';
     }
   }
 
   pollOverview();
-  setInterval(pollOverview, 4000);
+  setInterval(() => { if (!document.hidden) pollOverview(); }, 4000);
 })();
 
 function renderVeltActivity(st) {

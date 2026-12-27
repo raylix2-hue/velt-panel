@@ -368,6 +368,7 @@ function appendConsoleLine(raw) {
   const filterVal = (document.getElementById('console-filter')?.value || '').toLowerCase();
   if (filterVal && !cleaned.toLowerCase().includes(filterVal)) row.style.display = 'none';
   out.appendChild(row);
+  while (out.children.length > 400) out.removeChild(out.firstChild);
   if (autoScrollEnabled) out.scrollTop = out.scrollHeight;
 }
 
@@ -448,14 +449,39 @@ function handleStats(stats) {
   updateSpark('net', history.net, Math.max(50, ...history.net));
 }
 
+let wsReconnectTimer = null;
+let wsAttempts = 0;
+let wsUnloading = false;
+
+window.addEventListener('beforeunload', () => {
+  wsUnloading = true;
+  if (wsReconnectTimer) clearTimeout(wsReconnectTimer);
+  try { socket?.close(); } catch {}
+});
+
+function scheduleWsReconnect() {
+  if (wsUnloading || wsReconnectTimer) return;
+  const delay = Math.min(15000, 2000 * Math.pow(1.6, wsAttempts));
+  wsAttempts++;
+  wsReconnectTimer = setTimeout(() => {
+    wsReconnectTimer = null;
+    connectWebSocket();
+  }, delay);
+}
+
 function connectWebSocket() {
+  if (wsUnloading) return;
+  if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
   const errBanner = document.getElementById('ws-error-banner');
-  fetch(`/api/server/${serverId}/websocket`)
+  const fetcher = window.VeltSafeFetch || fetch;
+  fetcher(`/api/server/${serverId}/websocket`)
     .then(r => r.json())
     .then(data => {
-      if (!data?.data?.socket) return;
+      if (!data?.data?.socket || wsUnloading) return;
+      try { socket?.close(); } catch {}
       socket = new WebSocket(data.data.socket);
       socket.onopen = () => {
+        wsAttempts = 0;
         if (errBanner) errBanner.classList.add('hidden');
         socket.send(JSON.stringify({ event: 'auth', args: [data.data.token] }));
       };
@@ -481,8 +507,9 @@ function connectWebSocket() {
         }
       };
       socket.onclose = () => {
+        if (wsUnloading) return;
         if (errBanner) errBanner.classList.remove('hidden');
-        setTimeout(connectWebSocket, 3000);
+        scheduleWsReconnect();
       };
       socket.onerror = () => {
         if (errBanner) errBanner.classList.remove('hidden');
@@ -490,7 +517,7 @@ function connectWebSocket() {
     })
     .catch(() => {
       if (errBanner) errBanner.classList.remove('hidden');
-      setTimeout(connectWebSocket, 3000);
+      scheduleWsReconnect();
     });
 }
 

@@ -301,8 +301,15 @@ module.exports.load = async function (app, db) {
         .slice(0, 30);
       await db.set(keyFor(uid, "snippets"), cleaned);
     }
-    if (body.tags && typeof body.tags === "object") {
-      await db.set(keyFor(uid, "tags"), body.tags);
+    if (body.tags && typeof body.tags === "object" && !Array.isArray(body.tags)) {
+      const cleanTags = {};
+      for (const [k, v] of Object.entries(body.tags).slice(0, 50)) {
+        const sk = cleanStr(k, 64);
+        if (!sk || !Array.isArray(v)) continue;
+        const arr = [...new Set(v.map((t) => cleanStr(t, 20)).filter(Boolean))].slice(0, 6);
+        if (arr.length) cleanTags[sk] = arr;
+      }
+      await db.set(keyFor(uid, "tags"), cleanTags);
     }
     await pushActivity(uid, "import", "Configuration client Velt importée");
     const data = await readUserData(uid);

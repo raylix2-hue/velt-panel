@@ -260,7 +260,7 @@
     }));
   }
   refreshApps();
-  setInterval(refreshApps, 4000);
+  setInterval(() => { if (!document.hidden) refreshApps(); }, 4000);
 })();
 
 // Velt v2: Search, Favorites, Sort & Grid/List toggle
