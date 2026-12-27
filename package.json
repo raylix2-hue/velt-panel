@@ -1,0 +1,61 @@
+{
+  "name": "Heliactyl Next",
+  "version": "3.2.1-beta.1",
+  "description": "The official Heliactyl client area for the Pterodactyl Panel.",
+  "main": "app.js",
+  "author": "Matt James",
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "@tailwindcss/cli": "^4.1.17",
+    "archiver": "^7.0.1",
+    "axios": "^1.7.7",
+    "bcrypt": "^5.1.1",
+    "chalk": "^4.1.0",
+    "chokidar": "^3.6.0",
+    "connect-sqlite3": "^0.9.16",
+    "cookie": "^1.0.2",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.4.1",
+    "express-session": "^1.17.2",
+    "express-validator": "^7.2.1",
+    "express-ws": "^4.0.0",
+    "form-data": "^4.0.5",
+    "googleapis": "^144.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "nocache": "^4.0.0",
+    "node-cache": "^5.1.2",
+    "node-fetch": "^2.6.6",
+    "node-schedule": "^2.1.1",
+    "serve-favicon": "^2.5.1",
+    "sqlite3": "^5.1.7",
+    "ssh2-sftp-client": "^11.0.0",
+    "tailwindcss": "^4.1.17",
+    "uuid": "^10.0.0",
+    "winston": "^3.14.2",
+    "ws": "^8.18.3",
+    "xml2js": "^0.6.2"
+  },
+  "scripts": {
+    "start": "node --no-deprecation app.js",
+    "build:css": "npx @tailwindcss/cli -i ./app/public/tw.conf -o ./app/public/tailwind.css --watch"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@tailwindcss/oxide",
+      "bcrypt",
+      "cpu-features",
+      "sqlite3",
+      "ssh2"
+    ]
+  },
+  "allowScripts": {
+    "bcrypt@5.1.1": true,
+    "sqlite3@5.1.7": true,
+    "@parcel/watcher@2.6.0": true,
+    "ssh2@1.17.0": true,
+    "cpu-features@0.0.10": true
+  }
+}

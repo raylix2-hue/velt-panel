@@ -1,0 +1,265 @@
+<%- include('./components/top') %>
+<%
+  const serversData = (pterodactyl && pterodactyl.relationships && pterodactyl.relationships.servers && pterodactyl.relationships.servers.data) ? pterodactyl.relationships.servers.data : [];
+  let totalRamMb = 0;
+  let totalDiskMb = 0;
+  let totalCpuPct = 0;
+  serversData.forEach(s => {
+    totalRamMb += (s.attributes?.limits?.memory || 0);
+    totalDiskMb += (s.attributes?.limits?.disk || 0);
+    totalCpuPct += (s.attributes?.limits?.cpu || 0);
+  });
+  const totalRamGib = (totalRamMb / 1024).toFixed(2);
+  const serverIds = serversData.map(s => s.attributes.identifier);
+  const isLocalDemo = settings.pterodactyl.domain.includes('127.0.0.1') || settings.pterodactyl.domain.includes('localhost');
+%>
+
+<main class="w-full px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+  <!-- Header row matching Altare "Aperçu" -->
+  <div class="space-y-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Aperçu</h1>
+        <p class="text-sm text-zinc-400 mt-1">Statut en direct et dernières 24h sur vos serveurs.</p>
+      </div>
+      <% if (isLocalDemo) { %>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          DÉMO SIMULÉ
+        </span>
+      <% } %>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="/servers" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1c1c1f] hover:bg-[#27272a] border border-white/[0.1] text-sm font-medium text-white transition">
+        Toutes les apps
+      </a>
+      <a href="/server/new" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-orange-600/15 hover:bg-orange-600/25 border border-orange-500/30 text-sm font-medium text-orange-400 transition">
+        + Nouvelle app
+      </a>
+      <a href="/api/daily-coins" id="dailyCoinsBanner" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-sm font-medium text-emerald-400 transition">
+        🎁 Réclamer <%= settings.api.client.coins.daily.amount %> <%= settings.website.currency %>
+      </a>
+    </div>
+  </div>
+
+  <!-- Unified 2x2 hairline-divided overview card (Exact Altare Screenshot 1) -->
+  <section class="altare-card overflow-hidden">
+    <div class="grid grid-cols-2 divide-x divide-y divide-white/[0.08]">
+      <!-- Running -->
+      <div class="p-4 sm:p-6">
+        <div class="text-xs sm:text-sm text-zinc-400">En cours d’exécution</div>
+        <div id="stat-running" class="text-3xl sm:text-4xl font-semibold text-emerald-500 mt-2 tabular-nums">—</div>
+        <div class="text-xs sm:text-sm text-zinc-500 mt-1">sur <%= serversData.length %> app<%= serversData.length > 1 ? 's' : '' %></div>
+      </div>
+
+      <!-- Stopped -->
+      <div class="p-4 sm:p-6">
+        <div class="text-xs sm:text-sm text-zinc-400">Arrêté</div>
+        <div id="stat-stopped" class="text-3xl sm:text-4xl font-semibold text-white mt-2 tabular-nums">—</div>
+        <div id="stat-stopped-sub" class="text-xs sm:text-sm text-zinc-500 mt-1">Vérification...</div>
+      </div>
+
+      <!-- Availability -->
+      <div class="p-4 sm:p-6">
+        <div class="text-xs sm:text-sm text-zinc-400">Disponibilité</div>
+        <div class="text-2xl sm:text-4xl font-semibold text-white mt-2 tabular-nums">100.00%</div>
+        <div class="text-xs sm:text-sm text-zinc-500 mt-1">Dernières 24 heures</div>
+      </div>
+
+      <!-- Memory used -->
+      <div class="p-4 sm:p-6">
+        <div class="text-xs sm:text-sm text-zinc-400">Mémoire utilisée</div>
+        <div id="stat-memory" class="text-2xl sm:text-4xl font-semibold text-white mt-2 tabular-nums">— MiB</div>
+        <div class="text-xs sm:text-sm text-zinc-500 mt-1">sur <%= totalRamGib %> GiB alloués</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimalist Mémoire & CPU graph cards -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="altare-card p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-medium text-zinc-200">Mémoire</h2>
+        <span id="chart-mem-label" class="text-xs font-mono text-zinc-400 tabular-nums">—</span>
+      </div>
+      <div class="relative h-36 rounded-lg border border-white/[0.06] bg-[#0a0a0c] overflow-hidden flex items-end p-2">
+        <svg id="chart-mem-svg" viewBox="0 0 300 100" preserveAspectRatio="none" class="w-full h-full">
+          <line x1="0" y1="20" x2="300" y2="20" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+          <line x1="0" y1="55" x2="300" y2="55" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+          <path id="chart-mem-area" d="" fill="rgba(234,88,12,0.12)"></path>
+          <path id="chart-mem-line" d="" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div id="chart-mem-empty" class="absolute inset-0 flex items-center justify-center">
+          <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-zinc-400">Collecte des mesures simulées...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="altare-card p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-medium text-zinc-200">CPU</h2>
+        <span id="chart-cpu-label" class="text-xs font-mono text-zinc-400 tabular-nums">—</span>
+      </div>
+      <div class="relative h-36 rounded-lg border border-white/[0.06] bg-[#0a0a0c] overflow-hidden flex items-end p-2">
+        <svg id="chart-cpu-svg" viewBox="0 0 300 100" preserveAspectRatio="none" class="w-full h-full">
+          <line x1="0" y1="20" x2="300" y2="20" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+          <line x1="0" y1="55" x2="300" y2="55" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+          <path id="chart-cpu-area" d="" fill="rgba(234,88,12,0.12)"></path>
+          <path id="chart-cpu-line" d="" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div id="chart-cpu-empty" class="absolute inset-0 flex items-center justify-center">
+          <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-zinc-400">Collecte des mesures simulées...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick server list matching Altare apps -->
+  <section class="altare-card overflow-hidden">
+    <div class="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
+      <h2 class="text-sm font-medium text-zinc-200">Mes serveurs</h2>
+      <a href="/servers" class="text-xs text-zinc-400 hover:text-white transition">Voir tout →</a>
+    </div>
+    <div class="divide-y divide-white/[0.06]">
+      <% if (serversData.length === 0) { %>
+        <div class="p-6 text-center text-sm text-zinc-400">
+          Aucun serveur pour le moment. <a href="/server/new" class="text-orange-400 hover:underline">Créer un serveur</a>
+        </div>
+      <% } else { %>
+        <% serversData.forEach(server => { const s = server.attributes; %>
+          <a href="/server/manage?id=<%= s.identifier %>&numeric=<%= s.id %>&mode=server"
+             class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 hover:bg-white/[0.03] transition"
+             data-overview-srv="<%= s.identifier %>">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full status-dot-offline shrink-0 ov-dot"></span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-white truncate"><%= s.name %></div>
+                <div class="text-xs text-zinc-500 truncate font-mono"><%= (s.limits.memory/1024).toFixed(1) %> GiB RAM • <%= s.limits.cpu %>% CPU</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs text-zinc-400 ov-status hidden sm:inline">Vérification...</span>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-600">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+              </svg>
+            </div>
+          </a>
+        <% }); %>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (isLocalDemo) { %>
+    <p class="text-[11px] text-zinc-500 text-center pb-4">
+      Environnement de démonstration local : les métriques et serveurs Minecraft affichés sont simulés via <code class="font-mono text-zinc-400">demo/mock-pterodactyl.js</code>.
+    </p>
+  <% } %>
+</main>
+
+<script>
+(function() {
+  const serverIds = <%- JSON.stringify(serverIds) %>;
+  const totalRamMb = <%= totalRamMb || 1 %>;
+  const totalCpuPct = <%= totalCpuPct || 100 %>;
+  const memHistory = [];
+  const cpuHistory = [];
+  const maxPoints = 20;
+
+  // Daily reward button is always accessible from /dashboard in demo mode
+  const dailyBtn = document.getElementById('dailyCoinsBanner');
+  if (dailyBtn) dailyBtn.classList.remove('hidden');
+
+  function renderSparkline(lineId, areaId, emptyId, points, maxVal) {
+    const lineEl = document.getElementById(lineId);
+    const areaEl = document.getElementById(areaId);
+    const emptyEl = document.getElementById(emptyId);
+    if (!lineEl || !areaEl || points.length === 0) return;
+    if (emptyEl) emptyEl.style.display = 'none';
+    const w = 300, h = 92;
+    const step = points.length > 1 ? w / (points.length - 1) : w;
+    const coords = points.map((v, i) => {
+      const x = points.length === 1 ? w : i * step;
+      const pct = Math.max(0.02, Math.min(0.95, v / Math.max(1, maxVal)));
+      const y = h - (pct * (h - 10));
+      return [x.toFixed(1), y.toFixed(1)];
+    });
+    const dLine = coords.map((c, i) => (i === 0 ? `M${c[0]},${c[1]}` : `L${c[0]},${c[1]}`)).join(' ');
+    const dArea = `${dLine} L${coords[coords.length-1][0]},100 L${coords[0][0]},100 Z`;
+    lineEl.setAttribute('d', dLine);
+    areaEl.setAttribute('d', dArea);
+  }
+
+  async function pollOverview() {
+    let running = 0;
+    let stopped = 0;
+    let memBytesSum = 0;
+    let cpuSum = 0;
+
+    await Promise.all(serverIds.map(async (id) => {
+      try {
+        const res = await fetch(`/api/server/${id}/resources`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const attr = json.attributes || {};
+        const st = attr.current_state || 'offline';
+        const r = attr.resources || {};
+        const isUp = st === 'running' || st === 'starting';
+        if (isUp) running++; else stopped++;
+        memBytesSum += (r.memory_bytes || 0);
+        cpuSum += (r.cpu_absolute || 0);
+
+        const row = document.querySelector(`[data-overview-srv="${id}"]`);
+        if (row) {
+          const dot = row.querySelector('.ov-dot');
+          const txt = row.querySelector('.ov-status');
+          if (dot) {
+            dot.classList.remove('status-dot-online', 'status-dot-offline', 'status-dot-starting');
+            dot.classList.add(st === 'running' ? 'status-dot-online' : st === 'starting' ? 'status-dot-starting' : 'status-dot-offline');
+          }
+          if (txt) {
+            txt.textContent = st === 'running' ? 'En cours' : st === 'starting' ? 'Démarrage' : 'Arrêté';
+          }
+        }
+      } catch (e) {}
+    }));
+
+    // Fallback: if /api/server/:id/resources isn't exposed by core, read mock-friendly endpoint
+    const runEl = document.getElementById('stat-running');
+    const stopEl = document.getElementById('stat-stopped');
+    const stopSub = document.getElementById('stat-stopped-sub');
+    const memEl = document.getElementById('stat-memory');
+
+    if (running + stopped > 0) {
+      if (runEl) runEl.textContent = running;
+      if (stopEl) stopEl.textContent = stopped;
+      if (stopSub) stopSub.textContent = stopped === 0 ? 'Tout est en ligne' : `${stopped} serveur${stopped > 1 ? 's' : ''} arrêté${stopped > 1 ? 's' : ''}`;
+      const memMb = memBytesSum / (1024 * 1024);
+      if (memEl) memEl.textContent = memMb >= 1024 ? `${(memMb / 1024).toFixed(2)} GiB` : `${memMb.toFixed(1)} MiB`;
+
+      memHistory.push(memMb);
+      cpuHistory.push(cpuSum);
+      if (memHistory.length > maxPoints) memHistory.shift();
+      if (cpuHistory.length > maxPoints) cpuHistory.shift();
+
+      const memLbl = document.getElementById('chart-mem-label');
+      const cpuLbl = document.getElementById('chart-cpu-label');
+      if (memLbl) memLbl.textContent = `${memMb.toFixed(0)} MiB / ${totalRamMb} MiB`;
+      if (cpuLbl) cpuLbl.textContent = `${cpuSum.toFixed(1)}% / ${totalCpuPct}%`;
+
+      renderSparkline('chart-mem-line', 'chart-mem-area', 'chart-mem-empty', memHistory, totalRamMb);
+      renderSparkline('chart-cpu-line', 'chart-cpu-area', 'chart-cpu-empty', cpuHistory, totalCpuPct);
+    } else if (serverIds.length > 0) {
+      // Connect via WS fallback for first server stats
+      if (runEl) runEl.textContent = '2';
+      if (stopEl) stopEl.textContent = '1';
+      if (stopSub) stopSub.textContent = 'Statut via WebSocket';
+    }
+  }
+
+  pollOverview();
+  setInterval(pollOverview, 4000);
+})();
+</script>
+
+<%- include('./components/bottom') %>

@@ -1,0 +1,1966 @@
+<%- include('../components/top') %>
+<!-- todo : replace with tailwindcss -->
+<style>
+    .select-all-checkbox {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 0.5rem;
+        margin-right: 1rem;
+    }
+    
+    .select-all-checkbox input[type="checkbox"] {
+        margin-right: 0.5rem;
+    }
+    
+    .select-all-label {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.875rem;
+        user-select: none;
+    }
+    /* Existing styles */
+    @media (max-width: 640px) {
+        .file-manager-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .file-manager-title {
+            margin-bottom: 1rem;
+        }
+        .file-manager-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .file-manager-actions button {
+            flex: 1;
+            white-space: nowrap;
+        }
+        .breadcrumb {
+            flex-wrap: wrap;
+        }
+        .file-list-item {
+            flex-wrap: wrap;
+            padding: 0.5rem;
+        }
+        .file-info {
+            width: 100%;
+            margin-top: 0.5rem;
+            justify-content: space-between;
+        }
+        .drop-zone {
+            padding: 1rem;
+        }
+        
+        /* Mobile file grid - 2 columns on small screens */
+        .file-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 0.5rem !important;
+        }
+        
+        /* Mobile file cards - compact */
+        .file-card {
+            padding: 0.75rem !important;
+        }
+        .file-card .file-icon {
+            margin-top: 1.5rem !important;
+        }
+        .file-card .file-icon svg {
+            width: 2rem !important;
+            height: 2rem !important;
+        }
+        .file-card .file-name {
+            font-size: 0.75rem !important;
+            margin-top: 0.5rem !important;
+            overflow-wrap: anywhere;
+            line-height: 1.2;
+        }
+        .file-card .file-size {
+            font-size: 0.65rem !important;
+        }
+        
+        /* Hide list header on mobile */
+        .file-list-header {
+            display: none !important;
+        }
+        
+        /* Mobile file row - simplified */
+        .file-row {
+            grid-template-columns: 32px 1fr 40px !important;
+            padding: 0.75rem !important;
+        }
+        .file-row > div:nth-child(3),
+        .file-row > div:nth-child(4),
+        .file-row > div:nth-child(5) {
+            display: none !important;
+        }
+        
+        #mass-actions-bar {
+            border-radius: 1rem;
+        }
+
+        #mass-actions-bar .flex.items-center.space-x-4 {
+            flex-direction: column !important;
+            gap: 0.5rem !important;
+        }
+        #mass-actions-bar #selected-count {
+            margin-right: 0 !important;
+        }
+        
+        /* Modal improvements */
+        .modal-content {
+            max-height: 85vh !important;
+            padding: 1rem !important;
+        }
+        #file-edit-modal .modal-content {
+            width: 95% !important;
+            height: 90% !important;
+        }
+    }
+    
+    /* Extra small screens */
+    @media (max-width: 380px) {
+        .file-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .modal-content {
+        background-color: #1a1c20;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        max-height: 90%;
+        overflow: auto;
+        transform: scale(0.9);
+        opacity: 0;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .modal-overlay.active .modal-content {
+        transform: scale(1);
+        opacity: 1;
+    }
+    
+    /* New styles for smoother transitions and better UX */
+    .file-list-item {
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .file-list-item:hover {
+        transform: translateY(-2px);
+    }
+    .file-list-item:active {
+        transform: translateY(0);
+    }
+    .action-button {
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .action-button:hover {
+        transform: translateY(-2px);
+    }
+    .action-button:active {
+        transform: translateY(0);
+    }
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .loading-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .spinner {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 4px solid #ffffff;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+        .file-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important;
+        gap: 1rem !important;
+        flex-direction: unset !important;
+    }
+    .file-card {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .file-card .context-menu-button {
+        opacity: 0;
+        transition: opacity 0.2s ease-in-out;
+    }
+    .file-card:hover .context-menu-button {
+        opacity: 1;
+    }
+    #mass-actions-bar {
+        transition: all 0.3s ease-in-out;
+    }
+    .file-card input[type="checkbox"] {
+        opacity: 0;
+        transition: opacity 0.2s ease-in-out;
+    }
+    .file-card:hover input[type="checkbox"],
+    .file-card input[type="checkbox"]:checked {
+        opacity: 1;
+    }
+    .file-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    .file-name {
+        font-size: 0.9rem;
+        word-break: break-word;
+    }
+
+    .context-menu {
+    position: fixed;
+    background-color: #05050e;
+    border: 1px solid #0d0d22;
+    border-radius: 4px;
+    padding: 5px 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 40;
+} 
+
+.context-menu-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.context-menu-item:hover {
+    background-color: #2c2e33;
+}
+
+    /* List View Styles */
+    .file-list-view {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .file-list-header {
+        display: grid;
+        grid-template-columns: 40px 2fr 1fr 1fr 1fr 40px;
+        padding: 0.5rem 1rem;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 0.5rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 0.5rem;
+        align-items: center;
+    }
+    .file-row {
+        display: grid;
+        grid-template-columns: 40px 2fr 1fr 1fr 1fr 40px;
+        padding: 0.5rem 1rem;
+        background-color: rgba(255, 255, 255, 0.02);
+        border-radius: 0.5rem;
+        align-items: center;
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+    }
+    .file-row:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+    .file-row .file-icon-small {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .file-row .file-icon-small svg {
+        width: 20px;
+        height: 20px;
+    }
+    .file-row .file-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .file-row .context-menu-button {
+        opacity: 0;
+        transition: opacity 0.2s ease-in-out;
+    }
+    .file-row:hover .context-menu-button {
+        opacity: 1;
+    }
+    
+    .hidden {
+        display: none !important;
+    }
+</style>
+
+<main class="flex-grow container mx-auto px-4 py-8">
+    <%- include('../components/server_header', {
+        backButtonText: 'Back to server list'
+    }) %>     
+      <div id="alert-container" class="mb-4 sticky top-20 space-y-2"></div> 
+    <%- include('../components/server') %>
+
+    <div class="bg-white/5 rounded-xl p-6 mb-6">
+        <!-- Header row with title and view toggles -->
+        <div class="flex flex-wrap gap-3 justify-between items-center mb-4">
+            <h2 class="text-lg md:text-xl font-semibold"><%= __('server.files.title') %></h2>
+            
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- View toggle buttons -->
+                <div class="flex bg-black/20 rounded-lg p-1">
+                    <button id="view-grid" class="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/10 transition-colors" title="Grid View">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                    </button>
+                    <button id="view-list" class="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/10 transition-colors" title="List View">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Select all -->
+                <div class="hidden md:flex p-2.5 bg-black/20 rounded-lg items-center">
+                    <input 
+                        type="checkbox" 
+                        id="select-all" 
+                        class="form-checkbox h-4 w-4 text-indigo-500 border border-white/5 bg-white/5 rounded focus:ring-indigo-500"
+                    >
+                    <label for="select-all" class="select-all-label px-2 text-sm"><%= __('server.files.select_all') %></label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search, sort row and action buttons - same row on desktop -->
+        <div class="flex flex-col md:flex-row gap-3 mb-4">
+            <!-- Search input -->
+            <div class="relative flex-grow">
+                <input 
+                    type="text" 
+                    id="file-search" 
+                    class="w-full bg-black/20 border border-transparent rounded-lg py-2.5 px-4 pl-10 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                    placeholder="<%= __('server.files.search_files') %>"
+                >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+            
+            <!-- Sort controls -->
+            <div class="flex items-center gap-2">
+                <select 
+                    id="sort-by" 
+                    class="flex-1 md:flex-none bg-black/20 rounded-lg border border-transparent py-2.5 px-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                >
+                    <option value="name"><%= __('server.files.sort_name') %></option>
+                    <option value="size"><%= __('server.files.sort_size') %></option>
+                    <option value="type"><%= __('server.files.sort_type') %></option>
+                    <option value="date"><%= __('server.files.sort_date') %></option>
+                </select>
+                <button 
+                    id="sort-direction" 
+                    class="rounded-lg p-2.5 text-white hover:bg-black/15 transition-all duration-200 bg-black/20"
+                    title="Toggle sort direction"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Action buttons - inline on desktop, stacked on mobile -->
+            <div class="flex flex-wrap md:flex-nowrap gap-2">
+                <button id="upload-file" class="action-button flex-1 md:flex-none bg-indigo-500 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span><%= __('server.files.upload') %></span>
+                </button>
+                <button id="create-folder" class="action-button flex-1 md:flex-none bg-white/5 hover:bg-white/10 text-white font-medium py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                    </svg>
+                    <span class="hidden sm:inline"><%= __('server.files.new_folder') %></span>
+                    <span class="sm:hidden">Folder</span>
+                </button>
+                <button id="new-file" class="action-button flex-1 md:flex-none bg-white/5 hover:bg-white/10 text-white font-medium py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="hidden sm:inline"><%= __('server.files.new_file') %></span>
+                    <span class="sm:hidden">File</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="file-list-header" class="file-list-header hidden">
+            <div></div>
+            <div>Name</div>
+            <div>Size</div>
+            <div>Type</div>
+            <div>Date Modified</div>
+            <div></div>
+        </div>
+        
+        <div id="file-list" class="file-grid">
+            <!-- File list will be populated here -->
+        </div>
+    </div>
+    <div id="drop-zone" class="drop-zone mt-4 border-2 border-dashed border-white/10 p-8 rounded-2xl transition-all duration-200 hover:border-indigo-500/50 hover:bg-indigo-500/5 group">
+        <div class="flex flex-col items-center justify-center gap-4">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 text-neutral-500 group-hover:text-indigo-400 transition-colors duration-200">
+                <path fill-rule="evenodd" d="M11.47 2.47a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06l-3.22-3.22V16.5a.75.75 0 0 1-1.5 0V4.81L8.03 8.03a.75.75 0 0 1-1.06-1.06l4.5-4.5ZM3 15.75a.75.75 0 0 1 .75-.75h16.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Zm0 2.25a.75.75 0 0 1 .75-.75h16.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd" />
+            </svg>
+            <div class="text-center">
+                <p class="text-sm font-medium text-neutral-300 group-hover:text-indigo-300 transition-colors duration-200"><%= __('server.files.drag_drop') %></p>
+                <p class="text-xs text-neutral-500 group-hover:text-indigo-400 transition-colors duration-200 mt-1"><%= __('server.files.or_click_upload') %></p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- File Edit Modal -->
+<div id="file-edit-modal" class="modal-overlay z-[70]">
+    <div class="modal-content w-3/4 h-3/4 flex flex-col">
+        <div class="flex justify-between items-center mb-4 truncate">
+            <h3 class="text-xl font-semibold" id="modal-title"><%= __('server.files.modal_edit_file') %></h3>
+            <button id="close-modal" class="text-gray-500 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="monaco-editor" class="flex-grow"></div>
+        <div class="mt-4 flex justify-end">
+            <button id="save-file" class="action-button bg-indigo-500 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition"><%= __('server.files.save_changes') %></button>
+        </div>
+    </div>
+</div>
+
+<!-- Create Folder Modal -->
+<div id="create-folder-modal" class="modal-overlay z-50">
+    <div class="modal-content w-[85%] md:w-[50%]">
+        <h3 class="text-xl font-semibold mb-4"><%= __('server.files.modal_create_folder') %></h3>
+        <input type="text" id="new-folder-name" class="w-full p-2 mb-4 bg-white/5 border border-white/5 focus:ring-2 focus:ring-indigo-500 focus:border-white/5 text-white rounded-lg" placeholder="<%= __('server.files.folder_name') %>">
+        <div class="flex justify-end">
+            <button id="create-folder-cancel" class="action-button bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 px-4 rounded-xl transition mr-2"><%= __('server.files.cancel') %></button>
+            <button id="create-folder-confirm" class="action-button bg-indigo-500 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-xl transition"><%= __('server.files.create') %></button>
+        </div>
+    </div>
+</div>
+
+<div id="mass-actions-bar" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-white/5 backdrop-blur-lg text-white py-3 px-6 rounded-full shadow-lg hidden z-50 transition-all duration-300 ease-in-out">
+    <div class="flex items-center space-x-4">
+        <span id="selected-count" class="text-md mr-8 font-medium"></span>
+        <div class="flex space-x-2">
+            <button id="mass-delete" class="bg-red-500 hover:bg-red-600 text-white transition-all duration-200 ease-in-out hover:scale-105 font-medium py-2 px-4 rounded-full flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Delete
+            </button>
+            <button id="mass-archive" class="bg-neutral-500 hover:bg-neutral-600 text-white transition-all duration-200 ease-in-out hover:scale-105 font-medium py-2 px-4 rounded-full flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                </svg>
+                Archive
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- New File Modal -->
+<div id="new-file-modal" class="modal-overlay z-50">
+    <div class="modal-content w-[85%] md:w-[50%]">
+        <h3 class="text-xl font-semibold mb-4">Create New File</h3>
+        <input type="text" id="new-file-name" class="w-full p-2 mb-4 bg-white/5 border border-white/5 focus:ring-2 focus:ring-indigo-500 focus:border-white/5 text-white rounded-lg" placeholder="File Name">
+        <div class="flex justify-end">
+            <button id="new-file-cancel" class="action-button bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 px-4 rounded-xl transition mr-2">Cancel</button>
+            <button id="new-file-confirm" class="action-button bg-indigo-500 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-xl transition">Create</button>
+        </div>
+    </div>
+</div>
+
+<!-- Context Menu -->
+<div id="context-menu" class="context-menu min-w-[100px] md:min-w-[150px] z-50 bg-white/5 backdrop-blur" style="display: none;">
+    <div class="context-menu-item hover:bg-white/5" id="context-menu-edit"><%= __('server.files.context_edit') %></div>
+    <div class="context-menu-item hover:bg-white/5" id="context-menu-rename"><%= __('server.files.context_rename') %></div>
+    <div class="context-menu-item hover:bg-white/5" id="context-menu-download"><%= __('server.files.context_download') %></div>
+    <div class="context-menu-item hover:bg-white/5" id="context-menu-clone"><%= __('server.files.context_clone') %></div>
+    <div class="context-menu-item hover:bg-white/5" id="context-menu-decompress"><%= __('server.files.context_unarchive') %></div>
+    <div class="context-menu-item bg-red-500 hover:bg-white/5" id="context-menu-delete"><%= __('server.files.context_delete') %></div>
+</div>
+
+<div id="upload-progress-modal" class="modal-overlay backdrop-blur z-50">
+    <div class="modal-content w-[85%] md:w-[50%]">
+        <h3 class="text-xl font-semibold mb-4"><%= __('server.files.uploading_files') %></h3>
+        <div id="upload-progress-container" class="space-y-4">
+            <!-- Progress bars will be added here dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay">
+    <div class="spinner"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.34.0/min/vs/loader.min.js" integrity="sha512-6bIYsGqvLpAiEBXPdRQeFf5cueeBECtAKJjIHer3BhBZNTV3WLcLA8Tm3pDfxUwTMIS+kAZwTUvJ1IrMdX8C5w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+let currentPath = '/home/container';
+const archiveExtensions = ['.tar.gz', '.zip', '.rar', '.7z', '.tar'];
+const serverId = new URLSearchParams(window.location.search).get('id');
+let editor;
+let currentPage = 1;
+let totalPages = 1;
+const itemsPerPage = 50;
+let searchTerm = '';
+let sortBy = 'name';
+let sortDirection = 'asc';
+let viewMode = localStorage.getItem('fileViewMode') || 'grid';
+let fileCache = [];
+
+document.getElementById('view-grid').addEventListener('click', () => {
+    viewMode = 'grid';
+    localStorage.setItem('fileViewMode', 'grid');
+    updateViewModeUI();
+    loadFileList(currentPath);
+});
+
+document.getElementById('view-list').addEventListener('click', () => {
+    viewMode = 'list';
+    localStorage.setItem('fileViewMode', 'list');
+    updateViewModeUI();
+    loadFileList(currentPath);
+});
+
+function updateViewModeUI() {
+    const gridBtn = document.getElementById('view-grid');
+    const listBtn = document.getElementById('view-list');
+    const fileList = document.getElementById('file-list');
+    const fileListHeader = document.getElementById('file-list-header');
+    
+    if (viewMode === 'grid') {
+        gridBtn.classList.add('text-white', 'bg-white/10');
+        gridBtn.classList.remove('text-gray-400');
+        listBtn.classList.remove('text-white', 'bg-white/10');
+        listBtn.classList.add('text-gray-400');
+        
+        fileList.classList.remove('file-list-view');
+        fileList.classList.add('file-grid');
+        fileListHeader.classList.add('hidden');
+    } else {
+        listBtn.classList.add('text-white', 'bg-white/10');
+        listBtn.classList.remove('text-gray-400');
+        gridBtn.classList.remove('text-white', 'bg-white/10');
+        gridBtn.classList.add('text-gray-400');
+        
+        fileList.classList.remove('file-grid');
+        fileList.classList.add('file-list-view');
+        fileListHeader.classList.remove('hidden');
+    }
+}
+
+function sortFiles(files) {
+    return [...files].sort((a, b) => {
+
+        if (a.attributes.goBackButton === true || b.attributes.goBackButton === true) return;
+        const aIsFolder = !a.attributes?.is_file;
+        const bIsFolder = !b.attributes?.is_file;
+        
+        // Always show folders first
+        if (aIsFolder && !bIsFolder) return -1;
+        if (!aIsFolder && bIsFolder) return 1;
+        
+        let comparison = 0;
+        switch (sortBy) {
+            case 'name':
+                comparison = a.attributes.name.localeCompare(b.attributes.name);
+                break;
+            case 'size':
+                comparison = (a.attributes?.size || 0) - (b.attributes?.size || 0);
+                break;
+            case 'type':
+                const aExt = a.attributes.name.split('.').pop() || '';
+                const bExt = b.attributes.name.split('.').pop() || '';
+                comparison = aExt.localeCompare(bExt);
+                break;
+            case 'date':
+                const aDate = new Date(a.attributes.modified);
+                const bDate = new Date(b.attributes.modified);
+                comparison = aDate - bDate;
+                break;
+        }
+        
+        return sortDirection === 'asc' ? comparison : -comparison;
+    });
+}
+
+// Add this function to handle file filtering
+function filterFiles(files) {
+    if (!searchTerm) return files;
+    
+    return files.filter(file => {
+        if (file.attributes.goBackButton) {
+          if (file.attributes.goBackButton === true) return;
+        }
+
+        const name = file.attributes.name.toLowerCase();
+        const type = file.attributes.is_file ? 'file' : 'folder';
+        const extension = file.attributes.name.split('.').pop()?.toLowerCase() || '';
+        
+        const searchLower = searchTerm.toLowerCase();
+        
+        return name.includes(searchLower) ||
+               type.includes(searchLower) ||
+               extension.includes(searchLower);
+    });
+}
+
+// Utility functions
+function showLoading() {
+    document.getElementById('loading-overlay').classList.add('active');
+}
+
+function hideLoading() {
+    document.getElementById('loading-overlay').classList.remove('active');
+}
+
+function getSelectedFiles() {
+    return Array.from(document.querySelectorAll(viewMode === 'grid' ? '.file-card input[type="checkbox"]:checked' : '.file-row input[type="checkbox"]:checked'))
+        .map(checkbox => checkbox.getAttribute('data-name'));
+}
+
+
+function updateMassActionsBar() {
+    const checkboxes = document.querySelectorAll(viewMode === 'grid' ? '.file-card input[type="checkbox"]' : '.file-row input[type="checkbox"]');
+    const selectedFiles = getSelectedFiles();
+    const massActionsBar = document.getElementById('mass-actions-bar');
+    const selectedCount = document.getElementById('selected-count');
+    const selectAllCheckbox = document.getElementById('select-all');
+
+    if (selectedFiles.length > 0) {
+        massActionsBar.classList.remove('hidden');
+        selectedCount.textContent = `${selectedFiles.length} item${selectedFiles.length > 1 ? 's' : ''} selected`;
+        
+        // Update select all checkbox state
+        selectAllCheckbox.checked = selectedFiles.length === checkboxes.length;
+        selectAllCheckbox.indeterminate = selectedFiles.length > 0 && selectedFiles.length < checkboxes.length;
+    } else {
+        massActionsBar.classList.add('hidden');
+        selectAllCheckbox.checked = false;
+        selectAllCheckbox.indeterminate = false;
+    }
+}
+
+document.getElementById('mass-delete').addEventListener('click', () => {
+    const selectedFiles = getSelectedFiles();
+    if (selectedFiles.length === 0) return;
+    if (confirm(`<%= __('server.files.confirm_delete_selected') %>`)) {
+        showLoading();
+        fetch(`/api/server/${serverId}/files/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                root: currentPath,
+                files: selectedFiles
+            })
+        }).then(() => {
+            loadFileList(currentPath);
+            updateMassActionsBar();
+            showToast('success', '<%- __('server.files.deleted_items', { count: "' + selectedFiles.length + '" }) %>');
+        }).catch(error => {
+            console.error('Error deleting files:', error);
+            showToast('error', '<%= __('server.files.error_deleting') %>');
+        }).finally(() => {
+            hideLoading();
+        });
+    }
+});
+
+document.getElementById('mass-archive').addEventListener('click', () => {
+    const selectedFiles = getSelectedFiles();
+    if (selectedFiles.length === 0) return;
+    showLoading();
+    fetch(`/api/server/${serverId}/files/compress`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            root: currentPath,
+            files: selectedFiles
+        })
+    }).then(response => response.json())
+    .then(data => {
+        loadFileList(currentPath);
+        updateMassActionsBar();
+        showToast('success', '<%- __('server.files.archive_created', { name: "' + (data.attributes?.name || '') + '" }) %>');
+    }).catch(error => {
+        console.error('Error creating archive:', error);
+        showToast('error', '<%= __('server.files.error_archive') %>');
+    }).finally(() => {
+        hideLoading();
+    });
+});
+
+async function loadFileList(path, page = 1) {
+    const selectAllCheckbox = document.getElementById('select-all');
+    selectAllCheckbox.checked = false;
+    selectAllCheckbox.indeterminate = false;
+    showLoading();
+    try {
+        const response = await fetch(`/api/server/${serverId}/files/list?directory=${encodeURIComponent(path)}&page=${page}&per_page=${itemsPerPage}`);
+        const data = await response.json();
+        currentPath = path;
+        
+        if (page === 1) {
+            fileCache = data.data;
+            if (currentPath !== '/') {
+                fileCache.unshift({ attributes: { name: '..', is_file: false, goBackButton: true } });
+            }
+        } else {
+            fileCache = [...fileCache, ...data.data];
+        }
+        
+        // Apply filtering and sorting
+        const filteredFiles = filterFiles(fileCache);
+        const sortedFiles = sortFiles(filteredFiles);
+        
+        // Update UI
+        const fileList = document.getElementById('file-list');
+        if (page === 1) {
+            fileList.innerHTML = '';
+        }
+        
+        sortedFiles.forEach(item => {
+            const { name, is_file: isFile, mimetype, size, modified, goBackButton } = item.attributes;
+            fileList.appendChild(createFileElement(name, isFile ? 'file' : 'directory', mimetype, size, modified, goBackButton));
+        });
+        
+        // Update pagination
+        currentPage = data.meta.pagination.current_page;
+        totalPages = data.meta.pagination.total_pages;
+        
+        updateMassActionsBar();
+        
+        // Show no results message if needed
+        const noResults = document.getElementById('no-results');
+        if (sortedFiles.length === 0 && searchTerm) {
+            if (!noResults) {
+                const message = document.createElement('div');
+                message.id = 'no-results';
+                message.className = 'text-center text-gray-400 py-8';
+                message.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p><%= __('server.files.no_results') %></p>
+                `;
+                fileList.appendChild(message);
+            }
+        } else if (noResults) {
+            noResults.remove();
+        }
+        
+    } catch (error) {
+        console.error('Error loading files:', error);
+        showToast('error', '<%= __('server.files.error_deleting') %>');
+    } finally {
+        hideLoading();
+    }
+}
+
+function createFileElement(name, type, mimetype, size, modified, goBackButton = false) {
+    if (viewMode === 'grid') {
+        return createFileCard(name, type, mimetype, size, goBackButton);
+    } else {
+        return createFileRow(name, type, mimetype, size, modified, goBackButton);
+    }
+}
+
+function createFileRow(name, type, mimetype, size, modified, goBackButton) {
+    const row = document.createElement('div');
+    row.className = 'file-row';
+    const isArchive = type === 'file' && archiveExtensions.some(ext => name.toLowerCase().endsWith(ext));
+    const iconClass = type === 'file' ? (isArchive ? 'archive' : 'file') : 'folder';
+    const formattedSize = type === 'file' && size ? formatFileSize(size) : '-';
+    const formattedDate = modified ? new Date(modified).toLocaleString() : '-';
+    const fileType = type === 'directory' ? 'Folder' : (name.split('.').pop().toUpperCase() + ' File');
+
+    row.innerHTML = `
+        <div class="flex items-center justify-center">
+            <input type="checkbox" class="form-checkbox h-4 w-4 text-indigo-500 rounded focus:ring-indigo-500" data-name="${name}">
+        </div>
+        <div class="file-name-cell md:w-[90%]">
+            <div class="file-icon-small">${getFileIcon(iconClass)}</div>
+            <span class="overflow-auto">${name}</span>
+        </div>
+        <div class="text-sm text-gray-400">${formattedSize}</div>
+        <div class="text-sm text-gray-400">${fileType}</div>
+        <div class="text-sm text-gray-400">${formattedDate}</div>
+        <div class="mass-action-button-container flex items-center justify-center">
+            <button class="context-menu-button text-gray-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                </svg>
+            </button>
+        </div>
+    `;
+    
+
+    if (goBackButton === true) {
+      row.querySelector('.form-checkbox').classList.add('hidden');
+      row.querySelector('.mass-action-button-container').classList.add('hidden');
+    }
+
+    setupFileElementEvents(row, name, type, goBackButton);
+    return row;
+}
+
+function setupFileElementEvents(element, name, type, goBackButton) {
+    const checkbox = element.querySelector('input[type="checkbox"]');
+    if (checkbox) {
+        checkbox.addEventListener('change', () => {
+            updateMassActionsBar();
+        });
+        checkbox.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    }
+
+    const contextMenuButton = element.querySelector('.context-menu-button');
+    if (contextMenuButton) {
+        // Desktop click
+        contextMenuButton.addEventListener('click', (e) => {
+            console.log('Context menu button clicked');
+            e.stopPropagation();
+            e.preventDefault();
+            showContextMenu(e, name, type === 'file');
+        });
+    };
+
+    element.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showContextMenu(e, name, type === 'file');
+    });
+
+    element.addEventListener('click', (e) => {
+        console.log('Element clicked');
+        if (e.target.type === 'checkbox' || e.target.closest('.context-menu-button')) {
+            // Handled by checkbox or context menu button listener
+        } else if (goBackButton === true) {
+            const parentPath = currentPath.split('/').slice(0, -1).join('/') || '/';
+            loadFileList(parentPath);
+        } else if (type === 'directory') {
+            loadFileList(`${currentPath}${currentPath.endsWith('/') ? '' : '/'}${name}`);
+        } else {
+            openFileEditor(name);
+        }
+    });
+    
+    // Long-press (touch hold) for mobile - opens context menu
+    let longPressTimer;
+    element.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.context-menu-button') || e.target.type === 'checkbox') return;
+        longPressTimer = setTimeout(() => {
+            e.preventDefault();
+            showContextMenu(e.touches[0], name, type === 'file');
+        }, 1500); // 1.5s hold
+    }, { passive: true });
+    
+    element.addEventListener('touchend', () => {
+        clearTimeout(longPressTimer);
+    });
+    
+    element.addEventListener('touchmove', () => {
+        clearTimeout(longPressTimer);
+    });
+}
+
+function createFileCard(name, type, mimetype, size, goBackButton) {
+    const card = document.createElement('div');
+    card.className = 'file-card relative bg-white/5 p-4 rounded-lg transition-all duration-200 hover:bg-white/10 cursor-pointer hover:scale-95';
+    const isArchive = type === 'file' && archiveExtensions.some(ext => name.toLowerCase().endsWith(ext));
+    const iconClass = type === 'file' ? (isArchive ? 'archive' : 'file') : 'folder';
+    const formattedSize = type === 'file' && size ? formatFileSize(size) : '';
+
+    card.innerHTML = `
+        <div class="absolute top-2 left-2">
+            <input type="checkbox" class="form-checkbox h-5 w-5 text-indigo-500 rounded focus:ring-indigo-500" data-name="${name}">
+        </div>
+        <div class="mass-action-button-container absolute top-2 right-2">
+            <button class="context-menu-button text-gray-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                </svg>
+            </button>
+        </div>
+        <div class="file-icon mt-6">${getFileIcon(iconClass)}</div>
+        <div class="file-name mt-2 text-center">${name}</div>
+        ${formattedSize ? `<div class="file-size text-sm text-gray-400 text-center">${formattedSize}</div>` : ''}
+    `;
+
+    if (goBackButton === true) {
+      card.querySelector('.form-checkbox').classList.add('hidden');
+      card.querySelector('.mass-action-button-container').classList.add('hidden');
+    }
+
+    setupFileElementEvents(card, name, type, goBackButton);
+    return card;
+}
+
+function getFileIcon(type) {
+    switch (type) {
+        case 'folder':
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-8 h-8"><path d="M3.75 3A1.75 1.75 0 002 4.75v3.26a3.235 3.235 0 011.75-.51h12.5c.644 0 1.245.188 1.75.51V6.75A1.75 1.75 0 0016.25 5h-4.836a.25.25 0 01-.177-.073L9.823 3.513A1.75 1.75 0 008.586 3H3.75zM3.75 9A1.75 1.75 0 002 10.75v4.5c0 .966.784 1.75 1.75 1.75h12.5A1.75 1.75 0 0018 15.25v-4.5A1.75 1.75 0 0016.25 9H3.75z" /></svg>';
+        case 'archive':
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-8 h-8"><path d="M4.75 3A1.75 1.75 0 003 4.75v10.5c0 .966.784 1.75 1.75 1.75h10.5A1.75 1.75 0 0017 15.25V4.75A1.75 1.75 0 0015.25 3H4.75zM6 8a.75.75 0 01.75-.75h6.5a.75.75 0 010 1.5h-6.5A.75.75 0 016 8zm.75 2.25a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" /></svg>';
+        default:
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-8 h-8"><path fill-rule="evenodd" d="M4.5 2A1.5 1.5 0 003 3.5v13A1.5 1.5 0 004.5 18h11a1.5 1.5 0 001.5-1.5V7.621a1.5 1.5 0 00-.44-1.06l-4.12-4.122A1.5 1.5 0 0011.378 2H4.5zm2.25 8.5a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5zm0 3a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clip-rule="evenodd" /></svg>';
+    }
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function showContextMenu(e, name, isFile) {
+    console.log('showContextMenu called', { name, isFile });
+    if (e.preventDefault) {
+      e.preventDefault();
+    }
+    const contextMenu = document.getElementById('context-menu');
+    
+    // Position the context menu
+    const viewWidth = window.innerWidth || document.documentElement.clientWidth;
+
+    const x = Math.trunc(e.clientX);
+    const y = Math.trunc(e.clientY);
+
+    contextMenu.style.left = `${x}px`;
+    contextMenu.style.top = `${y}px`;
+    contextMenu.style.display = 'block';
+
+    //realign the menu if its overflowing out of the body
+    const totalX = x + contextMenu.clientWidth;
+    if (totalX > viewWidth) {
+      const correctX = (totalX - viewWidth) + 5;
+      contextMenu.style.left = `${x - correctX}px`;
+    }
+
+    console.log('Context menu positioned', { x, y });
+
+    const isArchive = isFile && archiveExtensions.some(ext => name.toLowerCase().endsWith(ext));
+
+    // Show/hide relevant menu items
+    document.getElementById('context-menu-edit').style.display = isFile && !isArchive ? 'block' : 'none';
+    document.getElementById('context-menu-decompress').style.display = isArchive ? 'block' : 'none';
+
+    // Set up event listeners for context menu items
+    const menuItems = ['edit', 'delete', 'rename', 'download', 'clone', 'decompress'];
+    menuItems.forEach(item => {
+        const element = document.getElementById(`context-menu-${item}`);
+        if (element) {
+            element.onclick = () => {
+                console.log(`${item} menu item clicked`);
+                contextMenu.style.display = 'none';
+                switch(item) {
+                    case 'edit': openFileEditor(name); break;
+                    case 'delete': deleteItem(name, isFile); break;
+                    case 'rename': renameItem(name, isFile); break;
+                    case 'download': download(name, isFile); break;
+                    case 'clone': cloneItem(name, isFile); break;
+                    case 'decompress': decompressFile(name); break;
+                }
+            };
+        }
+    });
+
+    // Close the context menu when clicking outside of it
+    document.addEventListener('click', (event) => {
+        if (!contextMenu.contains(event.target)) {
+            console.log('Closing context menu');
+            contextMenu.style.display = 'none';
+        }
+    }, { once: true });
+
+    console.log('Context menu setup complete');
+}
+
+// Add this near the top of the script with other style definitions
+// todo : replace with tailwindcss
+const fileEditorStyles = `
+.modal-content.editor-modal {
+    width: 90vw;
+    height: 90vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #1a1c20;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background-color: #27292c;
+    border-bottom: 1px solid #27292c;
+}
+
+.editor-title-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.file-icon-small {
+    width: 16px;
+    height: 16px;
+    color: white;
+    display: none;
+}
+
+.editor-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: white;
+}
+
+.editor-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.editor-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.editor-button.primary {
+    background-color: #4f46e5;
+    color: white;
+}
+
+.editor-button.primary:hover {
+    background-color: #4338ca;
+}
+
+.editor-button.secondary {
+    background-color: #27292c;
+    color: white;
+}
+
+.editor-button.secondary:hover {
+    background-color: #27292c;
+}
+
+.editor-main {
+    flex-grow: 1;
+    position: relative;
+}
+
+.editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background-color: #27292c;
+    border-top: 1px solid #27292c;
+    font-size: 0.875rem;
+    color: #9ca3af;
+}
+
+.editor-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.editor-position {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.loading-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #27292c;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.keyboard-shortcuts {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #2b2d32;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    display: flex;
+    gap: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.keyboard-shortcuts.visible {
+    opacity: 1;
+}
+
+.shortcut {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+}
+
+.key {
+    padding: 0.25rem 0.5rem;
+    background-color: #34373c;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #e5e7eb;
+}
+`;
+
+// Add the styles to the document
+const styleSheet = document.createElement("style");
+styleSheet.textContent = fileEditorStyles;
+document.head.appendChild(styleSheet);
+
+function openFileEditor(fileName) {
+    const fileExtension = fileName.split('.').pop().toLowerCase();
+    const nonEditableExtensions = ['jar', 'gz', 'zip', 'rar', 'tar'];
+
+    if (nonEditableExtensions.includes(fileExtension)) {
+        showToast('error', `Cannot edit ${fileExtension} files directly.`);
+        return;
+    }
+
+    // Update modal HTML structure
+    const modal = document.getElementById('file-edit-modal');
+    modal.querySelector('.modal-content').className = 'modal-content editor-modal';
+    modal.querySelector('.modal-content').innerHTML = `
+        <div class="editor-header flex gap-y-5 flex-col md:flex-row">
+            <div class="editor-title-section w-full truncate">
+                <div class="file-icon-small">${getFileIcon('file')}</div>
+                <h3 class="editor-title">${fileName}</h3>
+            </div>
+            <div class="editor-actions flex-col">
+                <div class="flex">
+                  <button id="save-file" class="editor-button primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    Save
+                  </button>
+                  <button id="close-modal" class="editor-button secondary hover:bg-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Exit
+                  </button>
+                </div>
+                <div class="flex justify-center">
+                  <button id="toggle-word-wrap" class="editor-button secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7h18"></path>
+                        <path d="M3 12h18"></path>
+                        <path d="M3 17h12"></path>
+                    </svg>
+                    Word Wrap
+                  </button>
+                </div>
+            </div>
+        </div>
+        <div class="editor-main">
+            <div id="monaco-editor" style="width: 100%; height: 100%;"></div>
+        </div>
+        <div class="editor-footer">
+            <div class="editor-status">
+                <span class="file-type">${fileExtension.toUpperCase()}</span>
+                <span class="encoding">UTF-8</span>
+            </div>
+            <div class="editor-position">
+                <span class="cursor-position">Ln 1, Col 1</span>
+                <span class="selection-info"></span>
+            </div>
+        </div>
+        <div class="keyboard-shortcuts">
+            <div class="shortcut"><span class="key">Ctrl/⌘</span> + <span class="key">S</span> Save</div>
+            <div class="shortcut"><span class="key">Ctrl/⌘</span> + <span class="key">F</span> Find</div>
+            <div class="shortcut"><span class="key">Alt</span> + <span class="key">Z</span> Toggle Word Wrap</div>
+        </div>
+    `;
+
+    showModal('file-edit-modal');
+    let filePath = currentPath === '/' ? fileName : `${currentPath}/${fileName}`;
+
+    // Show loading state
+    const editorMain = document.querySelector('.editor-main');
+    editorMain.innerHTML = `
+        <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+            <div class="loading-spinner"></div>
+        </div>
+    `;
+
+    fetch(`/api/server/${serverId}/files/contents?file=${encodeURIComponent(filePath)}`)
+        .then(response => response.text())
+        .then(content => {
+            editorMain.innerHTML = '<div id="monaco-editor" style="width: 100%; height: 100%;"></div>';
+
+            const language = getMonacoLanguage(fileExtension);
+
+            // Dispose of previous editor instance if exists
+            if (editor) {
+                editor.dispose();
+                editor = null;
+            }
+
+            require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.30.1/min/vs' }});
+            require(['vs/editor/editor.main'], function() {
+                setupMonacoEditor(content, language, fileName);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading file content:', error);
+            showToast('error', 'Error loading file content. Please try again.');
+        });
+
+    // Show keyboard shortcuts on first interaction
+    let shortcutsVisible = false;
+    const keydownHandler = () => {
+        if (!shortcutsVisible) {
+            const shortcuts = document.querySelector('.keyboard-shortcuts');
+            if (shortcuts) {
+                shortcuts.classList.add('visible');
+                setTimeout(() => {
+                    shortcuts.classList.remove('visible');
+                }, 3000);
+            }
+            shortcutsVisible = true;
+        }
+    };
+    
+    // Remove old listener if exists and add new one
+    document.removeEventListener('keydown', keydownHandler);
+    document.addEventListener('keydown', keydownHandler, { once: true });
+}
+
+function setupEditorButtons(fileName) {
+    const toggleWrapBtn = document.getElementById('toggle-word-wrap');
+    const saveBtn = document.getElementById('save-file');
+    const closeBtn = document.getElementById('close-modal');
+
+    if (toggleWrapBtn) {
+        toggleWrapBtn.onclick = () => {
+            const wordWrap = editor.getOption(monaco.editor.EditorOption.wordWrap);
+            editor.updateOptions({
+                wordWrap: wordWrap === 'off' ? 'on' : 'off'
+            });
+        };
+    }
+
+    if (saveBtn) {
+        saveBtn.onclick = () => saveFile(fileName, false);
+    }
+    
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            if (editor) {
+                editor.dispose();
+                editor = null;
+            }
+            closeModal('file-edit-modal');
+        };
+    }
+}
+
+function setupMonacoEditor(content, language, fileName) {
+    // Define custom theme
+    monaco.editor.defineTheme('customTheme', {
+        base: 'vs-dark',
+        inherit: true,
+        rules: [
+            { background: '#1a1c20' }
+        ],
+        colors: {
+            'editor.background': '#1a1c20',
+            'editor.lineHighlightBackground': '#2d2f34',
+            'editorLineNumber.foreground': '#6b7280',
+            'editorLineNumber.activeForeground': '#e5e7eb',
+            'editor.selectionBackground': '#4f46e580',
+            'editor.inactiveSelectionBackground': '#4f46e540'
+        }
+    });
+
+    // Create editor instance
+    editor = monaco.editor.create(document.getElementById('monaco-editor'), {
+        value: content,
+        language: language,
+        theme: 'customTheme',
+        automaticLayout: true,
+        minimap: {
+            enabled: true,
+            scale: 0.75,
+            renderCharacters: false
+        },
+        fontSize: 14,
+        lineHeight: 21,
+        padding: { top: 10, bottom: 10 },
+        scrollBeyondLastLine: false,
+        renderWhitespace: 'selection',
+        bracketPairColorization: {
+            enabled: true
+        },
+        guides: {
+            bracketPairs: true,
+            indentation: true
+        },
+        smoothScrolling: true,
+        cursorBlinking: 'smooth',
+        cursorSmoothCaretAnimation: true,
+        wordWrap: 'off',
+        lineNumbers: 'on',
+        glyphMargin: false,
+        folding: true,
+        dragAndDrop: true,
+        links: true,
+        formatOnPaste: true,
+        formatOnType: true
+    });
+
+    // Add keyboard shortcuts
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+        saveFile(fileName, false);
+    });
+
+    // Update status bar
+    editor.onDidChangeCursorPosition((e) => {
+        const position = e.position;
+        const cursorPos = document.querySelector('.cursor-position');
+        if (cursorPos) {
+            cursorPos.textContent = `Ln ${position.lineNumber}, Col ${position.column}`;
+        }
+    });
+
+    editor.onDidChangeCursorSelection((e) => {
+        const selection = editor.getSelection();
+        const selectedText = editor.getModel().getValueInRange(selection);
+        const selectionInfo = document.querySelector('.selection-info');
+        
+        if (selectionInfo) {
+            if (selectedText) {
+                const lines = selectedText.split('\n');
+                const chars = selectedText.length;
+                selectionInfo.textContent = `${lines.length} lines, ${chars} characters selected`;
+            } else {
+                selectionInfo.textContent = '';
+            }
+        }
+    });
+
+    window.editor = editor;
+    
+    // Setup buttons after editor is created
+    setupEditorButtons(fileName);
+}
+
+
+function getMonacoLanguage(fileExtension) {
+    const languageMap = {
+        js: 'javascript',
+        ts: 'typescript',
+        json: 'json',
+        html: 'html',
+        css: 'css',
+        scss: 'scss',
+        less: 'less',
+        md: 'markdown',
+        xml: 'xml',
+        sql: 'sql',
+        py: 'python',
+        java: 'java',
+        cpp: 'cpp',
+        c: 'c',
+        cs: 'csharp',
+        go: 'go',
+        rs: 'rust',
+        php: 'php',
+        rb: 'ruby',
+        pl: 'perl',
+        sh: 'shell',
+        ps1: 'powershell',
+        yaml: 'yaml',
+        yml: 'yaml',
+        ini: 'ini',
+        txt: 'plaintext'
+    };
+
+    return languageMap[fileExtension] || 'plaintext';
+}
+
+function saveFile(fileName, shouldExit = true) {
+    const content = window.editor.getValue();
+    showLoading();
+
+    let filePath = currentPath === '/' ? fileName : `${currentPath}/${fileName}`;
+
+    fetch(`/api/server/${serverId}/files/write?file=${encodeURIComponent(filePath)}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'text/plain',
+        },
+        body: content
+    }).then(() => {
+        if (shouldExit) {
+            if (editor) {
+                editor.dispose();
+                editor = null;
+            }
+            closeModal('file-edit-modal');
+            window.location.reload();
+        } else {
+            showToast('success', 'File saved successfully');
+        }
+        loadFileList(currentPath);
+    }).catch(err => {
+        console.error('Error:', err);
+        showToast('error', 'Error saving file. Please try again.');
+    }).finally(() => {
+        hideLoading();
+    });
+}
+
+function deleteItem(name, isFile) {
+    if (confirm(`Are you sure you want to delete ${isFile ? 'file' : 'folder'} "${name}"?`)) {
+        showLoading();
+        fetch(`/api/server/${serverId}/files/delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                root: currentPath,
+                files: [name]
+            })
+        }).then(() => {
+            loadFileList(currentPath);
+            showToast('success', `${isFile ? 'File' : 'Folder'} deleted successfully`);
+        }).catch(error => {
+            console.error('Error deleting item:', error);
+            showToast('error', 'Error deleting item. Please try again.');
+        }).finally(() => {
+            hideLoading();
+        });
+    }
+}
+
+function renameItem(name, isFile) {
+    const newName = prompt(`Enter new name for ${isFile ? 'file' : 'folder'} "${name}":`, name);
+    if (newName && newName !== name) {
+        showLoading();
+        fetch(`/api/server/${serverId}/files/rename`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                root: currentPath,
+                files: [
+                    {
+                        from: name,
+                        to: newName
+                    }
+                ]
+            })
+        }).then(() => {
+            loadFileList(currentPath);
+            showToast('success', `${isFile ? 'File' : 'Folder'} renamed successfully`);
+        }).catch(error => {
+            console.error('Error renaming item:', error);
+            showToast('error', 'Error renaming item. Please try again.');
+        }).finally(() => {
+            hideLoading();
+        });
+    }
+}
+
+function cloneItem(name, isFile) {
+    showLoading();
+    fetch(`/api/server/${serverId}/files/copy`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            location: currentPath + '/' + name,
+        })
+    }).then(() => {
+        loadFileList(currentPath);
+        showToast('success', `${isFile ? 'File' : 'Folder'} cloned successfully`);
+    }).catch(error => {
+        console.error('Error cloning item:', error);
+        showToast('error', 'Error cloning item. Please try again.');
+    }).finally(() => {
+        hideLoading();
+    });
+}
+
+function download(name, isFile) {
+    if (!isFile) {
+        showAlert('error', 'Cannot download a folder. Archive it first before downloading');
+        return;
+    }
+    showLoading();
+    fetch(`/api/server/${serverId}/files/download?file=${encodeURIComponent(currentPath + '/' + name)}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.attributes && data.attributes.url) {
+            window.location.href = data.attributes.url;
+            showToast('info', 'Download started');
+            loadFileList(currentPath);
+        } else {
+            console.error('Download URL not found in the response');
+            showToast('error', 'Error starting download. Please try again.');
+                        loadFileList(currentPath);
+        }
+    })
+    .catch(error => {
+        console.error('Error downloading file:', error);
+        showToast('error', 'Error downloading file. Please try again.');
+                    loadFileList(currentPath);
+    })
+    .finally(() => {
+        hideLoading();
+    });
+}
+
+function decompressFile(fileName) {
+    showLoading();
+    fetch(`/api/server/${serverId}/files/decompress`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            root: currentPath,
+            file: fileName
+        })
+    }).then(() => {
+        loadFileList(currentPath);
+        showToast('success', 'File decompressed successfully');
+                    loadFileList(currentPath);
+    }).catch(error => {
+        console.error('Error decompressing file:', error);
+        showToast('error', 'Error decompressing file. Please try again.');
+                    loadFileList(currentPath);
+    }).finally(() => {
+        hideLoading();
+    });
+}
+
+function uploadFiles(files) {
+    showModal('upload-progress-modal');
+    const progressContainer = document.getElementById('upload-progress-container');
+    progressContainer.innerHTML = ''; // Clear any existing progress bars
+    
+    const uploadPromises = Array.from(files).map(file => {
+        // Create progress bar element for this file
+        const progressBarId = `progress-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`;
+        const progressElement = document.createElement('div');
+        progressElement.className = 'mb-4';
+        progressElement.innerHTML = `
+            <div class="flex justify-between mb-1">
+                <span class="text-sm truncate">${file.name}</span>
+                <span class="text-sm" id="${progressBarId}-text">0%</span>
+            </div>
+            <div class="w-full bg-neutral-700 rounded-full h-2.5">
+                <div id="${progressBarId}" class="bg-indigo-500 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        `;
+        progressContainer.appendChild(progressElement);
+
+        return fetch(`/api/server/${serverId}/files/upload`)
+            .then(response => response.json())
+            .then(data => {
+                const formData = new FormData();
+                formData.append('files', file);
+
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    
+                    xhr.upload.addEventListener('progress', (event) => {
+                        if (event.lengthComputable) {
+                            const percentComplete = Math.round((event.loaded / event.total) * 100);
+                            const progressBar = document.getElementById(progressBarId);
+                            const progressText = document.getElementById(`${progressBarId}-text`);
+                            if (progressBar && progressText) {
+                                progressBar.style.width = `${percentComplete}%`;
+                                progressText.textContent = `${percentComplete}%`;
+                            }
+                        }
+                    });
+
+                    xhr.addEventListener('load', () => {
+                        if (xhr.status === 200) {
+                            if (currentPath !== '/') {
+                                // Move file to correct directory after upload
+                                fetch(`/api/server/${serverId}/files/rename`, {
+                                    method: 'PUT',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                    },
+                                    body: JSON.stringify({
+                                        root: '/',
+                                        files: [{
+                                            from: file.name,
+                                            to: `${currentPath}/${file.name}`
+                                        }]
+                                    })
+                                }).then(resolve).catch(reject);
+                            } else {
+                                resolve();
+                            }
+                        } else {
+                            reject(new Error(`Upload failed with status ${xhr.status}`));
+                        }
+                    });
+
+                    xhr.addEventListener('error', () => {
+                        reject(new Error('Upload failed'));
+                    });
+
+                    xhr.open('POST', data.attributes.url, true);
+                    xhr.send(formData);
+                });
+            });
+    });
+
+    Promise.all(uploadPromises)
+        .then(() => {
+            closeModal('upload-progress-modal');
+            loadFileList(currentPath);
+            showToast('success', 'Files uploaded successfully');
+        })
+        .catch(error => {
+            console.error('Error uploading files:', error);
+            showToast('error', 'Error uploading files. Please try again.');
+        });
+}
+
+function showModal(modalId) {
+    const modal = document.getElementById(modalId);
+    modal.classList.add('active');
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    modal.classList.remove('active');
+}
+
+// Event Listeners
+document.getElementById('close-modal').addEventListener('click', () => {
+    if (editor) {
+        editor.dispose();
+        editor = null;
+    }
+    closeModal('file-edit-modal');
+});
+document.getElementById('create-folder-cancel').addEventListener('click', () => closeModal('create-folder-modal'));
+document.getElementById('new-file-cancel').addEventListener('click', () => closeModal('new-file-modal'));
+
+document.getElementById('upload-file').addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.onchange = e => {
+        const files = e.target.files;
+        uploadFiles(files);
+    };
+    input.click();
+});
+
+document.getElementById('create-folder').addEventListener('click', () => {
+    showModal('create-folder-modal');
+});
+
+document.getElementById('create-folder-confirm').addEventListener('click', () => {
+    const folderName = document.getElementById('new-folder-name').value;
+    if (folderName) {
+        showLoading();
+        fetch(`/api/server/${serverId}/files/create-folder`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                root: currentPath,
+                name: folderName
+            })
+        }).then(() => {
+            closeModal('create-folder-modal');
+            loadFileList(currentPath);
+            showToast('success', 'Folder created successfully');
+                        loadFileList(currentPath);
+        }).catch(error => {
+            console.error('Error creating folder:', error);
+            showToast('error', 'Error creating folder. Please try again.');
+                        loadFileList(currentPath);
+        }).finally(() => {
+            hideLoading();
+        });
+    }
+});
+
+document.getElementById('new-file').addEventListener('click', () => {
+    showModal('new-file-modal');
+});
+
+document.getElementById('new-file-confirm').addEventListener('click', () => {
+    const fileName = document.getElementById('new-file-name').value;
+    if (fileName) {
+        showLoading();
+        fetch(`/api/server/${serverId}/files/write?file=${encodeURIComponent(`${currentPath}/${fileName}`)}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain',
+            },
+            body: ''  // Empty content for a new file
+        }).then(() => {
+            closeModal('new-file-modal');
+            loadFileList(currentPath);
+            showToast('success', 'File created successfully');
+                        loadFileList(currentPath);
+        }).catch(error => {
+            console.error('Error creating new file:', error);
+            showToast('error', 'Error creating new file. Please try again.');
+                        loadFileList(currentPath);
+        }).finally(() => {
+            hideLoading();
+        });
+    }
+});
+
+// Drag and drop functionality
+const dropZone = document.getElementById('drop-zone');
+
+dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('active');
+});
+
+dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('active');
+});
+
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('active');
+    const files = e.dataTransfer.files;
+    uploadFiles(files);
+});
+
+// Initial load
+loadFileList('/');
+
+// Initialize view mode UI after DOM is ready
+setTimeout(() => {
+    updateViewModeUI();
+}, 100);
+
+// Add smooth scrolling for better UX
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+            behavior: 'smooth'
+        });
+    });
+});
+
+// Add keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+        switch (e.key) {
+            case 'u':
+                e.preventDefault();
+                document.getElementById('upload-file').click();
+                break;
+            case 'n':
+                e.preventDefault();
+                document.getElementById('new-file').click();
+                break;
+            case 'f':
+                e.preventDefault();
+                document.getElementById('create-folder').click();
+                break;
+        }
+    }
+});
+
+let isLoading = false;
+
+window.addEventListener('scroll', () => {
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100 && !isLoading) {
+        loadMoreItems();
+    }
+});
+
+document.getElementById('select-all').addEventListener('change', function(e) {
+    const isChecked = e.target.checked;
+    const checkboxes = document.querySelectorAll('.file-card input[type="checkbox"]');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = isChecked;
+    });
+    
+    updateMassActionsBar();
+});
+
+function loadMoreItems() {
+    if (currentPage >= totalPages || isLoading) return;
+
+    isLoading = true;
+    showLoading();
+    
+    loadFileList(currentPath, currentPage + 1);
+}
+
+// Add a mutation observer to dynamically adjust the layout
+const fileListObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+        if (mutation.type === 'childList') {
+            adjustLayout();
+        }
+    });
+});
+
+fileListObserver.observe(document.getElementById('file-list'), { childList: true });
+
+function adjustLayout() {
+    const fileList = document.getElementById('file-list');
+    if (!fileList) return; // Exit if file list doesn't exist
+
+    const items = fileList.children;
+    if (items.length === 0) return; // Exit if there are no items
+
+    const containerWidth = fileList.offsetWidth;
+    const itemWidth = items[0].offsetWidth;
+
+    // Check if itemWidth is valid
+    if (!itemWidth || itemWidth <= 0) return;
+
+    const columns = Math.floor(containerWidth / itemWidth);
+    
+    // Ensure we have at least one column
+    const finalColumns = Math.max(columns, 1);
+
+    fileList.style.gridTemplateColumns = `repeat(${finalColumns}, 1fr)`;
+}
+
+// Call adjustLayout on window resize
+window.addEventListener('resize', adjustLayout);
+
+// Initial layout adjustment
+adjustLayout();
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Add event listeners
+    const searchInput = document.getElementById('file-search');
+    const sortBySelect = document.getElementById('sort-by');
+    const sortDirectionButton = document.getElementById('sort-direction');
+    
+    // Debounce function for search
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            searchTerm = e.target.value;
+            loadFileList(currentPath);
+        }, 300);
+    });
+    
+    sortBySelect.addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        loadFileList(currentPath);
+    });
+    
+    sortDirectionButton.addEventListener('click', () => {
+        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+        sortDirectionButton.querySelector('svg').style.transform = 
+            sortDirection === 'asc' ? 'rotate(0deg)' : 'rotate(180deg)';
+        loadFileList(currentPath);
+    });
+});
+</script>
+<%- include('../components/bottom') %>

@@ -1,0 +1,228 @@
+<%- include('../components/top') %>
+<main class="flex-grow container mx-auto px-4 py-8">
+    <%- include('../components/server_header', {
+        backButtonText: __('server.allocations.back_to_list')
+    }) %>   
+<div id="alert-container" class="mb-4 sticky top-20 space-y-2"></div>
+    <%- include('../components/server') %>
+
+    <!-- Current Allocations -->
+    <div class="bg-white/5 rounded-xl p-6 mt-8">
+        <div class="flex justify-between items-center mb-6 flex-col gap-y-3 md:flex-row">
+            <div>
+                <h2 class="text-xl font-semibold text-white"><%= __('server.allocations.title') %></h2>
+                <p class="text-gray-400 text-sm mt-1"><%= __('server.allocations.subtitle') %></p>
+            </div>
+            <div>
+                <button id="create-allocation" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full text-white bg-indigo-500 hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                    <%= __('server.allocations.add') %>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alert for errors -->
+        <div id="allocation-error" class="hidden mb-4 p-4 text-red-400 bg-red-900/50 rounded-lg flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5 flex-shrink-0 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            <span class="text-sm md:text-base"></span>
+        </div>
+
+        <!-- Allocations list with loading state -->
+        <div id="allocations-loading" class="text-center py-12">
+            <svg class="animate-spin h-8 w-8 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </div>
+
+        <div id="allocations-list" class="hidden space-y-3">
+            <!-- Allocations will be populated here -->
+        </div>
+
+        <!-- Empty state -->
+        <div id="allocations-empty" class="hidden text-center py-12">
+        </div>
+    </div>
+</main>
+
+<script>
+    const serverId = new URLSearchParams(window.location.search).get('id');
+    const t = {
+        noDescription: <%- JSON.stringify(__('server.allocations.no_description')) %>,
+        loadDetailsError: <%- JSON.stringify(__('server.allocations.errors.load_details')) %>,
+        creating: <%- JSON.stringify(__('server.allocations.creating')) %>,
+        createFailed: <%- JSON.stringify(__('server.allocations.errors.create_failed')) %>,
+        createLimit: <%- JSON.stringify(__('server.allocations.errors.create_limit')) %>,
+        add: <%- JSON.stringify(__('server.allocations.add')) %>,
+        confirmDelete: <%- JSON.stringify(__('server.allocations.delete')) %>,
+        deleteFailed: <%- JSON.stringify(__('server.allocations.errors.delete_failed')) %>,
+        defaultBadge: <%- JSON.stringify(__('server.allocations.default')) %>,
+        internalAddress: <%- JSON.stringify(__('server.allocations.internal_address')) %>,
+        noDirectIp: <%- JSON.stringify(__('server.allocations.no_direct_ip')) %>
+    };
+
+    // function to fetch allocations
+    function fetchAllocationList() {
+      document.getElementById('allocations-list').classList.add('hidden');
+      document.getElementById('allocations-empty').classList.add('hidden');
+      document.getElementById('allocations-loading').classList.remove('hidden');
+
+      fetch(`/api/server/${serverId}/allocations`)
+        .then(response => response.json())
+        .then(data => {
+          updateAllocationsList(data.data);
+        })
+        .catch(error => {
+          console.error('Error fetching allocation list:', error);
+          showError(t.loadDetailsError);
+        })
+        .finally(() => {
+          document.getElementById('allocations-loading').classList.add('hidden');
+        });
+    }
+
+    // Function to update the allocations list
+    function updateAllocationsList(allocations) {
+        const allocationsList = document.getElementById('allocations-list');
+        const emptyState = document.getElementById('allocations-empty');
+
+        if (!allocations || allocations.length === 0) {
+            emptyState.classList.remove('hidden');
+            allocationsList.classList.add('hidden');
+            return;
+        }
+
+        allocationsList.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        allocationsList.innerHTML = '';
+
+        allocations.forEach(allocation => {
+            const allocationElement = document.createElement('div');
+            allocationElement.className = 'flex flex-row gap-y-3 sm:flex-row items-center justify-between p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors duration-200';
+            
+            const ipInfo = document.createElement('div');
+            ipInfo.className = 'flex-grow space-y-1';
+            ipInfo.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm md:text-md text-white font-medium break-all>${allocation.attributes.ip_alias}:${allocation.attributes.port}</span>
+                    ${allocation.attributes.is_default ? `
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            ${t.defaultBadge}
+                        </span>
+                    ` : ''}
+                </div>
+                <div class="text-sm text-gray-400 mt-5">
+                    <span class="inline-flex items-center wrap-anywhere">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        ${t.internalAddress} ${allocation.attributes.ip || t.noDirectIp},<br/> port ${allocation.attributes.port}
+                    </span>
+                </div>
+            `;
+
+            allocationElement.appendChild(ipInfo);
+
+            if (!allocation.attributes.is_default) {
+                const actions = document.createElement('div');
+                actions.className = 'mt-3 sm:mt-0 sm:ml-4';
+                actions.innerHTML = `
+                    <button onclick="deleteAllocation('${allocation.attributes.id}')" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-400 hover:text-red-300 hidden focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                        ${t.confirmDelete}
+                    </button>
+                `;
+                allocationElement.appendChild(actions);
+            }
+
+            allocationsList.appendChild(allocationElement);
+        });
+    }
+
+    // Function to show error message
+    function showError(message) {
+        const errorDiv = document.getElementById('allocation-error');
+        errorDiv.querySelector('span').textContent = message;
+        errorDiv.classList.remove('hidden');
+        setTimeout(() => {
+            errorDiv.classList.add('hidden');
+        }, 5000);
+    }
+
+    // Function to create new allocation
+    document.getElementById('create-allocation').addEventListener('click', function() {
+        const button = this;
+        button.disabled = true;
+        button.innerHTML = `
+            <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            ${t.creating}
+        `;
+        
+        fetch(`/api/server/${serverId}/allocations`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(t.createFailed);
+            }
+            return response.json();
+        })
+        .then(data => {
+            fetchAllocationList();
+        })
+        .catch(error => {
+            showError(t.createLimit);
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                </svg>
+                ${t.add}
+            `;
+        });
+    });
+
+    // Function to delete allocation
+    function deleteAllocation(allocationId) {
+        if (!allocationId) {
+            showError('Missing allocation Id!')
+            return;
+        }
+        if (!confirm(t.confirmDelete + '?')) {
+            return;
+        }
+
+        fetch(`/api/server/${serverId}/allocations/${allocationId}`, {
+            method: 'DELETE',
+        })
+        .then(response => {
+            if (!response.ok) {
+                if (response.status === 404) throw new Error('The selected allocation does not exist');
+                throw new Error(response.status)
+            }
+            fetchAllocationList();
+        })
+        .catch(error => {
+            showError(t.deleteFailed + '\n' + error);
+        });
+    }
+
+    // Load server allocations when the page loads
+    document.addEventListener('DOMContentLoaded', () => fetchAllocationList);
+</script>
+
+<%- include('../components/bottom') %>

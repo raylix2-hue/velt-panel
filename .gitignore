@@ -1,0 +1,14 @@
+config.toml
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+heliactyl.db
+storage/heliactyl.db
+storage/sessions.db
+.DS_Store
+backup/
+backup-*
+tests/
+logs/
+agents.md
+demo/backups/

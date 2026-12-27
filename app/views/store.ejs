@@ -1,0 +1,70 @@
+<%- include('./components/top') %>
+<%
+  const storeCfg = settings.api.client.coins.store;
+  const currency = settings.website.currency;
+  const coinVal = (typeof coins === 'number' && !Number.isNaN(coins)) ? coins.toFixed(2) : '0.00';
+%>
+
+<main class="w-full px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-white">Boutique</h1>
+      <p class="text-sm text-zinc-400 mt-1">Achetez des ressources supplémentaires avec vos <%= currency %>.</p>
+    </div>
+    <div class="px-3 py-1.5 rounded-lg bg-[#141417] border border-white/[0.1] text-sm font-medium text-white tabular-nums shrink-0">
+      <%= coinVal %> ⚡
+    </div>
+  </div>
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- RAM -->
+    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Mémoire</div>
+        <div class="text-xl font-semibold text-white mt-1">+<%= (storeCfg.ram.per / 1024).toFixed(0) %> GiB RAM</div>
+        <div class="text-sm text-orange-400 font-medium mt-1 tabular-nums"><%= storeCfg.ram.cost %> <%= currency %></div>
+      </div>
+      <a href="/buy?type=ram&amount=1" class="w-full py-2 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-center text-sm font-medium text-white transition">
+        Acheter
+      </a>
+    </div>
+
+    <!-- Disk -->
+    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Stockage</div>
+        <div class="text-xl font-semibold text-white mt-1">+<%= (storeCfg.disk.per / 1024).toFixed(0) %> GiB Disque</div>
+        <div class="text-sm text-orange-400 font-medium mt-1 tabular-nums"><%= storeCfg.disk.cost %> <%= currency %></div>
+      </div>
+      <a href="/buy?type=disk&amount=1" class="w-full py-2 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-center text-sm font-medium text-white transition">
+        Acheter
+      </a>
+    </div>
+
+    <!-- CPU -->
+    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Processeur</div>
+        <div class="text-xl font-semibold text-white mt-1">+<%= storeCfg.cpu.per %>% CPU</div>
+        <div class="text-sm text-orange-400 font-medium mt-1 tabular-nums"><%= storeCfg.cpu.cost %> <%= currency %></div>
+      </div>
+      <a href="/buy?type=cpu&amount=1" class="w-full py-2 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-center text-sm font-medium text-white transition">
+        Acheter
+      </a>
+    </div>
+
+    <!-- Slots -->
+    <div class="altare-card p-5 flex flex-col justify-between gap-4">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-zinc-500 font-medium">Emplacements</div>
+        <div class="text-xl font-semibold text-white mt-1">+<%= storeCfg.servers.per %> Serveur</div>
+        <div class="text-sm text-orange-400 font-medium mt-1 tabular-nums"><%= storeCfg.servers.cost %> <%= currency %></div>
+      </div>
+      <a href="/buy?type=servers&amount=1" class="w-full py-2 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-center text-sm font-medium text-white transition">
+        Acheter
+      </a>
+    </div>
+  </section>
+</main>
+
+<%- include('./components/bottom') %>

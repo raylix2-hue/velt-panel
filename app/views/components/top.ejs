@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="<%= locale || 'fr' %>" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title><%= settings.name %></title>
+    <link rel="stylesheet" href="/assets/tailwind.css">
+    <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --altare-bg: #09090b;
+            --altare-surface: #111113;
+            --altare-card: #0e0e10;
+            --altare-border: rgba(255, 255, 255, 0.08);
+            --altare-orange: #ea580c;
+            --altare-orange-soft: rgba(234, 88, 12, 0.16);
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            background-color: var(--altare-bg);
+            color: #f4f4f5;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace !important; }
+        .heavy { font-family: 'Inter', system-ui, sans-serif !important; text-transform: none !important; font-weight: 600 !important; letter-spacing: -0.02em; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .altare-card {
+            background-color: var(--altare-card);
+            border: 1px solid var(--altare-border);
+            border-radius: 0.75rem;
+        }
+        .status-dot-online {
+            background-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+        .status-dot-offline {
+            background-color: #71717a;
+            box-shadow: 0 0 0 3px rgba(113, 113, 122, 0.18);
+        }
+        .status-dot-starting {
+            background-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        .animate-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-zinc-100">
+<%
+  const currentPath = (req && req._parsedUrl && req._parsedUrl.pathname) ? req._parsedUrl.pathname : '/';
+  const userObj = (req && req.session && req.session.userinfo) ? req.session.userinfo : { username: 'Guest' };
+  const isAdmin = Boolean(req && req.session && req.session.pterodactyl && req.session.pterodactyl.root_admin);
+  const coinVal = (typeof coins === 'number' && !Number.isNaN(coins)) ? coins.toFixed(2) : '0.00';
+  const navTabs = [
+    { href: '/dashboard', label: 'Accueil', match: (p) => p === '/dashboard' || p === '/', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>' },
+    { href: '/servers', label: 'Apps', match: (p) => p === '/servers' || p.startsWith('/server/'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>' },
+    { href: '/store', label: 'Boutique', match: (p) => p === '/store', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7"/>' },
+    { href: '/wallet', label: 'Portefeuille', match: (p) => p === '/wallet', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/>' },
+    { href: '/afk', label: 'AFK', match: (p) => p === '/afk', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+    { href: '/account', label: 'Compte', match: (p) => p === '/account' || p === '/profile', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>' }
+  ];
+  if (isAdmin) {
+    navTabs.push({ href: '/admin', label: 'Admin', match: (p) => p.startsWith('/admin'), icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>' });
+  }
+%>
+  <!-- Altare-inspired Sticky Header Shell -->
+  <header class="sticky top-0 z-40 w-full bg-[#111113]/95 backdrop-blur-md border-b border-white/[0.08]">
+    <!-- Row 1: Brand + Team Switcher | Search + Coins + Bell + Avatar -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- Left: Brand mark + / + Team -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/dashboard" class="flex items-center justify-center w-7 h-7 rounded-md bg-white text-black font-bold text-sm shrink-0 hover:opacity-90 transition" title="<%= settings.name %>">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path d="M4 5h16v4H9v2h11v4H4v-4h11V9H4V5z"/>
+          </svg>
+        </a>
+        <span class="text-zinc-600 text-lg font-light select-none">/</span>
+        <div class="relative" x-data="{ teamOpen: false }">
+          <button @click="teamOpen = !teamOpen" class="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-white/[0.06] text-sm font-medium text-zinc-100 transition whitespace-nowrap">
+            <span class="truncate max-w-[115px] sm:max-w-[180px]">Default team</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 text-zinc-400 shrink-0">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/>
+            </svg>
+          </button>
+          <div x-show="teamOpen" @click.outside="teamOpen = false" x-transition class="absolute left-0 mt-2 w-52 rounded-xl bg-[#141417] border border-white/[0.1] shadow-2xl p-1.5 z-50" style="display:none;">
+            <div class="px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500">Espace</div>
+            <a href="/dashboard" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-white/[0.06] text-sm text-white">
+              <span>Default team</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </a>
+            <a href="/servers" class="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-white/[0.05] text-sm text-zinc-300 mt-0.5">
+              <span>Mes serveurs</span>
+            </a>
+            <a href="/server/new" class="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-white/[0.05] text-sm text-orange-400 mt-0.5">
+              <span>+ Créer une app</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Balance + Bell + Avatar -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="/servers" class="hidden sm:inline-flex p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition" title="Rechercher / Serveurs">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4.5 h-4.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+          </svg>
+        </a>
+
+        <a href="/wallet" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#18181b] border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium text-zinc-100 whitespace-nowrap transition">
+          <span class="tabular-nums"><%= coinVal %></span>
+          <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-zinc-200 text-[#09090b] text-[9px] font-bold">⚡</span>
+        </a>
+
+        <!-- Notifications -->
+        <div class="relative" x-data="{ notifOpen: false }">
+          <button @click="notifOpen = !notifOpen" class="relative p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition" title="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4.5 h-4.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+            </svg>
+            <span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-[10px] font-semibold text-white flex items-center justify-center leading-none">2</span>
+          </button>
+          <div x-show="notifOpen" @click.outside="notifOpen = false" x-transition class="absolute right-0 mt-2 w-72 rounded-xl bg-[#141417] border border-white/[0.1] shadow-2xl p-3 z-50" style="display:none;">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-white">Notifications</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-medium">DÉMO</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="p-2 rounded-lg bg-white/[0.04] border border-white/[0.05]">
+                <div class="text-zinc-200 font-medium">Environnement local prêt</div>
+                <div class="text-zinc-400 mt-0.5">3 serveurs Minecraft simulés actifs.</div>
+              </div>
+              <div class="p-2 rounded-lg bg-white/[0.04] border border-white/[0.05]">
+                <div class="text-zinc-200 font-medium">Récompense quotidienne</div>
+                <div class="text-zinc-400 mt-0.5">150 HCoins disponibles sur l'accueil.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Avatar Menu -->
+        <div class="relative" x-data="{ userOpen: false }">
+          <button @click="userOpen = !userOpen" class="w-7 h-7 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-xs font-bold text-white ring-1 ring-white/15 hover:opacity-90 transition shrink-0">
+            <%= (userObj.username || 'U').charAt(0).toUpperCase() %>
+          </button>
+          <div x-show="userOpen" @click.outside="userOpen = false" x-transition class="absolute right-0 mt-2 w-52 rounded-xl bg-[#141417] border border-white/[0.1] shadow-2xl py-1.5 z-50" style="display:none;">
+            <div class="px-3 py-2 border-b border-white/[0.06]">
+              <div class="text-sm font-medium text-white truncate"><%= userObj.username %></div>
+              <div class="text-xs text-zinc-400 truncate"><%= userObj.email || '' %></div>
+            </div>
+            <a href="/profile" class="flex items-center gap-2 px-3 py-2 text-sm text-zinc-300 hover:bg-white/[0.06] hover:text-white transition">Profil</a>
+            <a href="/account" class="flex items-center gap-2 px-3 py-2 text-sm text-zinc-300 hover:bg-white/[0.06] hover:text-white transition">Paramètres</a>
+            <a href="/api/logout" class="flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition">Déconnexion</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Compact Horizontal Icon + Pill Tabs (Mobile-first like Altare) -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <% navTabs.forEach((tab) => { const active = tab.match(currentPath); %>
+        <a href="<%= tab.href %>"
+           class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition <%= active ? 'bg-[#222226] text-white border border-white/[0.1]' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] border border-transparent' %>">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4 h-4 shrink-0">
+            <%- tab.icon %>
+          </svg>
+          <span class="<%= active ? 'inline' : 'hidden sm:inline' %>"><%= tab.label %></span>
+        </a>
+      <% }); %>
+    </div>
+  </header>
+
+  <!-- Main Application Container (kept compatible with bottom.ejs) -->
+  <div class="w-full max-w-7xl mx-auto">
+    <div id="application" class="min-h-[calc(100vh-7rem)] w-full flex flex-col">

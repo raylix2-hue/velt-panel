@@ -1,0 +1,1388 @@
+{
+  "meta": {
+    "name": "Deutsch",
+    "flag": "🇩🇪"
+  },
+  "common": {
+    "welcome": "Willkommen",
+    "home": "Startseite",
+    "dashboard": "Dashboard",
+    "servers": "Server",
+    "account": "Konto",
+    "settings": "Einstellungen",
+    "logout": "Abmelden",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "loading": "Laden...",
+    "error": "Fehler",
+    "success": "Erfolg",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Erstellen",
+    "processing": "Verarbeitung..."
+  },
+  "dashboard": {
+    "title": "START",
+    "subtitle": "Sehen Sie Ihre verfügbaren Ressourcen und einen Überblick über Ihr Konto",
+    "welcome_title": "Willkommen bei {{name}}, {{username}}",
+    "welcome_description": "Im Dashboard können Sie Server verwalten und erstellen.<br /><br />Upgraden Sie Ihre Server: Sie können kostenlose {{currency}} über unseren Discord <a href=\"{{discord}}\" class=\"text-indigo-300 hover:text-indigo-200 transition\">{{discord}}</a> oder auf anderen Wegen verdienen.",
+    "get_started": "Loslegen",
+    "resources_below_zero": "Ihre Ressourcen sind unter Null. Bitte <a href='/api/updateinfo' class='text-amber-300'>hier klicken</a>, um es zu beheben, sonst könnten Ihre Server gesperrt werden. Falls das nicht hilft, versuchen Sie, Ihre Server zu bearbeiten.",
+    "daily_reward": {
+      "title": "Ihre Tagesbelohnung ist verfügbar.",
+      "description": "Als Dankeschön für die Nutzung von {{name}} können Sie jeden Tag eine Belohnung von {{amount}} ({{currency}}) erhalten.<br />Klicken Sie unten auf den Button, um sie zu beanspruchen!",
+      "claim": "Belohnung abholen"
+    },
+    "advent_calendar": {
+      "title": "Adventskalender",
+      "claim": "Belohnungen beanspruchen",
+      "description": "Unser Adventskalender hat am 1. November begonnen und endet am 25. Dezember!"
+    },
+    "support": {
+      "title": "Support",
+      "description": "Wenn Sie Hilfe benötigen, wenden Sie sich an unser Team über Discord oder das Ticketsystem.",
+      "ticket_not_found": "Keine Tickets gefunden."
+    },
+    "resources": {
+      "memory": "Arbeitsspeicher",
+      "cpu": "CPU‑Kerne",
+      "disk": "Speicher (Festplatte)",
+      "servers": "Server‑Slots"
+    },
+    "stats": {
+      "title": "Plattformstatistiken",
+      "updated": "Aktualisiert jede Minute",
+      "total_users": "Gesamtnutzer",
+      "active_servers": "Aktive Server",
+      "nodes": "Nodes",
+      "locations": "Standorte"
+    },
+    "alerts": {
+      "daily_claimed": "Aktion abgeschlossen – Tagesbelohnung ({{amount}} {{currency}}) abgeholt!",
+      "server_created": "Aktion abgeschlossen – Die Bereitstellung Ihres Servers wurde gestartet. Dies kann bis zu 5 Minuten dauern.",
+      "server_modified": "Aktion abgeschlossen – Serverressourcen wurden geändert.",
+      "server_deleted": "Aktion abgeschlossen – Server wurde gelöscht."
+    }
+  },
+  "breadcrumbs": {
+    "home": "Startseite",
+    "dashboard": "Dashboard",
+    "user_credentials": "Benutzeranmeldedaten",
+    "afk_page": "AFK‑Seite",
+    "referrals": "Empfehlungen",
+    "servers": "Server",
+    "staking": "Staking",
+    "store": "Shop",
+    "wallet": "Wallet"
+  },
+  "account": {
+    "title": "SFTP‑Zugangsdaten",
+    "subtitle": "Anzeigen und Verwalten Ihrer SFTP‑Zugangsdaten.",
+    "user_credentials": "Benutzeranmeldedaten",
+    "description": "Verwenden Sie diese Zugangsdaten für bestimmte Aktionen wie SFTP.",
+    "new_password": {
+      "title": "Neues Passwort festlegen",
+      "placeholder_new": "Neues Passwort",
+      "placeholder_confirm": "Neues Passwort bestätigen",
+      "requirements": "Das Passwort muss enthalten:",
+      "requirement_length": "Mindestens 8 Zeichen",
+      "requirement_uppercase": "Einen Großbuchstaben",
+      "requirement_lowercase": "Einen Kleinbuchstaben",
+      "requirement_number": "Eine Zahl",
+      "button_generate": "Zufällig generieren",
+      "button_set": "Passwort setzen"
+    },
+    "messages": {
+      "password_copied": "Passwort in die Zwischenablage kopiert!",
+      "password_updated": "Passwort erfolgreich aktualisiert!",
+      "error_occurred": "Beim Aktualisieren des Passworts ist ein Fehler aufgetreten.",
+      "no_password": "Kein Passwort verfügbar: Passwörter werden nur einmal angezeigt."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "subtitle": "Verwalten Sie Ihre persönlichen Informationen",
+    "personal_info": "Persönliche Informationen",
+    "username": "Benutzername",
+    "email": "E‑Mail",
+    "user_id": "Benutzer‑ID",
+    "connected_accounts": "Verbundene Konten",
+    "connected": "Verbunden",
+    "no_connections": "Keine verbundenen Konten",
+    "danger_zone": "Gefahrenbereich",
+    "delete_warning": "Das Löschen Ihres Kontos ist irreversibel. Alle Ihre Daten werden dauerhaft gelöscht.",
+    "delete_account": "Konto löschen",
+    "cannot_delete": "Dieses Konto kann nicht gelöscht werden.",
+    "delete_confirm": "Sind Sie sicher, dass Sie Ihr Konto löschen möchten? Diese Aktion ist irreversibel.",
+    "delete_double_confirm": "Geben Sie 'LÖSCHEN' ein, um die Kontolöschung zu bestätigen:",
+    "delete_confirm_text": "LÖSCHEN",
+    "success": {
+      "updated": "Profil erfolgreich aktualisiert",
+      "deleted": "Konto erfolgreich gelöscht"
+    },
+    "errors": {
+      "username_required": "Benutzername ist erforderlich",
+      "invalid_email": "Ungültiges E‑Mail‑Format",
+      "update_failed": "Profil konnte nicht aktualisiert werden",
+      "delete_failed": "Konto konnte nicht gelöscht werden",
+      "confirmation_mismatch": "Bestätigung stimmt nicht überein"
+    }
+  },
+  "afk": {
+    "title": "AFK‑Seite",
+    "subtitle": "Erhalten Sie kostenlose Belohnungen, wenn diese Seite geöffnet bleibt.",
+    "connection_status": {
+      "title": "Verbindungsstatus",
+      "connecting": "Verbinde...",
+      "connected": "Verbunden",
+      "disconnected": "Getrennt",
+      "already_open": "AFK‑Seite bereits in einem anderen Tab geöffnet",
+      "session_expired": "Sitzung abgelaufen. Bitte Seite neu laden.",
+      "reconnecting": "Wiederverbinden (Versuch {{attempt}}/{{max}})...",
+      "connection_failed": "Verbindung fehlgeschlagen. Bitte Seite neu laden."
+    },
+    "rewards": {
+      "title": "AFK‑Belohnungen",
+      "earning_rate": "Verdienst‑Rate",
+      "next_reward": "Nächste Belohnung"
+    },
+    "statistics": {
+      "title": "Sitzungsstatistiken",
+      "time_active": "Aktive Zeit",
+      "total_earned": "Insgesamt verdient"
+    }
+  },
+  "referrals": {
+    "title": "Empfehlungen",
+    "subtitle": "Empfehlen Sie Nutzer an {{name}} und erhalten Sie kostenlose Belohnungen.",
+    "create": {
+      "title": "Empfehlungscode erstellen",
+      "label": "Ihr Empfehlungscode",
+      "placeholder": "Eigenen Code eingeben",
+      "button": "Code erstellen"
+    },
+    "claim": {
+      "title": "Empfehlungscode einlösen",
+      "label": "Code des Freundes",
+      "placeholder": "Code zum Einlösen eingeben",
+      "button": "Code einlösen"
+    },
+    "benefits": {
+      "title": "Vorteile",
+      "for_you": "Für Sie",
+      "for_friend": "Für Ihren Freund",
+      "you_earn": "Für jeden Freund, der Ihren Code nutzt",
+      "friend_earns": "Wenn er Ihren Code einlöst"
+    },
+    "messages": {
+      "enter_code": "Bitte einen Empfehlungscode eingeben.",
+      "enter_claim_code": "Bitte einen Code zum Einlösen eingeben.",
+      "code_created": "{{message}} Code: {{code}}",
+      "error_occurred": "Ein Fehler ist aufgetreten.",
+      "network_error": "Netzwerkfehler. Bitte erneut versuchen."
+    }
+  },
+  "servers": {
+    "title": "Meine Server",
+    "subtitle": "Übersicht Ihrer Server auf {{name}}.",
+    "no_servers": "Keine Server gefunden",
+    "get_started": "Erstellen Sie Ihren ersten Server",
+    "shared_servers": "Geteilte Server",
+    "columns": {
+      "server": "Server",
+      "status": "Status",
+      "memory": "Speicher",
+      "cpu": "CPU",
+      "ip_address": "IP‑Adresse"
+    },
+    "status": {
+      "connecting": "Verbinde...",
+      "online": "Online",
+      "offline": "Offline",
+      "starting": "Startet",
+      "stopping": "Stoppt",
+      "unknown": "Unbekannt"
+    },
+    "fetching": "Lade...",
+    "actions": {
+      "new": "Neu",
+      "game_server": "Gameserver"
+    },
+    "alerts": {
+      "suspended_title": "Zugriff verweigert",
+      "suspended_body": "Ihr Server wurde gesperrt. Bitte wenden Sie sich für weitere Informationen an unseren Discord ({{discord}})."
+    }
+  },
+  "vps": {
+    "offers": {
+      "title": "Unsere VPS-Angebote",
+      "subtitle": "Leistungsstarke und zuverlässige virtuelle Server für all Ihre Projekte",
+      "nav_vps": "VPS",
+      "nav_features": "Features",
+      "nav_pricing": "Preise",
+      "nav_status": "Status",
+      "nav_discord": "Discord",
+      "nav_get_started": "Loslegen",
+      "plan_start": "Start",
+      "plan_medium": "Medium",
+      "plan_premium": "Premium",
+      "plan_popular": "Beliebt",
+      "price_ttc": "inkl. MwSt. / Monat",
+      "vcores_dedicated": "dedizierte vCores",
+      "cpu_info": "intel® Xeon® CPU E5-2650 v4",
+      "ram": "RAM",
+      "ram_info": "DDR4 2333Mhz",
+      "storage_nvme": "NVME",
+      "storage_high_perf": "Hochleistungsspeicher",
+      "ipv4": "1 IPv4",
+      "bandwidth": "1 Gbps",
+      "antiddos": "Anti-DDoS",
+      "uptime": "Uptime",
+      "support": "Support-Unterstützung",
+      "order_now": "Jetzt bestellen",
+      "all_benefits_title": "Alle unsere Angebote beinhalten",
+      "addons_title": "Zusätzliche Optionen",
+      "addons_subtitle": "Passen Sie Ihren VPS nach Ihren Bedürfnissen an",
+      "addon_1_title": "100 GB NVME-Speicher",
+      "addon_1_price": "+3 € pro Monat",
+      "addon_2_title": "1 zusätzliche IPv4",
+      "addon_2_price": "+2,50 € pro Monat",
+      "faq_title": "Häufig gestellte Fragen",
+      "faq_question_1": "Kann ich meinen VPS-Tarif später upgraden?",
+      "faq_answer_1": "Ja, Sie können Ihren Tarif oder zusätzliche Ressourcen (RAM, Festplatte, CPU) jederzeit über Ihr Dashboard mit nur wenigen Klicks erweitern.",
+      "faq_question_2": "Sind die Preise verhandelbar?",
+      "faq_answer_2": "Overnode Cloud ist ein eingetragenes Unternehmen. Leider müssen viele Kosten berücksichtigt werden, daher sind die aktuellen Preise fest.",
+      "faq_question_3": "Wo werden die Server gehostet?",
+      "faq_answer_3": "Unsere VPS werden in Frankreich gehostet.",
+      "faq_question_4": "Wen kann ich bei Problemen kontaktieren?",
+      "faq_answer_4": "Sie können uns auf Discord per Ticket, per E-Mail unter <a href=\"mailto:contact@overnode.fr\" class=\"text-indigo-600 hover:text-indigo-500\">contact@overnode.fr</a> oder telefonisch unter <a href=\"tel:+33652517260\" class=\"text-indigo-600 hover:text-indigo-500\">+33 6 52 51 72 60</a> erreichen (geöffnet Montag bis Freitag von 10:00 bis 17:00 Uhr)."
+    }
+  },
+  "staking": {
+    "title": "Staking",
+    "subtitle": "Erhalten Sie Zinseszins‑Belohnungen, indem Sie Ihre {{currency}} staken.",
+    "migration": {
+      "title": "Upgrade des Staking‑Systems",
+      "description": "Wir haben unser Staking‑System mit neuen Funktionen verbessert! Ihr bestehendes Stake wurde automatisch migriert. Sie haben jetzt Zugriff auf:",
+      "feature_1": "Mehrere Staking‑Positionen",
+      "feature_2": "Höhere Belohnungen bei längeren Sperrzeiten",
+      "feature_3": "Zinseszins‑Erträge"
+    },
+    "balance": {
+      "available": "Verfügbarer Saldo",
+      "total_staked": "Insgesamt gestaked",
+      "total_earnings": "Gesamterträge",
+      "loading": "Laden..."
+    },
+    "positions": {
+      "title": "Ihre Staking‑Positionen",
+      "new_stake": "Neues Stake",
+      "no_positions": "Keine aktiven Positionen. Starten Sie mit einem neuen Stake!",
+      "loading": "Lade Positionen...",
+      "error": "Positionen konnten nicht geladen werden. Bitte später erneut versuchen.",
+      "staked_amount": "Gestaketer Betrag",
+      "lock_period": "Sperrzeit",
+      "current_earnings": "Aktuelle Erträge",
+      "unlock_date": "Freigabedatum",
+      "manage": "Position verwalten",
+      "claim": "{{amount}} {{currency}} beanspruchen",
+      "claim_prefix": "Beanspruchen",
+      "locked_until": "Gesperrt bis {{date}}",
+      "locked_until_prefix": "Gesperrt bis",
+      "days_suffix": "Tage"
+    },
+    "tiers": {
+      "title": "Staking‑Stufen",
+      "30d": {
+        "title": "30 Tage",
+        "apr": "+20% APR",
+        "description": "Kurzfristiges Staking mit flexiblen Belohnungen"
+      },
+      "90d": {
+        "title": "90 Tage",
+        "apr": "+50% APR",
+        "description": "Mittelfristiges Staking mit erhöhten Belohnungen"
+      },
+      "180d": {
+        "title": "180 Tage",
+        "apr": "+100% APR",
+        "description": "Langfristiges Staking mit maximalen Belohnungen"
+      }
+    },
+    "modal": {
+      "create_title": "Neues Stake erstellen",
+      "amount_label": "Betrag",
+      "minimum": "Mindeststake: 10 {{currency}}",
+      "lock_period_label": "Sperrzeit",
+      "cancel": "Abbrechen",
+      "confirm": "Stake bestätigen",
+      "manage_title": "Staking‑Position verwalten",
+      "apr_bonus": "APR‑Bonus",
+      "early_warning": "Warnung vor vorzeitigem Entsperren:",
+      "early_warning_text": "Diese Position ist noch gesperrt. Ein frühes Entsperren führt zu 50% Abzug der Erträge.",
+      "unstake_early": "Vorzeitig entstaken",
+      "unstake": "Position entstaken",
+      "close": "Schließen"
+    },
+    "messages": {
+      "staked_success": "Erfolgreich {{amount}} {{currency}} gestaked",
+      "staked_success_generic": "Stake erfolgreich erstellt",
+      "unstaked_success": "Erfolgreich {{amount}} {{currency}} entstakt",
+      "unstaked_success_generic": "Position erfolgreich entstakt",
+      "claimed_success": "Erfolgreich {{amount}} {{currency}} beansprucht",
+      "claimed_success_generic": "Belohnungen erfolgreich beansprucht",
+      "confirm_unstake": "Sind Sie sicher, dass Sie diese Position entstaken möchten?",
+      "confirm_unstake_early": "Sind Sie sicher, dass Sie vorzeitig entstaken möchten? Sie verlieren 50% der Erträge.",
+      "error_create": "Stake konnte nicht erstellt werden",
+      "error_unstake": "Position konnte nicht entstakt werden",
+      "error_claim": "Belohnungen konnten nicht beansprucht werden",
+      "error_load": "Staking‑Daten konnten nicht geladen werden"
+    }
+  },
+  "store": {
+    "title": "Shop",
+    "subtitle": "Verwalten Sie Ressourcen und Abos mit {{currency}}",
+    "tabs": {
+      "store": "Shop",
+      "history": "Historie",
+      "usage": "Verwendung"
+    },
+    "resources": {
+      "ram": "RAM",
+      "disk": "Festplatte",
+      "cpu": "CPU",
+      "servers": "Server",
+      "backups": "Backups",
+      "databases": "Datenbanken",
+      "allocations": "Zuteilungen"
+    },
+    "per_unit": {
+      "gb": "/ GB",
+      "percent": "/ %",
+      "server": "/ Server",
+      "backup": "/ Backup",
+      "database": "/ Datenbank",
+      "allocation": "/ Zuteilung"
+    },
+    "purchase": "Kaufen",
+    "history_title": "Kaufhistorie",
+    "history_columns": {
+      "resource": "Ressource",
+      "amount": "Menge",
+      "cost": "Kosten",
+      "date": "Datum"
+    },
+    "no_history": "Keine Kaufhistorie verfügbar.",
+    "messages": {
+      "success": "Erfolgreich {{amount}} {{resource}} gekauft",
+      "error": "Ressourcenkauf fehlgeschlagen"
+    },
+    "ui": {
+      "processing": "Verarbeitung...",
+      "resources": "Ressourcen",
+      "transaction_history": "Transaktionshistorie",
+      "total_cost": "Gesamtkosten",
+      "no_history": "Keine Transaktionshistorie",
+      "history_will_appear": "Ihre Historie wird hier erscheinen.",
+      "last_7_days": "Letzte 7 Tage",
+      "last_14_days": "Letzte 14 Tage",
+      "last_30_days": "Letzte 30 Tage"
+    },
+    "renewal_bypass": {
+      "title": "Sonderangebot",
+      "success": "Renewal Bypass erfolgreich gekauft!",
+      "cta": "Kaufen",
+      "already_purchased": "Bereits gekauft",
+      "one_time": "Einmaliger Kauf",
+      "need_more": "Sie benötigen {{amount}} weitere Coins für diesen Kauf.",
+      "headline": "Renewal Bypass",
+      "description": "Keine wöchentlichen Shop‑Verlängerungen oder 48‑Stunden‑Serververlängerungen mehr. Kaufen Sie unseren Renewal Bypass für {{price}} Coins und behalten Sie Ressourcen und Server für immer."
+    }
+  },
+  "wallet": {
+    "title": "Wallet",
+    "subtitle": "Verwalten Sie Ihre {{currency}}‑Salden und Transaktionen.",
+    "balance": {
+      "title": "Ihr Saldo",
+      "loading": "Laden..."
+    },
+    "send_button": "{{currency}} senden",
+    "transactions": {
+      "title": "Neuste Transaktionen",
+      "columns": {
+        "type": "Typ",
+        "amount": "Betrag",
+        "from_to": "Von/Zu",
+        "date": "Datum"
+      },
+      "types": {
+        "sent": "Gesendet",
+        "received": "Empfangen",
+        "purchase": "Kauf",
+        "reward": "Belohnung"
+      },
+      "no_transactions": "Noch keine Transaktionen.",
+      "loading": "Transaktionen werden geladen..."
+    },
+    "modal": {
+      "transfer_title": "{{currency}} übertragen",
+      "recipient_label": "Empfänger‑Benutzer‑ID",
+      "recipient_placeholder": "Benutzer‑ID eingeben",
+      "amount_label": "Betrag",
+      "amount_placeholder": "Betrag eingeben",
+      "cancel": "Abbrechen",
+      "send": "{{currency}} senden"
+    },
+    "messages": {
+      "transfer_success": "Erfolgreich {{amount}} {{currency}} übertragen",
+      "transfer_success_generic": "Übertragung erfolgreich!",
+      "transfer_error": "Übertragung von {{currency}} fehlgeschlagen",
+      "balance_error": "Saldo konnte nicht geladen werden",
+      "transfer_failed_prefix": "Übertragung fehlgeschlagen:",
+      "transfer_generic_error": "Während der Übertragung ist ein Fehler aufgetreten. Bitte erneut versuchen."
+    },
+    "ui": {
+      "show_all": "Alle Transaktionen anzeigen",
+      "transaction_details": "Transaktionsdetails",
+      "copied": "Kopiert!",
+      "type": "Typ",
+      "amount": "Betrag",
+      "status": "Status",
+      "transaction_id": "Transaktions‑ID",
+      "sender": "Absender",
+      "receiver": "Empfänger",
+      "description": "Beschreibung",
+      "timestamp": "Zeitstempel",
+      "just_now": "Gerade eben",
+      "ago": "her",
+      "minute_symbol": "m",
+      "hour_symbol": "h",
+      "day_symbol": "d"
+    }
+  },
+  "website": {
+    "nav": {
+      "features": "Funktionen",
+      "pricing": "Preise",
+      "vps": "VPS",
+      "status": "Status",
+      "discord": "Discord",
+      "get_started": "Loslegen"
+    },
+    "hero": {
+      "title": "Premium‑Gameserver‑Hosting",
+      "subtitle": "Stellen Sie Ihre Gameserver sofort mit unserer leistungsstarken, zuverlässigen Plattform bereit.",
+      "cta_primary": "Kostenlos starten",
+      "cta_secondary": "Preise ansehen",
+      "badge": "Gameserver‑Hosting von {{name}}"
+    },
+    "features": {
+      "title": "Warum wir",
+      "instant_deploy": {
+        "title": "Sofortige Bereitstellung",
+        "description": "Bereitstellung in Sekunden dank automatisiertem System"
+      },
+      "high_performance": {
+        "title": "Hohe Leistung",
+        "description": "Unternehmens‑Hardware für optimale Performance"
+      },
+      "ddos_protection": {
+        "title": "DDoS‑Schutz",
+        "description": "Erweiterter Schutz, damit Ihre Server 24/7 online bleiben"
+      },
+      "support": {
+        "title": "24/7 Support",
+        "description": "Unser Team hilft Ihnen jederzeit zum Erfolg"
+      }
+    },
+    "content": {
+      "developers_pitch": "Für Entwickler gebaut, die zuverlässige Infrastruktur ohne Komplexität brauchen"
+    },
+    "pricing": {
+      "title": "Einfache, transparente Preise",
+      "subtitle": "Wählen Sie die benötigten Ressourcen",
+      "per_month": "pro Monat",
+      "get_started": "Loslegen",
+      "free_plan": "Kostenloser Tarif",
+      "free_description": "Alles, was Sie zum Erstellen und Skalieren brauchen",
+      "whats_included": "Enthalten",
+      "features": {
+        "ram_cpu": "2 GB Standard‑RAM + 1 CPU‑Kern",
+        "locations": "{{count}} Standorte",
+        "location": "{{country}}",
+        "ddos": "DDoS‑Schutz",
+        "uptime": "24/7* Verfügbarkeit"
+      },
+      "always_free": "Immer kostenlos",
+      "price": "0€",
+      "forever": "für immer"
+    },
+    "footer": {
+      "copyright": "© {{year}} {{name}}, Angetrieben von Heliactyl. Alle Rechte vorbehalten.",
+      "links": {
+        "terms": "Nutzungsbedingungen",
+        "privacy": "Datenschutz"
+      },
+      "sections": {
+        "product": "Produkt",
+        "support": "Support",
+        "contact": "Kontakt"
+      },
+      "about": "{{name}} wurde erstellt, um Gameserver‑Hosting {{scope}} bereitzustellen.",
+      "scope_one": "in {{country}}",
+      "scope_many": "an {{count}} Standorten"
+    }
+    ,
+    "subdomains": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Subdomains",
+      "subtitle": "Eigene Domains zu Ihrem Server hinzufügen (maximal 2)",
+      "add_domain": "Domain hinzufügen",
+      "loading": "Laden...",
+      "empty_title": "Keine Domains konfiguriert",
+      "empty_desc": "Fügen Sie eine eigene Domain hinzu, um sich den Server leichter zu merken",
+      "modal_title": "Eigene Domain hinzufügen",
+      "domain_selection": "Domain‑Auswahl",
+      "select_domain": "Domain auswählen",
+      "subdomain_name": "Subdomain‑Name",
+      "subdomain_placeholder": "Subdomain eingeben",
+      "suffix_placeholder": "Domain auswählen",
+      "rules": "Nur Buchstaben, Zahlen und Bindestriche erlaubt",
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "active": "Aktiv",
+      "created_at": "Erstellt:",
+      "errors": {
+        "load_details": "Serverdetails konnten nicht geladen werden",
+        "load_subdomains": "Subdomains konnten nicht geladen werden",
+        "enter_subdomain": "Bitte eine Subdomain eingeben",
+        "select_domain": "Bitte eine Domain auswählen",
+        "invalid_format": "Ungültiges Subdomain‑Format",
+        "create_failed": "Subdomain konnte nicht erstellt werden",
+        "delete_failed": "Subdomain konnte nicht gelöscht werden"
+      },
+      "success": {
+        "create": "Domain erfolgreich hinzugefügt",
+        "delete": "Domain erfolgreich gelöscht"
+      },
+      "confirm_delete": "Möchten Sie {{fqdn}} wirklich löschen?"
+    },
+    "subusers": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Unterbenutzer",
+      "subtitle": "Unterbenutzer helfen Ihnen, anderen Personen Zugriff auf Ihren Server zu gewähren",
+      "add": "Unterbenutzer hinzufügen",
+      "email": "E‑Mail",
+      "cancel": "Abbrechen",
+      "confirm": "Bestätigen",
+      "confirm_delete_title": "Löschen bestätigen",
+      "confirm_delete_text": "Möchten Sie diesen Unterbenutzer wirklich entfernen?",
+      "remove": "Entfernen",
+      "no_subusers": "Keine Unterbenutzer gefunden. Fügen Sie einen hinzu, um zu starten!",
+      "load_error": "Fehler beim Laden der Unterbenutzer. Bitte Seite aktualisieren.",
+      "add_error": "Beim Hinzufügen ist ein Fehler aufgetreten. Bitte erneut versuchen.",
+      "remove_error": "Beim Entfernen ist ein Fehler aufgetreten. Bitte erneut versuchen.",
+      "enter_email": "Bitte eine gültige E‑Mail‑Adresse eingeben.",
+      "add_success": "Unterbenutzer erfolgreich hinzugefügt!",
+      "remove_success": "Unterbenutzer erfolgreich entfernt!",
+      "no_description": "Keine Beschreibung festgelegt."
+    },
+    "transfer": {
+      "back_to_list": "Zur Serverliste zurück",
+      "experimental_title": "Experimentelle Funktion",
+      "experimental_desc": "Servertransfer ist experimentell. Bitte beachten Sie folgende Risiken:",
+      "risk_1": "Möglicher Datenverlust während des Transfers",
+      "risk_2": "Transfer kann bei großen Servern fehlschlagen",
+      "risk_3": "Vorgang kann nicht rückgängig gemacht werden",
+      "risk_4": "Server ist während des Transfers nicht verfügbar",
+      "title": "Server auf neuen Node übertragen",
+      "ack": "Mit Fortfahren erkennen Sie die Risiken an und verstehen, dass der Vorgang irreversibel ist.",
+      "button": "Server übertragen",
+      "modal_cancel": "Abbrechen",
+      "modal_continue": "Ich verstehe, fortfahren",
+      "modal_transferring": "Übertrage...",
+      "confirm_title": "Servertransfer bestätigen",
+      "confirm_text": "Dies startet einen Transfer zum Node {{nodeId}}. Ihr Server ist währenddessen nicht verfügbar; es besteht Datenverlust‑Risiko. Wirklich fortfahren?",
+      "initiated_title": "Transfer gestartet",
+      "initiated_text": "Der Transfer wurde gestartet. Bitte einige Minuten warten. Dauert es länger als 10 Minuten, ist der Server evtl. zu groß oder der Node hat Probleme.",
+      "failed_title": "Transfer fehlgeschlagen",
+      "failed_text": "Servertransfer fehlgeschlagen: {{error}}",
+      "error_title": "Fehler",
+      "error_text": "Beim Transfer ist ein unerwarteter Fehler aufgetreten.",
+      "no_description": "Keine Beschreibung festgelegt."
+    },
+    "worlds": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Weltverwaltung",
+      "subtitle": "Minecraft‑Welten und Dimensionen verwalten",
+      "import": "Welt importieren",
+      "loading": "Laden...",
+      "default_world": "Standardwelt",
+      "custom_worlds": "Benutzerdefinierte Welten",
+      "empty_title": "Keine Welten gefunden",
+      "empty_desc": "Importieren Sie eine Welt, um zu starten",
+      "import_modal_title": "Welt importieren",
+      "world_name": "Weltname",
+      "world_name_ph": "Weltname eingeben",
+      "drag_drop": "Datei hierher ziehen und ablegen",
+      "or_click": "oder klicken, um eine Datei auszuwählen",
+      "supports": "Unterstützt .zip‑Dateien",
+      "choose_diff": "Andere Datei wählen",
+      "uploaded_suffix": "hochgeladen",
+      "dont_close": "Dieses Fenster bitte nicht schließen...",
+      "cancel": "Abbrechen",
+      "confirm": "Welt importieren",
+      "delete_title": "Welt löschen",
+      "delete_text": "Möchten Sie diese Welt wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.",
+      "delete": "Löschen",
+      "errors": {
+        "load_details": "Serverdetails konnten nicht geladen werden. Bitte erneut versuchen.",
+        "load_worlds": "Welten konnten nicht geladen werden",
+        "provide_both": "Bitte sowohl Weltname als auch Datei angeben",
+        "import_failed": "Weltimport fehlgeschlagen",
+        "delete_failed": "Welt konnte nicht gelöscht werden"
+      },
+      "success": {
+        "imported": "Welt erfolgreich importiert",
+        "deleted": "Welt erfolgreich gelöscht"
+      },
+      "badges": {
+        "default": "Standard"
+      },
+      "types": {
+        "overworld": "Oberwelt",
+        "nether": "Nether",
+        "the_end": "Das Ende"
+      },
+      "no_description": "Keine Beschreibung festgelegt."
+    }
+    ,
+    "backups": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Backups",
+      "subtitle": "Backups sind eine Möglichkeit, eine Kopie Ihres Servers zu sichern",
+      "create": "Backup erstellen",
+      "empty_title": "Keine Backups vorhanden",
+      "empty_desc": "Erstellen Sie ein erstes Backup zum Schutz Ihrer Daten",
+      "confirm_delete_title": "Löschen bestätigen",
+      "confirm_delete_text": "Möchten Sie dieses Backup wirklich löschen?",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "in_progress": "Läuft",
+      "download": "Download",
+      "creating_label": "Backup wird erstellt...",
+      "create_started": "Backup gestartet. Dies kann 5 Sekunden bis 30 Minuten dauern.",
+      "create_failed": "Backuperstellung fehlgeschlagen",
+      "create_limit": "Backup‑Limit erreicht (max. 2) oder zu schnell erstellt. Später erneut versuchen.",
+      "create_error": "Beim Erstellen des Backups ist ein Fehler aufgetreten.",
+      "download_error": "Fehler beim Erzeugen des Download‑Links.",
+      "delete_error": "Fehler beim Löschen des Backups.",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "failed_to_load": "Backups konnten nicht geladen werden",
+      "please_refresh": "Bitte Seite aktualisieren"
+    },
+    "automations": {
+      "back_to_list": "Zur Serverliste zurück",
+      "available_actions": "Verfügbare Aktionen",
+      "interval": "Intervall",
+      "interval_options": {
+        "30m": "Alle 30 Minuten",
+        "1h": "1 Stunde",
+        "2h": "2 Stunden",
+        "3h": "3 Stunden",
+        "4h": "4 Stunden",
+        "5h": "5 Stunden",
+        "7h": "7 Stunden",
+        "9h": "9 Stunden",
+        "13h": "13 Stunden",
+        "15h": "15 Stunden",
+        "17h": "17 Stunden",
+        "24h": "Täglich",
+        "48h": "Alle 2 Tage",
+        "72h": "Alle 3 Tage",
+        "96h": "Alle 4 Tage",
+        "120h": "Alle 5 Tage",
+        "144h": "Alle 6 Tage",
+        "168h": "Wöchentlich"
+      },
+      "power_action": "Power‑Aktion",
+      "power_actions": {"start": "Start", "stop": "Stop", "restart": "Neustart", "kill": "Kill"},
+      "webhook": "Webhook",
+      "enter_url": "URL eingeben",
+      "workflow_title": "Automations‑Workflow",
+      "workflow_hint": "Ziehen Sie Aktionen hierher, um den Workflow zu erstellen.",
+      "save_workflow": "Workflow speichern",
+      "modal": {"cancel": "Abbrechen", "confirm": "Bestätigen"},
+      "manage_settings": "Servereinstellungen verwalten",
+      "delete": "Löschen",
+      "save_success": "Workflow erfolgreich gespeichert!",
+      "save_failed": "Workflow konnte nicht gespeichert werden: {{message}}"
+    },
+    "allocations": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Netzwerk‑Zuweisungen",
+      "subtitle": "Netzwerkschnittstellen und Ports Ihres Servers verwalten",
+      "add": "Zuweisung hinzufügen",
+      "creating": "Erstelle...",
+      "default": "Standard",
+      "internal_address": "Interne Adresse",
+      "no_direct_ip": "Keine direkte IP",
+      "delete": "Löschen",
+      "errors": {
+        "load_details": "Serverdetails konnten nicht geladen werden. Bitte erneut versuchen.",
+        "create_failed": "Zuweisung konnte nicht erstellt werden",
+        "create_limit": "Maximale Anzahl an Zuweisungen erreicht",
+        "delete_failed": "Zuweisung konnte nicht gelöscht werden. Bitte erneut versuchen."
+      },
+      "no_description": "Keine Beschreibung festgelegt."
+    },
+    "advanced": {
+      "back_to_list": "Zur Serverliste zurück",
+      "ptero_title": "Pterodactyl Panel",
+      "ptero_badge": "Nicht empfohlen",
+      "ptero_desc": "Pterodactyl wird nicht empfohlen: es fehlen viele Funktionen, Stabilitätsprobleme und als \"Legacy\" eingestuft.",
+      "go_to_panel": "Zum Panel",
+      "ptero_creds": "Die Zugangsdaten für Ihr Pterodactyl‑Konto finden Sie auf der",
+      "sftp_credentials": "SFTP‑Zugangsdaten",
+      "page": "Seite.",
+      "title": "Erweiterte Einstellungen",
+      "edit_variable": "Variable bearbeiten",
+      "variable_value": "Variablenwert",
+      "cancel": "Abbrechen",
+      "save_changes": "Änderungen speichern",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "current_value": "Aktueller Wert:",
+      "edit": "Bearbeiten",
+      "update_error": "Beim Aktualisieren der Variable ist ein Fehler aufgetreten."
+    }
+  }
+  ,
+  "server": {
+    "common": {
+      "back_to_list": "Zur Serverliste zurück",
+      "create": "Erstellen",
+      "apply_changes": "Änderungen auf Server anwenden"
+    },
+
+    "backups": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Backups",
+      "create": "Backup erstellen",
+      "empty_title": "Keine Backups vorhanden",
+      "empty_desc": "Erstellen Sie ein erstes Backup zum Schutz Ihrer Daten",
+      "confirm_delete_title": "Löschen bestätigen",
+      "confirm_delete_text": "Möchten Sie dieses Backup wirklich löschen?",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "in_progress": "Läuft",
+      "download": "Download",
+      "creating_label": "Backup wird erstellt...",
+      "create_started": "Backup gestartet. Dies kann 5 Sekunden bis 30 Minuten dauern.",
+      "create_failed": "Backuperstellung fehlgeschlagen",
+      "create_limit": "Backup‑Limit erreicht (max. 2) oder zu schnell erstellt. Später erneut versuchen.",
+      "create_error": "Beim Erstellen des Backups ist ein Fehler aufgetreten.",
+      "download_error": "Fehler beim Erzeugen des Download‑Links.",
+      "delete_error": "Fehler beim Löschen des Backups.",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "failed_to_load": "Backups konnten nicht geladen werden",
+      "please_refresh": "Bitte Seite aktualisieren"
+    },
+    "automations": {
+      "back_to_list": "Zur Serverliste zurück",
+      "available_actions": "Verfügbare Aktionen",
+      "interval": "Intervall",
+      "interval_options": {
+        "30m": "Alle 30 Minuten",
+        "1h": "1 Stunde",
+        "2h": "2 Stunden",
+        "3h": "3 Stunden",
+        "4h": "4 Stunden",
+        "5h": "5 Stunden",
+        "7h": "7 Stunden",
+        "9h": "9 Stunden",
+        "13h": "13 Stunden",
+        "15h": "15 Stunden",
+        "17h": "17 Stunden",
+        "24h": "Täglich",
+        "48h": "Alle 2 Tage",
+        "72h": "Alle 3 Tage",
+        "96h": "Alle 4 Tage",
+        "120h": "Alle 5 Tage",
+        "144h": "Alle 6 Tage",
+        "168h": "Wöchentlich"
+      },
+      "power_action": "Power‑Aktion",
+      "power_actions": {"start": "Start", "stop": "Stop", "restart": "Neustart", "kill": "Kill"},
+      "webhook": "Webhook",
+      "enter_url": "URL eingeben",
+      "workflow_title": "Automations‑Workflow",
+      "workflow_hint": "Ziehen Sie Aktionen hierher, um den Workflow zu erstellen.",
+      "save_workflow": "Workflow speichern",
+      "modal": {"cancel": "Abbrechen", "confirm": "Bestätigen"},
+      "manage_settings": "Servereinstellungen verwalten",
+      "delete": "Löschen",
+      "save_success": "Workflow erfolgreich gespeichert!",
+      "save_failed": "Workflow konnte nicht gespeichert werden: {{message}}"
+    },
+    "allocations": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Netzwerk‑Zuweisungen",
+      "subtitle": "Netzwerkschnittstellen und Ports Ihres Servers verwalten",
+      "add": "Zuweisung hinzufügen",
+      "creating": "Erstelle...",
+      "default": "Standard",
+      "internal_address": "Interne Adresse",
+      "no_direct_ip": "Keine direkte IP",
+      "delete": "Löschen",
+      "errors": {
+        "load_details": "Serverdetails konnten nicht geladen werden. Bitte erneut versuchen.",
+        "create_failed": "Zuweisung konnte nicht erstellt werden",
+        "create_limit": "Maximale Anzahl an Zuweisungen erreicht",
+        "delete_failed": "Zuweisung konnte nicht gelöscht werden. Bitte erneut versuchen."
+      },
+      "no_description": "Keine Beschreibung festgelegt."
+    },
+    "advanced": {
+      "back_to_list": "Zur Serverliste zurück",
+      "ptero_title": "Pterodactyl Panel",
+      "ptero_badge": "Nicht empfohlen",
+      "ptero_desc": "Pterodactyl wird nicht empfohlen: es fehlen viele Funktionen, Stabilitätsprobleme und als \"Legacy\" eingestuft.",
+      "go_to_panel": "Zum Panel",
+      "ptero_creds": "Die Zugangsdaten für Ihr Pterodactyl‑Konto finden Sie auf der",
+      "sftp_credentials": "SFTP‑Zugangsdaten",
+      "page": "Seite.",
+      "title": "Erweiterte Einstellungen",
+      "edit_variable": "Variable bearbeiten",
+      "variable_value": "Variablenwert",
+      "cancel": "Abbrechen",
+      "save_changes": "Änderungen speichern",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "current_value": "Aktueller Wert:",
+      "edit": "Bearbeiten",
+      "update_error": "Beim Aktualisieren der Variable ist ein Fehler aufgetreten."
+    },
+    "create": {
+      "error_egg_not_allowed": "Der ausgewählte Servertyp ist an diesem Standort nicht verfügbar.",
+      "error_location_limit": "Das Limit für diesen Standort ist",
+      "not_allowed_here": "Hier nicht erlaubt",
+      "title": "Server erstellen",
+      "error_title": "Fehler beim Erstellen des Servers",
+      "name_label": "Servername",
+      "location_label": "Standort",
+      "image_label": "Server‑Image",
+      "search_images": "Bilder suchen...",
+      "all_categories": "Alle Kategorien",
+      "category_game": "Gameserver",
+      "category_generic": "Allgemein",
+      "free": "Kostenlos",
+      "ram_label": "RAM (GB)",
+      "cpu_label": "CPU (%)",
+      "disk_label": "Festplatte (GB)",
+      "select_location": "Bitte wählen Sie einen Standort.",
+      "fill_all_fields": "Bitte alle Felder ausfüllen und einen Standort wählen.",
+      "low_capacity_ram": "Dieser Standort erlaubt aufgrund geringer Kapazität max. 6GB RAM.",
+      "low_capacity_cpu": "Dieser Standort erlaubt aufgrund geringer Kapazität max. 2,5 CPU‑Kerne."
+    },
+    "edit": {
+      "title": "Server bearbeiten",
+      "subtitle": "Aktualisieren Sie die Ressourcen Ihres {{name}}‑Servers!",
+      "breadcrumb_home": "Startseite",
+      "breadcrumb_edit": "Server bearbeiten",
+      "panel_title": "Server bearbeiten",
+      "panel_subtitle": "Nach dem Kauf zusätzlicher Ressourcen können Sie diese hier anwenden.",
+      "ram_label": "Arbeitsspeicher (GiB)",
+      "cpu_label": "CPU‑Kerne",
+      "disk_label": "Speicher (GiB)",
+      "not_found": "Server mit der angegebenen ID nicht gefunden.",
+      "missing_id": "Server‑ID fehlt."
+    },
+    "files": {
+      "title": "Dateien",
+      "select_all": "Alle auswählen",
+      "search_files": "Dateien suchen...",
+      "sort_name": "Name",
+      "sort_size": "Größe",
+      "sort_type": "Typ",
+      "sort_date": "Änderungsdatum",
+      "upload": "Hochladen",
+      "new_folder": "Neuer Ordner",
+      "new_file": "Neue Datei",
+      "drag_drop": "Dateien hierher ziehen und ablegen",
+      "or_click_upload": "oder \"Datei hochladen\" klicken",
+      "modal_edit_file": "Datei bearbeiten",
+      "save_changes": "Änderungen speichern",
+      "modal_create_folder": "Neuen Ordner erstellen",
+      "folder_name": "Ordnername",
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "context_edit": "Bearbeiten",
+      "context_delete": "Löschen",
+      "context_rename": "Umbenennen",
+      "context_download": "Herunterladen",
+      "context_clone": "Klonen",
+      "context_unarchive": "Entpacken",
+      "uploading_files": "Dateien werden hochgeladen",
+      "toast_success": "Vorgang erfolgreich abgeschlossen",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "confirm_delete_selected": "Ausgewählte Dateien wirklich löschen?",
+      "deleted_items": "{{count}} Element(e) erfolgreich gelöscht",
+      "error_deleting": "Fehler beim Löschen der Dateien. Bitte erneut versuchen.",
+      "archive_created": "Archiv erstellt: {{name}}",
+      "error_archive": "Fehler beim Erstellen des Archivs. Bitte erneut versuchen.",
+      "no_results": "Keine Dateien oder Ordner entsprechen Ihrer Suche",
+      "cannot_edit_ext": "{{ext}}‑Dateien können nicht direkt bearbeitet werden.",
+      "error_load_content": "Fehler beim Laden des Datei‑Inhalts. Bitte erneut versuchen.",
+      "save": "Speichern",
+      "exit": "Beenden",
+      "saved_success": "Datei erfolgreich gespeichert",
+      "error_saving": "Fehler beim Speichern der Datei. Bitte erneut versuchen.",
+      "confirm_delete_item": "{{type}} \"{{name}}\" wirklich löschen?",
+      "deleted_success": "{{type}} erfolgreich gelöscht",
+      "error_delete_item": "Fehler beim Löschen. Bitte erneut versuchen.",
+      "rename_prompt": "Neuen Namen für {{type}} \"{{name}}\" eingeben:",
+      "renamed_success": "{{type}} erfolgreich umbenannt",
+      "error_rename": "Fehler beim Umbenennen. Bitte erneut versuchen.",
+      "cloned_success": "{{type}} erfolgreich geklont",
+      "error_clone": "Fehler beim Klonen. Bitte erneut versuchen.",
+      "cannot_download_folder": "Ein Ordner kann nicht heruntergeladen werden. Zuerst archivieren.",
+      "download_started": "Download gestartet",
+      "error_start_download": "Fehler beim Start des Downloads. Bitte erneut versuchen.",
+      "error_download": "Fehler beim Herunterladen. Bitte erneut versuchen.",
+      "decompressed_success": "Datei erfolgreich entpackt",
+      "error_decompress": "Fehler beim Entpacken. Bitte erneut versuchen.",
+      "files_uploaded": "Dateien erfolgreich hochgeladen",
+      "error_upload": "Fehler beim Hochladen der Dateien. Bitte erneut versuchen.",
+      "created_folder_success": "Ordner erfolgreich erstellt",
+      "error_create_folder": "Fehler beim Erstellen des Ordners. Bitte erneut versuchen.",
+      "created_file_success": "Datei erfolgreich erstellt",
+      "error_create_file": "Fehler beim Erstellen der Datei. Bitte erneut versuchen."
+    }
+    ,
+    "import": {
+      "title": "Server‑Import",
+      "subtitle": "Dateien per SFTP von einem anderen Server übertragen",
+      "back_to_list": "Zur Serverliste zurück",
+      "status": {
+        "title": "Import‑Status",
+        "overall": "Gesamtfortschritt",
+        "current_file": "Aktuelle Datei",
+        "speed": "Übertragungsgeschwindigkeit",
+        "preparing": "Vorbereitung",
+        "importing": "Importiere",
+        "completed": "Abgeschlossen",
+        "error": "Fehler"
+      },
+      "modal": {
+        "hostname": "Hostname",
+        "hostname_ph": "z. B. server.beispiel.de",
+        "port": "Port",
+        "username": "Benutzername",
+        "username_ph": "SFTP‑Benutzername",
+        "password": "Passwort",
+        "password_ph": "SFTP‑Passwort",
+        "size_notice_title": "Hinweis zur Größenbeschränkung",
+        "size_notice_text": "Server‑Imports sind auf 5 GB begrenzt, um Speicherprobleme zu vermeiden. Größere Server sollten manuell übertragen werden.",
+        "start": "Import starten"
+      },
+      "messages": {
+        "no_description": "Keine Beschreibung festgelegt.",
+        "load_error": "Serverdetails konnten nicht geladen werden",
+        "required_fields": "Bitte alle Pflichtfelder ausfüllen",
+        "completed": "Server‑Import erfolgreich abgeschlossen",
+        "failed_prefix": "Import fehlgeschlagen:",
+        "status_error": "Fehler bei der Statusabfrage"
+      }
+    }
+    ,
+    "logs": {
+      "back_to_list": "Zur Serverliste zurück",
+      "title": "Aktivitätsprotokolle",
+      "subtitle": "Alle Aktionen auf Ihrem Server verfolgen",
+      "per_page": {
+        "ten": "10 pro Seite",
+        "twenty": "20 pro Seite",
+        "fifty": "50 pro Seite",
+        "hundred": "100 pro Seite"
+      },
+      "empty": "Keine Protokolle gefunden",
+      "showing": "Angezeigt",
+      "of": "von",
+      "items": "Einträgen",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "details": "Details",
+      "hide": "Ausblenden",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "error_loading": "Fehler beim Laden der Protokolle"
+    },
+    "manage": {
+      "back_to_list": "Zur Serverliste zurück",
+      "console": "Konsole",
+      "console_hint": "Senden Sie Befehle an Ihren Server, sehen Sie wichtige Logs und mehr.",
+      "send_command": "Befehl senden",
+      "cpu_usage": "CPU‑Auslastung",
+      "memory_usage": "Speicherauslastung",
+      "disk_usage": "Festplattenauslastung",
+      "network_out": "Netzwerk (ausgehend)",
+      "renewal_title": "Server‑Verlängerung",
+      "renewal_subtitle": "Ihr Server muss alle {{renewal}} Stunden erneuert werden, um ein automatisches Abschalten zu verhindern",
+      "next_renewal": "Nächste Verlängerung",
+      "renew_now": "Jetzt verlängern",
+      "why_renew": "Warum muss ich meinen Server verlängern?",
+      "why_renew_text": "Um eine optimale Ressourcenzuteilung sicherzustellen und inaktive Server zu vermeiden, müssen alle Server alle {{renewal}} Stunden verlängert werden. Nicht verlängerte Server werden automatisch gestoppt, bis sie verlängert werden.",
+      "when_renew": "Wann kann ich verlängern?",
+      "when_renew_text": "Nach {{threshold}} Stunden können Sie Ihren Server verlängern (ein Button erscheint). Klicken Sie einfach auf \"Jetzt verlängern\".",
+      "start": "Server starten",
+      "restart": "Server neu starten",
+      "stop": "Server stoppen",
+      "settings": "Einstellungen",
+      "loading": "Laden...",
+      "unknown": "Unbekannt",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "expired": "Abgelaufen",
+      "remaining_suffix": "verbleibend",
+      "renewal_required_soon": "Baldige Verlängerung erforderlich",
+      "renewal_available": "Verlängerung verfügbar",
+      "renewal_bypass": "Verlängerungs‑Bypass",
+      "renewing": "Verlängere...",
+      "renewed_success": "Server erneuert",
+      "renewed_success_message": "Ihr Server wurde erfolgreich um weitere {{renewal}} Stunden verlängert.",
+      "renew_failed": "Verlängerung fehlgeschlagen",
+      "renew_failed_text": "Server‑Verlängerung fehlgeschlagen. Bitte erneut versuchen.",
+      "conn_error": "Verbindungsfehler",
+      "unable_send": "Befehl konnte nicht gesendet werden. Bitte Verbindung prüfen.",
+      "eula_title": "Minecraft‑EULA‑Zustimmung",
+      "eula_text": "Sie müssen der Minecraft‑EULA zustimmen, um diesen Server zu betreiben. Mit der Zustimmung bestätigen Sie, die Bedingungen von Mojang gelesen zu haben.",
+      "eula_decline": "Ablehnen",
+      "eula_accept": "Akzeptieren & Starten",
+      "eula_accepted": "EULA akzeptiert",
+      "eula_accepted_text": "Die Minecraft‑EULA wurde akzeptiert, der Server wird neu gestartet.",
+      "eula_failed": "EULA‑Akzeptanz fehlgeschlagen",
+      "eula_failed_text": "Beim Akzeptieren der EULA ist ein Fehler aufgetreten. Bitte erneut versuchen.",
+      "powered_on": "eingeschaltet",
+      "powered_off": "ausgeschaltet"
+    }
+    ,
+    "plugins": {
+      "back_to_list": "Zur Serverliste zurück",
+      "search_placeholder": "Plugins suchen...",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "error_loading": "Fehler beim Laden der Plugins. Bitte später erneut versuchen.",
+      "rating_suffix": "Sterne Bewertung",
+      "downloads_suffix": "Downloads",
+      "external_download": "Externer Download",
+      "install": "Installieren/Neu installieren",
+      "installed_success": "Plugin erfolgreich installiert! Starten Sie den Server neu, damit es wirksam wird.",
+      "install_failed_prefix": "Plugin‑Installation fehlgeschlagen:",
+      "install_error": "Beim Installieren des Plugins ist ein Fehler aufgetreten. Bitte später erneut versuchen."
+    },
+    "settings": {
+      "back_to_list": "Zur Serverliste zurück",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "sftp_access": "SFTP‑Zugang",
+      "recommended": "Empfohlen",
+      "sftp_host": "SFTP‑Host",
+      "sftp_username": "SFTP‑Benutzername",
+      "password_hint": "Das Passwort finden Sie unter \"SFTP‑Zugangsdaten\" in der Seitenleiste",
+      "rename_title": "Server umbenennen",
+      "rename_placeholder": "Neuen Servernamen eingeben",
+      "rename_button": "Umbenennen",
+      "reinstall_title": "Server neu installieren",
+      "warning": "Warnung",
+      "warning_text": "Diese Aktion setzt Ihren Server vollständig zurück. Alle Dateien, Datenbanken und Konfigurationen werden dauerhaft gelöscht.",
+      "reinstall_button": "Neu installieren",
+      "delete_title": "Server löschen",
+      "danger_zone": "Gefahrenbereich",
+      "danger_text": "Diese Aktion ist irreversibel. Alle Serverdaten werden dauerhaft gelöscht. Die Ressourcen werden Ihrem Konto zurückgegeben.",
+      "delete_button": "Server löschen",
+      "docker_image": "Docker‑Image",
+      "select_category": "Kategorie wählen",
+      "search_images": "Bilder suchen...",
+      "docker_image_placeholder": "Docker‑Image",
+      "startup_command": "Startbefehl",
+      "startup_placeholder": "Startbefehl",
+      "common_variables": "Häufige Variablen:",
+      "common_examples": "Häufige Beispiele:",
+      "update_advanced": "Erweiterte Einstellungen aktualisieren",
+      "subuser_sftp_title": "SFTP‑Zugang",
+      "subuser_sftp_text": "Als Unterbenutzer müssen Sie die SFTP‑Zugangsdaten des Eigentümers verwenden.",
+      "modal_cancel": "Abbrechen",
+      "modal_confirm": "Bestätigen",
+      "confirm_update_title": "Erweiterte Einstellungen aktualisieren",
+      "confirm_update_text": "Möchten Sie wirklich Docker‑Image und Startbefehl aktualisieren? Dies kann einen Neustart erfordern und fehlschlagen, wenn Sie nicht wissen, was Sie tun. Danach werden Sie erneut angemeldet, um die neuesten Einstellungen abzurufen.",
+      "update_success": "Erweiterte Einstellungen erfolgreich aktualisiert",
+      "update_failed": "Aktualisierung der erweiterten Einstellungen fehlgeschlagen",
+      "update_error": "Beim Aktualisieren der erweiterten Einstellungen ist ein Fehler aufgetreten",
+      "rename_confirm_title": "Server umbenennen",
+      "rename_confirm_text": "Möchten Sie den Server wirklich in \"{{name}}\" umbenennen?",
+      "rename_success": "Server erfolgreich umbenannt",
+      "rename_failed": "Server konnte nicht umbenannt werden",
+      "rename_error": "Beim Umbenennen des Servers ist ein Fehler aufgetreten",
+      "reinstall_confirm_title": "Server neu installieren",
+      "reinstall_confirm_text": "Möchten Sie den Server wirklich neu installieren? Diese Aktion kann nicht rückgängig gemacht werden und alle Daten gehen verloren.",
+      "reinstall_started": "Server‑Neuinstallation gestartet",
+      "reinstall_error": "Beim Neuinstallieren des Servers ist ein Fehler aufgetreten",
+      "delete_confirm_title": "Server löschen",
+      "delete_confirm_text": "Möchten Sie den Server wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden und alle Daten gehen verloren."
+    },
+    "statistics": {
+      "back_to_list": "Zur Serverliste zurück",
+      "no_description": "Keine Beschreibung festgelegt.",
+      "cpu_usage": "CPU‑Auslastung",
+      "memory_usage": "Speicherauslastung",
+      "network_traffic": "Netzwerkverkehr",
+      "disk_usage": "Festplattenauslastung",
+      "resource_usage": "Ressourcennutzung",
+      "network_activity": "Netzwerkaktivität"
+    }
+  }
+  ,
+  "auth": {
+    "login": {
+      "title": "Anmelden",
+      "welcome": "Willkommen zurück!",
+      "subtitle": "Melden Sie sich bei Ihrem Konto an.",
+      "email_ph": "E‑Mail",
+      "password_ph": "Passwort",
+      "sign_in": "Anmelden",
+      "send_magic_link": "Magic‑Link senden",
+      "or_continue": "Oder fortfahren mit",
+      "google": "Mit Google anmelden",
+      "discord": "Mit Discord anmelden",
+      "or": "oder",
+      "create_account": "Konto erstellen",
+      "modal_title": "Menschliche Verifizierung",
+      "modal_btn": "Ich bin kein Roboter oder KI‑Sprachmodell.",
+      "errors": {
+        "account_creation_failed": "Konto konnte nicht erstellt werden. Bitte Support kontaktieren oder erneut versuchen.",
+        "server_error": "Serverfehler. Bitte später erneut versuchen.",
+        "generic": "Bei der Anmeldung ist ein Fehler aufgetreten.",
+        "recaptcha_required": "Bitte reCAPTCHA ausfüllen",
+        "email_required": "Bitte E‑Mail‑Adresse eingeben.",
+        "login_failed": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+        "generic_error": "Es ist ein Fehler aufgetreten. Bitte später erneut versuchen.",
+        "request_failed": "Anfrage konnte nicht verarbeitet werden. Bitte erneut versuchen."
+      },
+      "success": {
+        "welcome_back": "Willkommen zurück!",
+        "magic_link_sent": "Magic‑Link gesendet! Bitte E‑Mail prüfen.",
+        "reset_link_sent": "Link zum Zurücksetzen gesendet! Bitte E‑Mail prüfen."
+      }
+    },
+    "register": {
+      "title": "Registrieren",
+      "heading": "Konto erstellen",
+      "subtitle": "Willkommen im Ökosystem!",
+      "username_ph": "Benutzername",
+      "email_ph": "E‑Mail",
+      "password_ph": "Passwort",
+      "confirm_password_ph": "Passwort bestätigen",
+      "btn": "Registrieren",
+      "have_account": "Bereits ein Konto? Anmelden",
+      "errors": {
+        "recaptcha_required": "Bitte reCAPTCHA ausfüllen.",
+        "passwords_no_match": "Passwörter stimmen nicht überein.",
+        "failed": "Registrierung fehlgeschlagen. Bitte erneut versuchen.",
+        "generic": "Es ist ein Fehler aufgetreten. Bitte später erneut versuchen."
+      },
+      "success": {
+        "registered": "Registrierung erfolgreich!"
+      }
+    },
+    "reset": {
+      "title": "Passwort zurücksetzen",
+      "heading": "Passwort zurücksetzen",
+      "subtitle": "Geben Sie unten Ihr neues Passwort ein",
+      "new_password_ph": "Neues Passwort",
+      "confirm_new_password_ph": "Neues Passwort bestätigen",
+      "btn": "Passwort zurücksetzen",
+      "remember": "Passwort noch im Kopf?",
+      "login": "Anmelden",
+      "copyright": "Alle Rechte vorbehalten.",
+      "errors": {
+        "passwords_no_match": "Passwörter stimmen nicht überein.",
+        "failed": "Passwort konnte nicht zurückgesetzt werden. Bitte erneut versuchen.",
+        "generic": "Es ist ein Fehler aufgetreten. Bitte später erneut versuchen."
+      },
+      "success": {
+        "reset": "Passwort erfolgreich zurückgesetzt!"
+      }
+    }
+  }
+  ,
+  "errors": {
+    "common": {
+      "go_home": "Zur Startseite",
+      "error_log_label": "Fehlerprotokoll",
+      "account_details_label": "Kontodetails"
+    },
+    "404": {
+      "title": "404",
+      "heading": "Seite nicht gefunden",
+      "description": "Ups! Die gesuchte Seite existiert nicht.",
+      "fallback_log": "Die angeforderte Ressource wurde auf diesem Server nicht gefunden."
+    },
+    "500": {
+      "title": "500",
+      "heading": "Interner Serverfehler",
+      "description": "Ups! Auf unserer Seite ist etwas schiefgelaufen.",
+      "fallback_log": "Interner Serverfehler"
+    },
+    "banned": {
+      "title": "Konto gesperrt",
+      "description": "Ihr Konto wurde wegen Verstoßes gegen unsere Nutzungsbedingungen gesperrt.",
+      "reason": "Grund",
+      "expiration": "Ablauf",
+      "permanent": "Dauerhaft"
+    },
+    "antialt": {
+      "title": "Konto wegen Alternativkonten markiert",
+      "description": "Ihr Konto wurde aufgrund der möglichen Nutzung früherer Konten gesperrt (was gegen die Nutzungsbedingungen von {{name}} verstößt). Bitte wenden Sie sich an den Kundendienst, um dieses Problem zu beheben, und lesen Sie unsere Nutzungsbedingungen, bevor Sie fortfahren. Sie können sich weiterhin über Ihr ursprüngliches/Hauptkonto anmelden, dieses wurde nicht gesperrt."
+    }
+  },
+  "vps": {
+    "admin": {
+      "add_vm": "VM hinzufügen",
+      "add_vm_description": "Fügen Sie einem Benutzer eine Proxmox-VM hinzu.",
+      "user_id": "Benutzer-ID",
+      "user_id_placeholder": "Benutzer-ID eingeben",
+      "node": "Knoten",
+      "select_node": "Knoten auswählen",
+      "vm_id": "VM-ID",
+      "vm_id_placeholder": "VM-ID eingeben",
+      "verify_vm": "VM überprüfen",
+      "ip": "IP-Adresse",
+      "ip_placeholder": "IP-Adresse eingeben",
+      "expiration_date": "Ablaufdatum",
+      "add_vm_button": "VM hinzufügen",
+      "vm_list": "VM-Liste",
+      "loading": "Laden...",
+      "verify_success": "VM verfügbar",
+      "verify_vm_error_fields": "Bitte VM-ID und Knoten ausfüllen",
+      "verifying": "Überprüfen...",
+      "verify_error": "Fehler beim Überprüfen der VM",
+      "vm_added_success": "VM erfolgreich hinzugefügt",
+      "vm_add_error": "Fehler beim Hinzufügen der VM",
+      "no_vms": "Keine VMs gefunden",
+      "expired": "Abgelaufen",
+      "expiration": "Ablauf",
+      "load_error": "Fehler beim Laden",
+      "delete_confirm": "Möchten Sie diese VM wirklich löschen?",
+      "vm_deleted_success": "VM erfolgreich gelöscht",
+      "vm_delete_error": "Fehler beim Löschen der VM",
+      "edit": "Bearbeiten",
+      "edit_vm": "VM bearbeiten",
+      "update_vm": "Aktualisieren",
+      "vm_updated_success": "VM erfolgreich aktualisiert",
+      "vm_update_error": "Fehler beim Aktualisieren der VM"
+    },
+    "list": {
+      "title": "Meine VPS",
+      "subtitle": "Verwalten Sie Ihre Proxmox-VMs",
+      "no_vps": "Keine VPS gefunden",
+      "columns": {
+        "name": "Name",
+        "status": "Status",
+        "memory": "RAM",
+        "cpu": "CPU",
+        "ip_address": "IP-Adresse"
+      },
+      "status": {
+        "running": "Online",
+        "stopped": "Offline",
+        "unknown": "Unbekannt"
+      }
+    },
+    "manage": {
+      "title": "VPS verwalten",
+      "subtitle": "Verwalten Sie Ihre VM",
+      "back_to_list": "Zurück zur Liste",
+      "status": "Status",
+      "ip_address": "IP-Adresse",
+      "expiration": "Ablaufdatum",
+      "expired": "Abgelaufen",
+      "copy_ip": "IP kopieren",
+      "reveal_ip": "IP anzeigen",
+      "hide_ip": "IP ausblenden",
+      "ip_copied": "IP kopiert",
+      "cpu_usage": "CPU-Auslastung",
+      "memory_usage": "Speicherauslastung",
+      "ram_usage": "RAM-Nutzung",
+      "disk_usage": "Festplattenauslastung",
+      "start": "Starten",
+      "stop": "Stoppen",
+      "shutdown": "Herunterfahren",
+      "restart": "Neustarten",
+      "starting": "Startet...",
+      "stopping": "Stoppt...",
+      "shutting_down": "Fährt herunter...",
+      "restarting": "Startet neu...",
+      "start_success": "VM erfolgreich gestartet",
+      "stop_success": "VM erfolgreich gestoppt",
+      "shutdown_success": "VM erfolgreich heruntergefahren",
+      "shutdown_fallback": "Sicheres Herunterfahren fehlgeschlagen, erzwungener Stopp durchgeführt",
+      "restart_success": "VM erfolgreich neu gestartet",
+      "error": "Fehler beim Ausführen des Befehls",
+      "node": "Knoten",
+      "created": "Erstellt",
+      "console": "Konsole",
+      "power": "Energie",
+      "settings": "Einstellungen",
+      "delete": "Löschen",
+      "connection_details": "Verbindungsdetails",
+      "location": "Standort",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "resources": "Ressourcen",
+      "vcpus": "vCPUs",
+      "storage": "Speicher",
+      "uptime": "Betriebszeit",
+      "system_info": "System-Info",
+      "vm_id": "VM-ID",
+      "os": "Betriebssystem",
+      "bios": "BIOS",
+      "cloud_init": "Cloud Init",
+      "ci_password_title": "Passwort aktualisieren",
+      "ci_password_description": "Ändern Sie Ihr Cloud-Init-Passwort. Ein Neustart ist erforderlich.",
+      "ci_password_placeholder": "Neues Passwort",
+      "update_password": "Passwort aktualisieren",
+      "restart_required_warning": "⚠️ Sie müssen Ihre VM neu starten, damit das neue Passwort wirksam wird.",
+      "days_remaining": "Noch %s Tage",
+      "graphs_tab": "Nutzungsgrafiken",
+      "overview_tab": "Übersicht"
+    },
+    "graphs": {
+      "title": "Nutzungsgrafiken",
+      "loading": "Lade Grafiken...",
+      "no_data": "Keine Daten verfügbar.",
+      "error": "Fehler beim Laden der Grafiken.",
+      "timeframe": {
+        "hour": "Letzte Stunde",
+        "day": "Letzter Tag",
+        "week": "Letzte Woche",
+        "month": "Letzter Monat"
+      },
+      "cpu": {
+        "title": "CPU-Auslastung",
+        "label": "CPU-Auslastung (%)"
+      },
+      "memory": {
+        "title": "Speichernutzung",
+        "label": "Speicher (GB)"
+      },
+      "network": {
+        "title": "Netzwerk E/A",
+        "in": "Netzwerk In",
+        "out": "Netzwerk Out"
+      },
+      "disk": {
+        "title": "Festplatten E/A",
+        "read": "Lesen",
+        "write": "Schreiben"
+      }
+    }
+  }
+}

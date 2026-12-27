@@ -1,0 +1,491 @@
+<%- include('../components/top') %>
+<style>
+    .world-card {
+        transition: all 0.2s ease-in-out;
+    }
+    .world-card:hover {
+        transform: translateY(-2px);
+    }
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .modal-content {
+        background-color: #1a1c20;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        overflow: auto;
+        transform: scale(0.9);
+        opacity: 0;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .modal-overlay.active .modal-content {
+        transform: scale(1);
+        opacity: 1;
+    }
+    .upload-area {
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 0.5rem;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .upload-area:hover {
+        border-color: rgba(255, 255, 255, 0.4);
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+    .upload-area.dragging {
+        border-color: #6366f1;
+        background-color: rgba(99, 102, 241, 0.1);
+    }
+</style>
+
+<main class="flex-grow container mx-auto px-4 py-8">
+    <%- include('../components/server_header', {
+        backButtonText: __('website.worlds.back_to_list')
+    }) %>   
+<div id="alert-container" class="mb-4 sticky top-20 space-y-2"></div>
+    <%- include('../components/server') %>
+
+    <!-- Worlds Section -->
+    <div class="bg-white/5 rounded-xl p-6">
+        <div class="flex flex-col md:flex-row gap-y-3 justify-between items-center mb-6">
+            <div>
+                <h2 class="text-xl font-semibold text-white"><%= __('website.worlds.title') %></h2>
+                <p class="text-gray-400 text-sm mt-1"><%= __('website.worlds.subtitle') %></p>
+            </div>
+            <div>
+                <button id="import-world" class="inline-flex ml-3 items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full text-white bg-indigo-500 hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 hover:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    <%= __('website.worlds.import') %>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="worlds-loading" class="text-center py-12">
+            <svg class="animate-spin h-8 w-8 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </div>
+
+        <!-- Worlds List -->
+        <div id="worlds-list" class="hidden space-y-6">
+            <!-- Default World Section -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-medium text-white"><%= __('website.worlds.default_world') %></h3>
+                <div id="default-world" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Default world and its dimensions will be populated here -->
+                </div>
+            </div>
+
+            <!-- Custom Worlds Section -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-medium text-white"><%= __('website.worlds.custom_worlds') %></h3>
+                <div id="custom-worlds" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Custom worlds will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="worlds-empty" class="hidden text-center py-12">
+            <div class="w-16 h-16 mx-auto mb-4 bg-indigo-900/50 rounded-full flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-indigo-300">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.893 13.393l-1.135-1.135a2.252 2.252 0 01-.421-.585l-1.08-2.16a.414.414 0 00-.663-.107.827.827 0 01-.812.21l-1.273-.363a.89.89 0 00-.738 1.595l.587.39c.59.395.674 1.23.172 1.732l-.2.2c-.212.212-.33.498-.33.796v.41c0 .409-.11.809-.32 1.158l-1.315 2.191a2.11 2.11 0 01-1.81 1.025 1.055 1.055 0 01-1.055-1.055v-1.172c0-.92-.56-1.747-1.414-2.089l-.655-.261a2.25 2.25 0 01-1.383-2.46l.007-.042a2.25 2.25 0 01.29-.787l.09-.15a2.25 2.25 0 012.37-1.048l1.178.236a1.125 1.125 0 001.302-.795l.208-.73a1.125 1.125 0 00-.578-1.315l-.665-.332-.091.091a2.25 2.25 0 01-1.591.659h-.18c-.249 0-.487.1-.662.274a.931.931 0 01-1.458-1.137l1.411-2.353a2.25 2.25 0 00.286-.76m11.928 9.869A9 9 0 008.965 3.525m11.928 9.868A9 9 0 118.965 3.525" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-white mb-2"><%= __('website.worlds.empty_title') %></h3>
+            <p class="text-indigo-200/60"><%= __('website.worlds.empty_desc') %></p>
+        </div>
+    </div>
+</main>
+
+<!-- Import World Modal -->
+<div id="import-modal" class="modal-overlay z-100">
+    <div class="modal-content w-[85%] md:w-[75%]">
+        <h3 class="text-xl font-semibold mb-4 text-white"><%= __('website.worlds.import_modal_title') %></h3>
+<div class="mb-6">
+    <label class="block text-sm font-medium text-gray-300 mb-2"><%= __('website.worlds.world_name') %></label>
+    <input type="text" id="world-name" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="<%= __('website.worlds.world_name_ph') %>">
+</div>
+<div class="upload-area mb-6" id="upload-area">
+    <input type="file" id="world-file" class="hidden" accept=".zip,.gz">
+    <div id="upload-initial" class="text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <p class="text-gray-300 mb-2"><%= __('website.worlds.drag_drop') %></p>
+        <p class="text-gray-400 text-sm"><%= __('website.worlds.or_click') %></p>
+        <p class="text-gray-500 text-xs mt-2"><%= __('website.worlds.supports') %></p>
+    </div>
+    <div id="upload-selected" class="text-center hidden">
+        <div class="bg-indigo-900/50 rounded-lg p-4 mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto mb-2 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="text-indigo-300 font-medium" id="selected-filename">filename.zip</p>
+            <p class="text-indigo-400 text-sm mt-1" id="selected-filesize">0 MB</p>
+        </div>
+        <button id="change-file" class="text-gray-400 hover:text-white text-sm transition">
+            <%= __('website.worlds.choose_diff') %>
+        </button>
+    </div>
+    <div id="upload-progress" class="text-center hidden">
+        <div class="mb-4">
+            <div class="h-2 w-full bg-gray-700 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <p class="text-gray-400 text-sm mt-2">
+                <span id="progress-text">0%</span> <%= __('website.worlds.uploaded_suffix') %>
+            </p>
+        </div>
+        <p class="text-indigo-400 text-sm animate-pulse"><%= __('website.worlds.dont_close') %></p>
+    </div>
+</div>
+        <div class="flex justify-end">
+            <button id="cancel-import" class="bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 px-4 rounded-lg transition mr-2"><%= __('website.worlds.cancel') %></button>
+            <button id="confirm-import" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition"><%= __('website.worlds.confirm') %></button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete World Modal -->
+<div id="delete-modal" class="modal-overlay z-50">
+    <div class="modal-content w-[85%] md:w-[50%]">
+        <h3 class="text-xl font-semibold mb-4 text-white"><%= __('website.worlds.delete_title') %></h3>
+        <p class="mb-4 text-gray-300" id="delete-message"><%= __('website.worlds.delete_text') %></p>
+        <div class="flex justify-end">
+            <button id="cancel-delete" class="bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 px-4 rounded-lg transition mr-2"><%= __('website.worlds.cancel') %></button>
+            <button id="confirm-delete" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition"><%= __('website.worlds.delete') %></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const serverId = new URLSearchParams(window.location.search).get('id');
+    let worldToDelete = null;
+
+    function loadWorlds() {
+        document.getElementById('worlds-loading').classList.remove('hidden');
+        document.getElementById('worlds-list').classList.add('hidden');
+        document.getElementById('worlds-empty').classList.add('hidden');
+
+        fetch(`/api/server/${serverId}/worlds`)
+            .then(response => response.json())
+            .then(data => {
+                const hasWorlds = data.default || data.nether || data.end || (data.custom && data.custom.length > 0);
+                
+                if (!hasWorlds) {
+                    document.getElementById('worlds-empty').classList.remove('hidden');
+                    return;
+                }
+
+                const worldsList = document.getElementById('worlds-list');
+                worldsList.classList.remove('hidden');
+
+                // Populate default world section
+                const defaultWorldSection = document.getElementById('default-world');
+                defaultWorldSection.innerHTML = '';
+
+                if (data.default) {
+                    defaultWorldSection.appendChild(createWorldCard(data.default, true));
+                }
+                if (data.nether) {
+                    defaultWorldSection.appendChild(createWorldCard(data.nether, true));
+                }
+                if (data.end) {
+                    defaultWorldSection.appendChild(createWorldCard(data.end, true));
+                }
+
+                // Populate custom worlds section
+                const customWorldsSection = document.getElementById('custom-worlds');
+                customWorldsSection.innerHTML = '';
+
+                if (data.custom && data.custom.length > 0) {
+                    data.custom.forEach(world => {
+                        customWorldsSection.appendChild(createWorldCard(world, false));
+                    });
+                } else {
+                    customWorldsSection.innerHTML = `
+                        <div class="col-span-3 text-center py-5 bg-white/5 rounded-lg">
+                            <p class="text-gray-400"><%= __('website.worlds.empty_title') %></p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading worlds:', error);
+                showNotification('<%= __('website.worlds.errors.load_worlds') %>', 'error');
+            })
+            .finally(() => {
+                document.getElementById('worlds-loading').classList.add('hidden');
+            });
+    }
+
+    function createWorldCard(world, isDefaultWorld) {
+        const div = document.createElement('div');
+        div.className = 'world-card bg-white/5 rounded-lg p-4';
+        
+        const worldType = world.attributes.name.includes('_nether') ? '<%= __('website.worlds.types.nether') %>' :
+                         world.attributes.name.includes('_the_end') ? '<%= __('website.worlds.types.the_end') %>' :
+                         '<%= __('website.worlds.types.overworld') %>';
+
+        div.innerHTML = `
+            <div class="flex items-center justify-between mb-3">
+                <h4 class="text-white font-medium">${world.attributes.name}</h4>
+                ${isDefaultWorld ? `
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        <%= __('website.worlds.badges.default') %>
+                    </span>
+                ` : `
+                    <button onclick="showDeleteConfirmation('${world.attributes.name}')" class="text-red-400 hover:text-red-300 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                `}
+            </div>
+            <div class="text-sm text-gray-400 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd" />
+                </svg>
+                ${worldType}
+            </div>
+        `;
+        return div;
+    }
+
+    function showImportModal() {
+        document.getElementById('import-modal').classList.add('active');
+        document.getElementById('world-name').value = '';
+        document.getElementById('world-file').value = '';
+    }
+
+    function showDeleteConfirmation(worldName) {
+        worldToDelete = worldName;
+        document.getElementById('delete-message').textContent = '<%= __('website.worlds.delete_text') %>';
+        document.getElementById('delete-modal').classList.add('active');
+    }
+
+    function closeModals() {
+        document.getElementById('import-modal').classList.remove('active');
+        document.getElementById('delete-modal').classList.remove('active');
+        worldToDelete = null;
+        // Reset file selection UI
+        updateFileSelection(null);
+    }
+
+    // Update your importWorld function
+    async function importWorld() {
+        const worldName = document.getElementById('world-name').value.trim();
+        const worldFile = document.getElementById('world-file').files[0];
+
+        if (!worldName || !worldFile) {
+            showNotification('<%= __('website.worlds.errors.provide_both') %>', 'error');
+            return;
+        }
+
+        // Disable buttons during upload
+        const confirmButton = document.getElementById('confirm-import');
+        const cancelButton = document.getElementById('cancel-import');
+        confirmButton.disabled = true;
+        cancelButton.disabled = true;
+        confirmButton.classList.add('opacity-50');
+        cancelButton.classList.add('opacity-50');
+
+        try {
+            // Show progress UI
+            document.getElementById('upload-selected').classList.add('hidden');
+            document.getElementById('upload-progress').classList.remove('hidden');
+            updateProgress(0);
+
+            // Get upload URL
+            const response = await fetch(`/api/server/${serverId}/worlds/import`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ worldName })
+            });
+            const data = await response.json();
+
+            // Upload file with progress tracking
+            const formData = new FormData();
+            formData.append('files', worldFile);
+
+            const xhr = new XMLHttpRequest();
+            await new Promise((resolve, reject) => {
+                xhr.upload.addEventListener('progress', (event) => {
+                    if (event.lengthComputable) {
+                        const percent = (event.loaded / event.total) * 100;
+                        updateProgress(percent);
+                    }
+                });
+
+                xhr.addEventListener('load', resolve);
+                xhr.addEventListener('error', reject);
+                xhr.open('POST', data.url);
+                xhr.send(formData);
+            });
+
+            // Show processing state
+            updateProgress(100);
+            document.getElementById('progress-text').textContent = 'Processing...';
+
+            // Complete import
+            await fetch(`/api/server/${serverId}/worlds/import/complete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    worldName: data.worldName,
+                    fileName: worldFile.name
+                })
+            });
+
+            showNotification('<%= __('website.worlds.success.imported') %>', 'success');
+            closeModals();
+            loadWorlds();
+        } catch (error) {
+            console.error('Error importing world:', error);
+            showNotification('<%= __('website.worlds.errors.import_failed') %>', 'error');
+        } finally {
+            // Re-enable buttons
+            confirmButton.disabled = false;
+            cancelButton.disabled = false;
+            confirmButton.classList.remove('opacity-50');
+            cancelButton.classList.remove('opacity-50');
+        }
+    }
+
+    async function deleteWorld() {
+        if (!worldToDelete) return;
+
+        try {
+            await fetch(`/api/server/${serverId}/worlds/${worldToDelete}`, {
+                method: 'DELETE'
+            });
+
+            showNotification('<%= __('website.worlds.success.deleted') %>', 'success');
+            closeModals();
+            loadWorlds();
+        } catch (error) {
+            console.error('Error deleting world:', error);
+            showNotification('<%= __('website.worlds.errors.delete_failed') %>', 'error');
+        }
+    }
+
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg ${
+            type === 'success' ? 'bg-green-500' : 'bg-red-500'
+        } text-white z-50`;
+        notification.innerHTML = `
+            <div class="flex items-center">
+                ${type === 'success' ? `
+                    <svg class="h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                ` : `
+                    <svg class="h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                `}
+                ${message}
+            </div>
+        `;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 5000);
+    }
+
+    // File upload handling
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('world-file');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragging');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragging');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragging');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            updateFileSelection(file);
+        }
+    });
+
+    document.getElementById('change-file').addEventListener('click', (e) => {
+        e.preventDefault();
+        fileInput.click();
+    });
+
+    // Event listeners
+    document.getElementById('import-world').addEventListener('click', showImportModal);
+    document.getElementById('cancel-import').addEventListener('click', closeModals);
+    document.getElementById('confirm-import').addEventListener('click', importWorld);
+    document.getElementById('cancel-delete').addEventListener('click', closeModals);
+    document.getElementById('confirm-delete').addEventListener('click', deleteWorld);
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', () => loadWorlds);
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function updateFileSelection(file) {
+        if (file) {
+            document.getElementById('selected-filename').textContent = file.name;
+            document.getElementById('selected-filesize').textContent = formatFileSize(file.size);
+            document.getElementById('upload-initial').classList.add('hidden');
+            document.getElementById('upload-selected').classList.remove('hidden');
+            document.getElementById('upload-progress').classList.add('hidden');
+        } else {
+            document.getElementById('upload-initial').classList.remove('hidden');
+            document.getElementById('upload-selected').classList.add('hidden');
+            document.getElementById('upload-progress').classList.add('hidden');
+            document.getElementById('world-file').value = '';
+        }
+    }
+
+    function updateProgress(percent) {
+        document.getElementById('progress-bar').style.width = `${percent}%`;
+        document.getElementById('progress-text').textContent = `${Math.round(percent)}%`;
+    }
+</script>
+
+<%- include('../components/bottom') %>

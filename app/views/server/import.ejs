@@ -1,0 +1,242 @@
+<%- include('../components/top') %>
+
+<main class="flex-grow container mx-auto px-4 py-8">
+    <%- include('../components/server_header', {
+        backButtonText: 'Back to server list'
+    }) %>
+<div id="alert-container" class="mb-4 sticky top-20 space-y-2"></div>
+    <%- include('../components/server') %>
+
+    <!-- Server Import Section -->
+    <div class="bg-white/5 rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-xl font-semibold text-white"><%= __('server.import.title') %></h2>
+                <p class="text-gray-400 text-sm mt-1"><%= __('server.import.subtitle') %></p>
+            </div>
+        </div>
+
+        <!-- Import Status Card -->
+        <div id="import-status" class="hidden bg-white/5 rounded-lg p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-medium text-white"><%= __('server.import.status.title') %></h3>
+                <span id="status-badge" class="px-3 py-1 rounded-full text-xs font-medium"></span>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm text-gray-300 mb-2">
+                        <span><%= __('server.import.status.overall') %></span>
+                        <span id="progress-percentage">0%</span>
+                    </div>
+                    <div class="h-2 bg-white/10 rounded-full">
+                        <div id="progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-white/5 rounded-lg p-4">
+                        <div class="text-gray-400 mb-1"><%= __('server.import.status.current_file') %></div>
+                        <div id="current-file" class="text-white font-medium truncate">-</div>
+                    </div>
+                    <div class="bg-white/5 rounded-lg p-4">
+                        <div class="text-gray-400 mb-1"><%= __('server.import.status.speed') %></div>
+                        <div id="transfer-speed" class="text-white font-medium">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import History -->
+        <div id="import-history" class="space-y-4">
+<!-- Import Modal -->
+<div id="import-modal" class="modal-overlay z-50">
+    <div class="modal-content w-full max-w-2xl">
+        <div class="space-y-6">
+            <!-- Connection Details -->
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2"><%= __('server.import.modal.hostname') %></label>
+                    <input type="text" id="hostname" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="<%= __('server.import.modal.hostname_ph') %>">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2"><%= __('server.import.modal.port') %></label>
+                    <input type="text" id="port" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" value="22">
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2"><%= __('server.import.modal.username') %></label>
+                    <input type="text" id="username" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="<%= __('server.import.modal.username_ph') %>">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2"><%= __('server.import.modal.password') %></label>
+                    <input type="password" id="password" class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="<%= __('server.import.modal.password_ph') %>">
+                </div>
+            </div>
+
+            <!-- Size Warning -->
+            <div class="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-4">
+                <div class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <div class="ml-3">
+                        <h4 class="text-sm font-medium text-yellow-500"><%= __('server.import.modal.size_notice_title') %></h4>
+                        <p class="mt-1 text-sm text-yellow-400/70"><%= __('server.import.modal.size_notice_text') %></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+            <button id="confirm-import" class="px-4 py-2 bg-indigo-500 text-white rounded-full hover:bg-indigo-600 transition-all duration-200">
+                <%= __('server.import.modal.start') %>
+            </button>
+        </div>
+    </div>
+</div>
+            </div></div></div></main>
+
+<script>
+const serverId = new URLSearchParams(window.location.search).get('id');
+
+// Show/Hide Modal
+function showImportModal() {
+    document.getElementById('import-modal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('import-modal').classList.remove('active');
+}
+
+// Update progress UI
+function updateProgress(status) {
+    const statusElement = document.getElementById('import-status');
+    const progressBar = document.getElementById('progress-bar');
+    const progressPercentage = document.getElementById('progress-percentage');
+    const currentFile = document.getElementById('current-file');
+    const transferSpeed = document.getElementById('transfer-speed');
+    const statusBadge = document.getElementById('status-badge');
+
+    statusElement.classList.remove('hidden');
+    progressBar.style.width = `${status.progress}%`;
+    progressPercentage.textContent = `${Math.round(status.progress)}%`;
+    
+    if (status.currentFile) {
+        currentFile.textContent = status.currentFile;
+    }
+    
+    if (status.speed) {
+        transferSpeed.textContent = `${status.speed} MB/s`;
+    }
+
+    // Update status badge
+    statusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium';
+    switch(status.state) {
+        case 'preparing':
+            statusBadge.classList.add('bg-yellow-500/20', 'text-yellow-300');
+            statusBadge.textContent = '<%= __('server.import.status.preparing') %>';
+            break;
+        case 'importing':
+            statusBadge.classList.add('bg-indigo-500/20', 'text-indigo-300');
+            statusBadge.textContent = '<%= __('server.import.status.importing') %>';
+            break;
+        case 'completed':
+            statusBadge.classList.add('bg-green-500/20', 'text-green-300');
+            statusBadge.textContent = '<%= __('server.import.status.completed') %>';
+            break;
+        case 'error':
+            statusBadge.classList.add('bg-red-500/20', 'text-red-300');
+            statusBadge.textContent = '<%= __('server.import.status.error') %>';
+            break;
+    }
+}
+
+// Start import process
+async function startImport() {
+    const importDetails = {
+        host: document.getElementById('hostname').value,
+        port: document.getElementById('port').value,
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value
+    };
+
+    // Basic validation
+    if (!importDetails.host || !importDetails.username || !importDetails.password) {
+        showNotification('<%= __('server.import.messages.required_fields') %>', 'error');
+        return;
+    }
+
+    closeModal();
+
+    try {
+        const response = await fetch(`/api/server/${serverId}/import`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(importDetails)
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok) throw new Error(data.error || 'Import failed');
+
+        // Start polling for status updates
+        pollImportStatus(data.transferId);
+        
+    } catch (error) {
+        console.error('Import error:', error);
+        showNotification(error.message, 'error');
+    }
+}
+
+// Poll for import status
+function pollImportStatus(transferId) {
+    const pollInterval = setInterval(async () => {
+        try {
+            const response = await fetch(`/api/server/import/${transferId}/status`);
+            const status = await response.json();
+
+            updateProgress(status);
+
+            if (status.state === 'completed' || status.state === 'error') {
+                clearInterval(pollInterval);
+                showNotification(
+                    status.state === 'completed' 
+                        ? 'Server import completed successfully' 
+                        : `Import failed: ${status.error}`,
+                    status.state === 'completed' ? 'success' : 'error'
+                );
+            }
+        } catch (error) {
+            console.error('<%= __('server.import.messages.status_error') %>:', error);
+            clearInterval(pollInterval);
+        }
+    }, 1000);
+}
+
+// Notification helper
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg ${
+        type === 'success' ? 'bg-green-500' : 'bg-red-500'
+    } text-white z-50 flex items-center`;
+    
+    notification.innerHTML = `
+        ${type === 'success' 
+            ? '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>'
+            : '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>'
+        }
+        ${message}
+    `;
+    
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 5000);
+}
+
+// Event Listeners
+document.getElementById('confirm-import').addEventListener('click', startImport);
+</script>
+
+<%- include('../components/bottom') %>

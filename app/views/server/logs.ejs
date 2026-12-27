@@ -1,0 +1,218 @@
+<%- include('../components/top') %>
+<main class="flex-grow container mx-auto px-4 py-8">
+    <%- include('../components/server_header', {
+        backButtonText: __('server.logs.back_to_list')
+    }) %>      
+    <div id="alert-container" class="mb-4 sticky top-20 space-y-2"></div>
+    <%- include('../components/server') %>
+
+    <div class="bg-white/5 rounded-xl p-6 mt-6">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-xl font-semibold text-white"><%= __('server.logs.title') %></h2>
+                <p class="text-gray-400 text-sm mt-1"><%= __('server.logs.subtitle') %></p>
+            </div>
+            <div class="flex space-x-2">
+                <select id="page-size" class="bg-white/5 border-none text-sm text-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500">
+                    <option value="10"><%= __('server.logs.per_page.ten') %></option>
+                    <option value="20" selected><%= __('server.logs.per_page.twenty') %></option>
+                    <option value="50"><%= __('server.logs.per_page.fifty') %></option>
+                    <option value="100"><%= __('server.logs.per_page.hundred') %></option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="text-center py-12">
+            <svg class="animate-spin h-8 w-8 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </div>
+
+        <!-- Activity List -->
+        <div id="activity-list" class="hidden space-y-3">
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-12 text-gray-400">
+            <%= __('server.logs.empty') %>
+        </div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="hidden mt-6 flex flex-col gap-y-4 md:flex-row justify-between items-center">
+            <div class="text-sm text-gray-400">
+                <%= __('server.logs.showing') %> <span id="showing-range">0-0</span> <%= __('server.logs.of') %> <span id="total-items">0</span> <%= __('server.logs.items') %>
+            </div>
+            <div class="flex space-x-2">
+                <button id="prev-page" class="bg-white/5 hover:bg-white/10 text-white px-4 py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <%= __('server.logs.previous') %>
+                </button>
+                <button id="next-page" class="bg-white/5 hover:bg-white/10 text-white px-4 py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <%= __('server.logs.next') %>
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+const serverId = new URLSearchParams(window.location.search).get('id');
+let currentPage = 1;
+let pageSize = 20;
+
+// Function to format timestamp
+function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    return date.toLocaleString();
+}
+
+// Function to get activity icon based on action
+function getActionIcon(action) {
+    const icons = {
+        'Import World': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>`,
+        'Delete World': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+        'Write File': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`,
+        'Delete File': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+        'Server Renewal': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
+        'Renewal Warning': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+        'Server Expired': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        'Ban Player': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>`,
+        'Kick Player': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        'Save Workflow': `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>`
+    };
+    
+    return icons[action] || `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+}
+
+// Function to get background color based on action
+function getActionColor(action) {
+    const colors = {
+        'Import World': 'bg-green-500/10 text-green-400',
+        'Delete World': 'bg-red-500/10 text-red-400',
+        'Write File': 'bg-blue-500/10 text-blue-400',
+        'Delete File': 'bg-red-500/10 text-red-400',
+        'Server Renewal': 'bg-purple-500/10 text-purple-400',
+        'Renewal Warning': 'bg-yellow-500/10 text-yellow-400',
+        'Server Expired': 'bg-red-500/10 text-red-400',
+        'Ban Player': 'bg-red-500/10 text-red-400',
+        'Kick Player': 'bg-yellow-500/10 text-yellow-400',
+        'Save Workflow': 'bg-blue-500/10 text-blue-400'
+    };
+    
+    return colors[action] || 'bg-gray-500/10 text-gray-400';
+}
+
+// Function to create activity item
+function createActivityItem(activity) {
+    const item = document.createElement('div');
+    item.className = 'bg-white/5 rounded-lg p-4 transition hover:bg-white/10';
+    
+    const actionColor = getActionColor(activity.action);
+    const actionIcon = getActionIcon(activity.action);
+    
+    item.innerHTML = `
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="${actionColor} p-2 rounded-lg">
+                    ${actionIcon}
+                </div>
+                <div>
+                    <h3 class="text-white font-medium">${activity.action}</h3>
+                    <p class="text-sm text-gray-400">${formatDate(activity.timestamp)}</p>
+                </div>
+            </div>
+            <button class="details-button bg-white/5 hover:bg-white/10 text-sm text-gray-400 px-3 py-1 rounded-lg transition">
+                <%= __('server.logs.details') %>
+            </button>
+        </div>
+        <div class="activity-details hidden mt-4 md:ml-14 text-sm text-gray-400 bg-black/20 p-3 rounded-lg">
+            <pre class="whitespace-pre-wrap">${JSON.stringify(activity.details, null, 2)}</pre>
+        </div>
+    `;
+
+    // Add click handler for details button
+    const detailsButton = item.querySelector('.details-button');
+    const detailsSection = item.querySelector('.activity-details');
+    detailsButton.addEventListener('click', () => {
+        detailsSection.classList.toggle('hidden');
+        detailsButton.textContent = detailsSection.classList.contains('hidden') ? '<%= __('server.logs.details') %>' : '<%= __('server.logs.hide') %>';
+    });
+
+    return item;
+}
+
+// Function to load activity logs
+function loadActivityLogs() {
+    const loadingState = document.getElementById('loading-state');
+    const activityList = document.getElementById('activity-list');
+    const emptyState = document.getElementById('empty-state');
+    const pagination = document.getElementById('pagination');
+
+    loadingState.classList.remove('hidden');
+    activityList.classList.add('hidden');
+    emptyState.classList.add('hidden');
+    pagination.classList.add('hidden');
+
+    fetch(`/api/server/${serverId}/logs?page=${currentPage}&limit=${pageSize}`)
+        .then(response => response.json())
+        .then(data => {
+            activityList.innerHTML = '';
+
+            if (data.data.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                activityList.classList.remove('hidden');
+                data.data.forEach(activity => {
+                    activityList.appendChild(createActivityItem(activity));
+                });
+            }
+
+            // Update pagination
+            if (data.pagination) {
+                pagination.classList.remove('hidden');
+                document.getElementById('showing-range').textContent = 
+                    `${(currentPage - 1) * pageSize + 1}-${Math.min(currentPage * pageSize, data.pagination.total_items)}`;
+                document.getElementById('total-items').textContent = data.pagination.total_items;
+                
+                const prevButton = document.getElementById('prev-page');
+                const nextButton = document.getElementById('next-page');
+                
+                prevButton.disabled = currentPage === 1;
+                nextButton.disabled = currentPage === data.pagination.total_pages;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading activity logs:', error);
+            emptyState.textContent = '<%= __('server.logs.error_loading') %>';
+            emptyState.classList.remove('hidden');
+        })
+        .finally(() => {
+            loadingState.classList.add('hidden');
+        });
+}
+
+// Event Listeners
+document.getElementById('prev-page').addEventListener('click', () => {
+    if (currentPage > 1) {
+        currentPage--;
+        loadActivityLogs();
+    }
+});
+
+document.getElementById('next-page').addEventListener('click', () => {
+    currentPage++;
+    loadActivityLogs();
+});
+
+document.getElementById('page-size').addEventListener('change', (e) => {
+    pageSize = parseInt(e.target.value);
+    currentPage = 1;
+    loadActivityLogs();
+});
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', () => loadActivityLogs);
+</script>
+
+<%- include('../components/bottom') %>

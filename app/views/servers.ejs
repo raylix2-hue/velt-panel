@@ -1,0 +1,250 @@
+<%- include('./components/top') %>
+<%
+  const serversData = (pterodactyl && pterodactyl.relationships && pterodactyl.relationships.servers && pterodactyl.relationships.servers.data) ? pterodactyl.relationships.servers.data : [];
+  let usedRamMb = 0, usedCpuPct = 0, usedDiskMb = 0;
+  serversData.forEach(s => {
+    usedRamMb += (s.attributes?.limits?.memory || 0);
+    usedCpuPct += (s.attributes?.limits?.cpu || 0);
+    usedDiskMb += (s.attributes?.limits?.disk || 0);
+  });
+  const totalRamMb = (packages ? packages.ram : 0) + (extraresources ? extraresources.ram : 0);
+  const totalCpuPct = (packages ? packages.cpu : 0) + (extraresources ? extraresources.cpu : 0);
+  const totalDiskMb = (packages ? packages.disk : 0) + (extraresources ? extraresources.disk : 0);
+  const totalSlots = (packages ? packages.servers : 0) + (extraresources ? extraresources.servers : 0);
+
+  const ramPct = totalRamMb > 0 ? Math.min(100, Math.round((usedRamMb / totalRamMb) * 100)) : 0;
+  const cpuPct = totalCpuPct > 0 ? Math.min(100, Math.round((usedCpuPct / totalCpuPct) * 100)) : 0;
+  const diskPct = totalDiskMb > 0 ? Math.min(100, Math.round((usedDiskMb / totalDiskMb) * 100)) : 0;
+  const slotsPct = totalSlots > 0 ? Math.min(100, Math.round((serversData.length / totalSlots) * 100)) : 0;
+  const barColor = (p) => p >= 85 ? 'bg-rose-500' : 'bg-orange-500';
+  const username = (req.session && req.session.userinfo && req.session.userinfo.username) ? req.session.userinfo.username : 'You';
+  const serverIds = serversData.map(s => s.attributes.identifier);
+%>
+
+<main class="w-full px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+  <!-- Unified "Utilisation des ressources" Card (Exact Altare Screenshot 08-54-16) -->
+  <section class="altare-card overflow-hidden">
+    <div class="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between text-xs sm:text-sm">
+      <span class="font-medium text-zinc-200">Utilisation des ressources</span>
+      <span class="text-zinc-500">Forfait</span>
+    </div>
+    <div class="grid grid-cols-2 divide-x divide-y divide-white/[0.08]">
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>Mémoire</span>
+          <span class="tabular-nums"><%= ramPct %>%</span>
+        </div>
+        <div class="text-sm font-medium text-white tabular-nums">
+          <%= (usedRamMb / 1024).toFixed(0) %> / <%= (totalRamMb / 1024).toFixed(0) %> GiB
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+          <div class="h-full rounded-full <%= barColor(ramPct) %>" style="width: <%= ramPct %>%"></div>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>CPU</span>
+          <span class="tabular-nums"><%= cpuPct %>%</span>
+        </div>
+        <div class="text-sm font-medium text-white tabular-nums">
+          <%= usedCpuPct %>% / <%= totalCpuPct %>%
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+          <div class="h-full rounded-full <%= barColor(cpuPct) %>" style="width: <%= cpuPct %>%"></div>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>Disque</span>
+          <span class="tabular-nums"><%= diskPct %>%</span>
+        </div>
+        <div class="text-sm font-medium text-white tabular-nums">
+          <%= (usedDiskMb / 1024).toFixed(0) %> / <%= (totalDiskMb / 1024).toFixed(0) %> GiB
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+          <div class="h-full rounded-full <%= barColor(diskPct) %>" style="width: <%= diskPct %>%"></div>
+        </div>
+      </div>
+
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>Emplacements</span>
+          <span class="tabular-nums"><%= slotsPct %>%</span>
+        </div>
+        <div class="text-sm font-medium text-white tabular-nums">
+          <%= serversData.length %> / <%= totalSlots %>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+          <div class="h-full rounded-full <%= barColor(slotsPct) %>" style="width: <%= slotsPct %>%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apps Header Row -->
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <h1 class="text-2xl font-semibold tracking-tight text-white">Apps</h1>
+      <span class="px-2 py-0.5 rounded-md bg-white/[0.08] text-xs font-medium text-zinc-300 tabular-nums"><%= serversData.length %></span>
+    </div>
+    <a href="/server/new" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-sm font-medium text-white transition shrink-0">
+      <span>+</span>
+      <span>Créer une app</span>
+    </a>
+  </div>
+
+  <!-- Server Cards List -->
+  <section class="space-y-3">
+    <% if (serversData.length === 0) { %>
+      <div class="altare-card p-8 text-center space-y-2">
+        <div class="text-base font-medium text-white">Aucun serveur pour l’instant</div>
+        <p class="text-sm text-zinc-400">Créez votre premier serveur Minecraft en quelques secondes.</p>
+        <div class="pt-2">
+          <a href="/server/new" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#ea580c] text-sm font-medium text-white">+ Créer une app</a>
+        </div>
+      </div>
+    <% } else { %>
+      <% serversData.forEach(server => { const s = server.attributes; %>
+        <a href="/server/manage?id=<%= s.identifier %>&numeric=<%= s.id %>&mode=server"
+           data-app-card="<%= s.identifier %>"
+           class="block altare-card p-4 hover:border-white/[0.18] hover:bg-[#141417] transition group">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="text-base font-semibold text-white truncate group-hover:text-orange-400 transition"><%= s.name %></span>
+                <span class="app-dot w-2.5 h-2.5 rounded-full status-dot-offline shrink-0"></span>
+              </div>
+
+              <!-- Live RAM & CPU mini lines -->
+              <div class="space-y-1.5 text-xs text-zinc-400">
+                <div class="flex items-center gap-2">
+                  <div class="w-16 h-2 rounded-full bg-white/[0.08] overflow-hidden shrink-0">
+                    <div class="app-ram-bar h-full rounded-full bg-orange-500 transition-all" style="width: 0%"></div>
+                  </div>
+                  <span class="app-ram-text truncate tabular-nums">Chargement sur <%= (s.limits.memory / 1024).toFixed(2) %> GiB</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="w-16 h-2 rounded-full bg-white/[0.08] overflow-hidden shrink-0">
+                    <div class="app-cpu-bar h-full rounded-full bg-orange-500 transition-all" style="width: 0%"></div>
+                  </div>
+                  <span class="app-cpu-text truncate tabular-nums">CPU sur <%= (s.limits.cpu / 100).toFixed(2) %> cœurs</span>
+                </div>
+              </div>
+
+              <!-- Badges row -->
+              <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.06] border border-white/[0.08] text-zinc-200 font-medium">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-3.5 h-3.5 text-zinc-400">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3"/>
+                  </svg>
+                  Serveur
+                </span>
+                <span class="text-zinc-400">🇫🇷 Paris</span>
+                <span class="inline-flex items-center gap-1.5 text-zinc-400">
+                  <span class="w-4 h-4 rounded bg-gradient-to-br from-orange-500 to-amber-600 text-[9px] font-bold text-white flex items-center justify-center"><%= username.charAt(0).toUpperCase() %></span>
+                  You
+                </span>
+                <span class="text-zinc-600 font-mono text-[11px] app-state-label">• <%= s.identifier %></span>
+              </div>
+            </div>
+
+            <div class="p-1.5 rounded-lg text-zinc-500 group-hover:text-zinc-200 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+              </svg>
+            </div>
+          </div>
+        </a>
+      <% }); %>
+    <% } %>
+  </section>
+
+  <!-- Questions FAQ Accordion (Exact Altare Screenshot 08-54-21) -->
+  <section class="space-y-3 pt-2" x-data="{ openQ: 1 }">
+    <div>
+      <h2 class="text-xl font-semibold text-white">Questions</h2>
+      <p class="text-sm text-zinc-400 mt-0.5">Réponses rapides sur les apps, les ressources et votre espace.</p>
+    </div>
+
+    <div class="altare-card divide-y divide-white/[0.08] overflow-hidden">
+      <div>
+        <button @click="openQ = openQ === 1 ? 0 : 1" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-medium text-white hover:bg-white/[0.03] transition">
+          <span>Que puis-je héberger ?</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-400 transition-transform" :class="openQ === 1 ? 'rotate-180' : ''">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+          </svg>
+        </button>
+        <div x-show="openQ === 1" class="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+          Des serveurs Minecraft (Paper, Forge, Velocity), des bots Discord/NodeJS et des apps Python. Cliquez sur une carte pour ouvrir directement la console interactive.
+        </div>
+      </div>
+
+      <div>
+        <button @click="openQ = openQ === 2 ? 0 : 2" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-medium text-white hover:bg-white/[0.03] transition">
+          <span>Les serveurs de démo sont-ils réels ?</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-400 transition-transform" :class="openQ === 2 ? 'rotate-180' : ''">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+          </svg>
+        </button>
+        <div x-show="openQ === 2" style="display:none;" class="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+          Non : ils tournent via un backend HTTP/WebSocket local compatible Pterodactyl (<code class="font-mono text-zinc-300">demo/mock-pterodactyl.js</code>). Les commandes (<code class="font-mono text-zinc-300">help</code>, <code class="font-mono text-zinc-300">list</code>, <code class="font-mono text-zinc-300">tps</code>, <code class="font-mono text-zinc-300">say</code>, <code class="font-mono text-zinc-300">stop</code>) et états réagissent en temps réel.
+        </div>
+      </div>
+
+      <div>
+        <button @click="openQ = openQ === 3 ? 0 : 3" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-medium text-white hover:bg-white/[0.03] transition">
+          <span>Comment connecter mon vrai panel Pterodactyl ?</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-400 transition-transform" :class="openQ === 3 ? 'rotate-180' : ''">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+          </svg>
+        </button>
+        <div x-show="openQ === 3" style="display:none;" class="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+          Remplacez simplement <code class="font-mono text-zinc-300">domain</code>, <code class="font-mono text-zinc-300">key</code> et <code class="font-mono text-zinc-300">client_key</code> dans la section <code class="font-mono text-zinc-300">[pterodactyl]</code> de <code class="font-mono text-zinc-300">config.toml</code>.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const ids = <%- JSON.stringify(serverIds) %>;
+  async function refreshApps() {
+    await Promise.all(ids.map(async (id) => {
+      try {
+        const res = await fetch(`/api/server/${id}/resources`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const attr = json.attributes || {};
+        const r = attr.resources || {};
+        const st = attr.current_state || 'offline';
+        const card = document.querySelector(`[data-app-card="${id}"]`);
+        if (!card) return;
+        const dot = card.querySelector('.app-dot');
+        if (dot) {
+          dot.classList.remove('status-dot-online', 'status-dot-offline', 'status-dot-starting');
+          dot.classList.add(st === 'running' ? 'status-dot-online' : st === 'starting' ? 'status-dot-starting' : 'status-dot-offline');
+        }
+        const memMb = (r.memory_bytes || 0) / (1024 * 1024);
+        const cpuPct = r.cpu_absolute || 0;
+        const memBar = card.querySelector('.app-ram-bar');
+        const memTxt = card.querySelector('.app-ram-text');
+        const cpuBar = card.querySelector('.app-cpu-bar');
+        const cpuTxt = card.querySelector('.app-cpu-text');
+        const stLbl = card.querySelector('.app-state-label');
+        if (memBar) memBar.style.width = `${Math.min(100, (memMb / 4096) * 100)}%`;
+        if (memTxt) memTxt.textContent = `${memMb.toFixed(0)} MiB utilisés (${st === 'running' ? 'en ligne' : 'arrêté'})`;
+        if (cpuBar) cpuBar.style.width = `${Math.min(100, cpuPct / 2)}%`;
+        if (cpuTxt) cpuTxt.textContent = `${cpuPct.toFixed(1)}% CPU`;
+        if (stLbl) stLbl.textContent = st === 'running' ? '• En cours' : '• Arrêté';
+      } catch (e) {}
+    }));
+  }
+  refreshApps();
+  setInterval(refreshApps, 4000);
+})();
+</script>
+
+<%- include('./components/bottom') %>

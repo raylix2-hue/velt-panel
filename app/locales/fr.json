@@ -1,0 +1,1439 @@
+{
+  "meta": {
+    "name": "Français",
+    "flag": "🇫🇷"
+  },
+  "common": {
+    "welcome": "Bienvenue",
+    "home": "Accueil",
+    "dashboard": "Tableau de bord",
+    "servers": "Serveurs",
+    "account": "Compte",
+    "settings": "Paramètres",
+    "logout": "Se déconnecter",
+    "login": "Se connecter",
+    "register": "S'inscrire",
+    "legal": "Mentions Légales",
+    "tos": "Conditions d'utilisation",
+    "sales": "Conditions de vente",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "processing": "Traitement..."
+  },
+  "dashboard": {
+    "title": "ACCUEIL",
+    "subtitle": "Consultez vos ressources disponibles et un aperçu de votre compte",
+    "welcome_title": "Bienvenue sur {{name}}, {{username}}",
+    "welcome_description": "Depuis le tableau de bord, vous pouvez gérer et créer des serveurs.<br /><br />Améliorez vos serveurs : vous pouvez gagner gratuitement des {{currency}} via notre Discord <a href=\"{{discord}}\" class=\"text-indigo-300 hover:text-indigo-200 transition\">{{discord}}</a> ou par d'autres méthodes.",
+    "get_started": "Commencer",
+    "resources_below_zero": "Vos ressources sont en dessous de zéro. Veuillez <a href='/api/updateinfo' class='text-amber-300'>cliquer ici</a> pour corriger cela, sinon vos serveurs pourraient être suspendus. Si cela ne fonctionne pas, essayez de modifier vos serveurs.",
+    "daily_reward": {
+      "title": "Votre récompense quotidienne est disponible.",
+      "description": "En remerciement d'être utilisateur de {{name}}, chaque jour vous pouvez réclamer une récompense de {{amount}} ({{currency}})<br />Cliquez sur le bouton ci-dessous pour la réclamer !",
+      "claim": "Réclamer les récompenses"
+    },
+    "advent_calendar": {
+      "title": "Calendrier de l'Avent",
+      "claim": "Réclamer les récompenses",
+      "description": "Notre calendrier de l'Avent a commencé le 1 novembre et se terminera le 25 décembre !"
+    },
+    "support": {
+      "title": "Support",
+      "description": "Si vous avez besoin d'aide, contactez notre équipe via Discord ou le système de tickets de support.",
+      "ticket_not_found": "Aucun ticket trouvé."
+    },
+    "resources": {
+      "memory": "Mémoire",
+      "cpu": "Cœurs CPU",
+      "disk": "Stockage (espace disque)",
+      "servers": "Emplacements de serveurs"
+    },
+    "stats": {
+      "title": "Statistiques de la plateforme",
+      "updated": "Mis à jour chaque minute",
+      "total_users": "Utilisateurs totaux",
+      "active_servers": "Serveurs actifs",
+      "nodes": "Nœuds",
+      "locations": "Emplacements"
+    },
+    "alerts": {
+      "daily_claimed": "Action effectuée - les récompenses quotidiennes ({{amount}} {{currency}}) ont été réclamées !",
+      "server_created": "Action effectuée - le provisionnement de votre serveur a commencé, cela peut prendre jusqu'à 5 minutes.",
+      "server_modified": "Action effectuée - les ressources du serveur ont été modifiées.",
+      "server_deleted": "Action effectuée - le serveur a été supprimé."
+    }
+  },
+  "breadcrumbs": {
+    "home": "Accueil",
+    "dashboard": "Tableau de bord",
+    "user_credentials": "Identifiants utilisateur",
+    "afk_page": "Page AFK",
+    "referrals": "Parrainages",
+    "servers": "Serveurs",
+    "staking": "Staking",
+    "store": "Boutique",
+    "wallet": "Portefeuille"
+  },
+  "account": {
+    "title": "Identifiants SFTP",
+    "subtitle": "Afficher et gérer vos identifiants SFTP.",
+    "user_credentials": "Identifiants utilisateur",
+    "description": "Utilisez ces identifiants pour accéder à certaines actions comme le SFTP.",
+    "new_password": {
+      "title": "Définir un nouveau mot de passe",
+      "placeholder_new": "Nouveau mot de passe",
+      "placeholder_confirm": "Confirmer le mot de passe",
+      "requirements": "Le mot de passe doit contenir :",
+      "requirement_length": "Au moins 8 caractères",
+      "requirement_uppercase": "Une lettre majuscule",
+      "requirement_lowercase": "Une lettre minuscule",
+      "requirement_number": "Un chiffre",
+      "button_generate": "Générer au hasard",
+      "button_set": "Définir le mot de passe"
+    },
+    "messages": {
+      "password_copied": "Mot de passe copié dans le presse‑papiers !",
+      "password_updated": "Mot de passe mis à jour avec succès !",
+      "error_occurred": "Une erreur s'est produite lors de la mise à jour du mot de passe.",
+      "no_password": "Aucun mot de passe disponible : les mots de passe ne sont affichés qu'une seule fois."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "subtitle": "Gérez vos informations personnelles",
+    "personal_info": "Informations personnelles",
+    "username": "Nom d'utilisateur",
+    "email": "Email",
+    "user_id": "ID utilisateur",
+    "connected_accounts": "Comptes connectés",
+    "connected": "Connecté",
+    "no_connections": "Aucun compte connecté",
+    "danger_zone": "Zone de danger",
+    "delete_warning": "La suppression de votre compte est irréversible. Toutes vos données seront définitivement supprimées.",
+    "delete_account": "Supprimer le compte",
+    "cannot_delete": "Ce compte ne peut pas être supprimé.",
+    "delete_confirm": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.",
+    "delete_double_confirm": "Tapez 'SUPPRIMER' pour confirmer la suppression de votre compte :",
+    "delete_confirm_text": "SUPPRIMER",
+    "success": {
+      "updated": "Profil mis à jour avec succès",
+      "deleted": "Compte supprimé avec succès"
+    },
+    "errors": {
+      "username_required": "Le nom d'utilisateur est requis",
+      "invalid_email": "Format d'email invalide",
+      "update_failed": "Échec de la mise à jour du profil",
+      "delete_failed": "Échec de la suppression du compte",
+      "confirmation_mismatch": "La confirmation ne correspond pas"
+    }
+  },
+  "afk": {
+    "title": "Page AFK",
+    "subtitle": "Gagnez des récompenses gratuites en gardant cette page ouverte.",
+    "connection_status": {
+      "title": "État de la connexion",
+      "connecting": "Connexion...",
+      "connected": "Connecté",
+      "disconnected": "Déconnecté",
+      "already_open": "Page AFK déjà ouverte dans un autre onglet",
+      "session_expired": "Session expirée. Veuillez rafraîchir la page.",
+      "reconnecting": "Reconnexion (Tentative {{attempt}}/{{max}})...",
+      "connection_failed": "Échec de la connexion. Veuillez rafraîchir la page."
+    },
+    "rewards": {
+      "title": "Récompenses AFK",
+      "earning_rate": "Taux de gain",
+      "next_reward": "Prochaine récompense"
+    },
+    "statistics": {
+      "title": "Statistiques de session",
+      "time_active": "Temps actif",
+      "total_earned": "Total gagné"
+    }
+  },
+  "referrals": {
+    "title": "Parrainages",
+    "subtitle": "Parrainez des utilisateurs sur {{name}} pour des récompenses gratuites.",
+    "create": {
+      "title": "Créer un code de parrainage",
+      "label": "Votre code de parrainage",
+      "placeholder": "Entrez votre code personnalisé",
+      "button": "Créer le code"
+    },
+    "claim": {
+      "title": "Réclamer un code de parrainage",
+      "label": "Code de votre ami",
+      "placeholder": "Saisir le code à réclamer",
+      "button": "Réclamer le code"
+    },
+    "benefits": {
+      "title": "Avantages du parrainage",
+      "for_you": "Pour vous",
+      "for_friend": "Pour votre ami",
+      "you_earn": "Pour chaque ami utilisant votre code",
+      "friend_earns": "Quand il réclame votre code"
+    },
+    "messages": {
+      "enter_code": "Veuillez saisir un code de parrainage.",
+      "enter_claim_code": "Veuillez saisir un code à réclamer.",
+      "code_created": "{{message}} Code : {{code}}",
+      "error_occurred": "Une erreur s'est produite.",
+      "network_error": "Erreur réseau. Veuillez réessayer."
+    }
+  },
+  "servers": {
+    "title": "Mes serveurs",
+    "subtitle": "Aperçu de vos serveurs sur {{name}}.",
+    "no_servers": "Aucun serveur trouvé",
+    "get_started": "Commencez par créer votre premier serveur",
+    "shared_servers": "Serveurs partagés",
+    "columns": {
+      "server": "Serveur",
+      "status": "Statut",
+      "memory": "Mémoire",
+      "cpu": "CPU",
+      "ip_address": "Adresse IP"
+    },
+    "status": {
+      "connecting": "Connexion...",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "starting": "Démarrage",
+      "stopping": "Arrêt",
+      "unknown": "Inconnu"
+    },
+    "fetching": "Récupération...",
+    "actions": {
+      "new": "Nouveau",
+      "game_server": "Serveur de jeu"
+    },
+    "alerts": {
+      "suspended_title": "Accès refusé",
+      "suspended_body": "Votre serveur a été suspendu. Veuillez contacter le support via notre Discord ({{discord}}) pour plus d'informations."
+    }
+  },
+  "vps": {
+    "offers": {
+      "title": "Nos Offres VPS",
+      "subtitle": "Serveurs virtuels puissants et fiables pour tous vos projets",
+      "nav_vps": "VPS",
+      "nav_features": "Caractéristiques",
+      "nav_pricing": "Tarifs",
+      "nav_status": "Statut",
+      "nav_discord": "Discord",
+      "nav_get_started": "Commencer",
+      "plan_start": "Start",
+      "plan_medium": "Medium",
+      "plan_premium": "Premium",
+      "plan_popular": "Populaire",
+      "price_ttc": "TTC / mois",
+      "vcores_dedicated": "vCores dédiés",
+      "cpu_info": "intel® Xeon® CPU E5-2650 v4",
+      "ram": "RAM",
+      "ram_info": "DDR4 2333Mhz",
+      "storage_nvme": "NVME",
+      "storage_high_perf": "Stockage haute performance",
+      "ipv4": "1 IPv4",
+      "bandwidth": "1 Gbps",
+      "antiddos": "Anti-DDoS",
+      "uptime": "Disponibilité",
+      "support": "Assistance support",
+      "order_now": "Commander maintenant",
+      "all_benefits_title": "Toutes nos offres incluent",
+      "addons_title": "Options Additionnelles",
+      "addons_subtitle": "Personnalisez votre VPS selon vos besoins",
+      "addon_1_title": "100 Go de stockage NVME",
+      "addon_1_price": "+3€ par mois",
+      "addon_2_title": "1 IPv4 supplémentaire",
+      "addon_2_price": "+2,50€ par mois",
+      "faq_title": "Foire Aux Questions",
+      "faq_question_1": "Puis-je changer d'offre VPS plus tard ?",
+      "faq_answer_1": "Oui, vous pouvez augmenter votre offre ou ajouter des ressources supplémentaires (RAM, Disque, CPU) à tout moment depuis votre tableau de bord en quelques clics.",
+      "faq_question_2": "Les prix sont-ils négociables ?",
+      "faq_answer_2": "Overnode Cloud est une entreprise enregistrée. Malheureusement, de nombreuses charges doivent être prises en compte, donc les prix actuels sont fixes.",
+      "faq_question_3": "Où sont hébergés les serveurs ?",
+      "faq_answer_3": "Nos VPS sont hébergés en France.",
+      "faq_question_4": "Qui contacter en cas de problème ?",
+      "faq_answer_4": "Vous pouvez nous contacter sur Discord via ticket, par mail à <a href=\"mailto:contact@overnode.fr\" class=\"text-indigo-600 hover:text-indigo-500\">contact@overnode.fr</a> ou par téléphone au <a href=\"tel:+33652517260\" class=\"text-indigo-600 hover:text-indigo-500\">+33 6 52 51 72 60</a> (ouvert du lundi au vendredi de 10h à 17h)."
+    }
+  },
+  "staking": {
+    "title": "Staking",
+    "subtitle": "Gagnez des intérêts composés en stakant vos {{currency}}.",
+    "migration": {
+      "title": "Mise à niveau du système de staking",
+      "description": "Nous avons mis à niveau notre système de staking avec de nouvelles fonctionnalités ! Votre stake existant a été migré automatiquement. Vous avez maintenant accès à :",
+      "feature_1": "Plusieurs positions de staking",
+      "feature_2": "Récompenses plus élevées pour des périodes de verrouillage plus longues",
+      "feature_3": "Intérêts composés"
+    },
+    "balance": {
+      "available": "Solde disponible",
+      "total_staked": "Total staké",
+      "total_earnings": "Gains totaux",
+      "loading": "Chargement..."
+    },
+    "positions": {
+      "title": "Vos positions de staking",
+      "new_stake": "Nouveau stake",
+      "no_positions": "Aucune position active. Commencez à gagner des récompenses en créant un nouveau stake !",
+      "loading": "Chargement des positions...",
+      "error": "Échec du chargement des positions. Veuillez réessayer plus tard.",
+      "staked_amount": "Montant staké",
+      "lock_period": "Période de verrouillage",
+      "current_earnings": "Gains actuels",
+      "unlock_date": "Date de déverrouillage",
+      "manage": "Gérer la position",
+      "claim": "Réclamer {{amount}} {{currency}}",
+      "claim_prefix": "Réclamer",
+      "locked_until": "Verrouillé jusqu'au {{date}}",
+      "locked_until_prefix": "Verrouillé jusqu'au",
+      "days_suffix": "Jours"
+    },
+    "tiers": {
+      "title": "Niveaux de staking",
+      "30d": {
+        "title": "30 jours",
+        "apr": "+20% APR",
+        "description": "Staking court terme avec récompenses flexibles"
+      },
+      "90d": {
+        "title": "90 jours",
+        "apr": "+50% APR",
+        "description": "Staking moyen terme avec récompenses accrues"
+      },
+      "180d": {
+        "title": "180 jours",
+        "apr": "+100% APR",
+        "description": "Staking long terme avec récompenses maximales"
+      }
+    },
+    "modal": {
+      "create_title": "Créer un nouveau stake",
+      "amount_label": "Montant",
+      "minimum": "Stake minimum : 10 {{currency}}",
+      "lock_period_label": "Période de verrouillage",
+      "cancel": "Annuler",
+      "confirm": "Confirmer le stake",
+      "manage_title": "Gérer la position de staking",
+      "apr_bonus": "Bonus APR",
+      "early_warning": "Avertissement de retrait anticipé :",
+      "early_warning_text": "Cette position est encore verrouillée. Retirer maintenant entraînera une pénalité de 50% sur les gains.",
+      "unstake_early": "Retirer maintenant",
+      "unstake": "Retirer la position",
+      "close": "Fermer"
+    },
+    "messages": {
+      "staked_success": "Stake de {{amount}} {{currency}} effectué avec succès",
+      "staked_success_generic": "Stake créé avec succès",
+      "unstaked_success": "Retrait de {{amount}} {{currency}} effectué avec succès",
+      "unstaked_success_generic": "Position retirée avec succès",
+      "claimed_success": "Réclamation de {{amount}} {{currency}} effectuée avec succès",
+      "claimed_success_generic": "Récompenses réclamées avec succès",
+      "confirm_unstake": "Voulez-vous vraiment retirer cette position ?",
+      "confirm_unstake_early": "Voulez-vous vraiment retirer maintenant ? Vous perdrez 50% des gains.",
+      "error_create": "Échec de création du stake",
+      "error_unstake": "Échec du retrait de la position",
+      "error_claim": "Échec de la réclamation des récompenses",
+      "error_load": "Échec du chargement des données de staking"
+    }
+  },
+  "store": {
+    "title": "Boutique",
+    "subtitle": "Gérez vos ressources et abonnements avec {{currency}}",
+    "tabs": {
+      "store": "Boutique",
+      "history": "Historique",
+      "usage": "Utilisation"
+    },
+    "resources": {
+      "ram": "RAM",
+      "disk": "Disque",
+      "cpu": "CPU",
+      "servers": "Serveurs",
+      "backups": "Sauvegardes",
+      "databases": "Bases de données",
+      "allocations": "Allocations"
+    },
+    "per_unit": {
+      "gb": "/ Go",
+      "percent": "/ %",
+      "server": "/ Serveur",
+      "backup": "/ Sauvegarde",
+      "database": "/ Base de données",
+      "allocation": "/ Allocation"
+    },
+    "purchase": "Acheter",
+    "history_title": "Historique des achats",
+    "history_columns": {
+      "resource": "Ressource",
+      "amount": "Quantité",
+      "cost": "Coût",
+      "date": "Date"
+    },
+    "no_history": "Aucun historique d'achat disponible.",
+    "messages": {
+      "success": "Achat réussi de {{amount}} {{resource}}",
+      "error": "Échec de l'achat de la ressource"
+    },
+    "ui": {
+      "processing": "Traitement...",
+      "resources": "Ressources",
+      "transaction_history": "Historique des transactions",
+      "total_cost": "Coût total",
+      "no_history": "Aucun historique de transaction",
+      "history_will_appear": "Votre historique apparaîtra ici.",
+      "last_7_days": "7 derniers jours",
+      "last_14_days": "14 derniers jours",
+      "last_30_days": "30 derniers jours"
+    },
+    "renewal_bypass": {
+      "title": "Offre spéciale",
+      "success": "Achat du Renewal Bypass réussi !",
+      "cta": "Acheter",
+      "already_purchased": "Déjà acheté",
+      "one_time": "Achat unique",
+      "need_more": "Il vous manque {{amount}} pièces pour acheter ceci.",
+      "headline": "Renewal Bypass",
+      "description": "Ne vous souciez plus des renouvellements hebdomadaires de la boutique ou du renouvellement de votre serveur toutes les 48 heures. Achetez notre Renewal Bypass pour {{price}} pièces et conservez vos ressources et serveurs pour toujours."
+    }
+  },
+  "wallet": {
+    "title": "Portefeuille",
+    "subtitle": "Gérez vos soldes et transactions en {{currency}}.",
+    "balance": {
+      "title": "Votre solde",
+      "loading": "Chargement..."
+    },
+    "send_button": "Envoyer {{currency}}",
+    "transactions": {
+      "title": "Transactions récentes",
+      "columns": {
+        "type": "Type",
+        "amount": "Montant",
+        "from_to": "De/À",
+        "date": "Date"
+      },
+      "types": {
+        "sent": "Envoyé",
+        "received": "Reçu",
+        "purchase": "Achat",
+        "reward": "Récompense"
+      },
+      "no_transactions": "Aucune transaction pour l'instant.",
+      "loading": "Chargement des transactions..."
+    },
+    "modal": {
+      "transfer_title": "Transférer {{currency}}",
+      "recipient_label": "ID de l'utilisateur destinataire",
+      "recipient_placeholder": "Saisir l'ID utilisateur",
+      "amount_label": "Montant",
+      "amount_placeholder": "Saisir le montant",
+      "cancel": "Annuler",
+      "send": "Envoyer {{currency}}"
+    },
+    "messages": {
+      "transfer_success": "Transfert réussi de {{amount}} {{currency}}",
+      "transfer_success_generic": "Transfert réussi !",
+      "transfer_error": "Échec du transfert de {{currency}}",
+      "balance_error": "Échec du chargement du solde",
+      "transfer_failed_prefix": "Échec du transfert :",
+      "transfer_generic_error": "Une erreur s'est produite pendant le transfert. Veuillez réessayer."
+    },
+    "ui": {
+      "show_all": "Afficher toutes les transactions",
+      "transaction_details": "Détails de la transaction",
+      "copied": "Copié !",
+      "type": "Type",
+      "amount": "Montant",
+      "status": "Statut",
+      "transaction_id": "ID de transaction",
+      "sender": "Expéditeur",
+      "receiver": "Destinataire",
+      "description": "Description",
+      "timestamp": "Horodatage",
+      "just_now": "À l'instant",
+      "ago": "il y a",
+      "minute_symbol": "m",
+      "hour_symbol": "h",
+      "day_symbol": "j"
+    }
+  },
+  "website": {
+    "nav": {
+      "features": "Fonctionnalités",
+      "pricing": "Tarifs",
+      "vps": "VPS",
+      "status": "Statut",
+      "discord": "Discord",
+      "get_started": "Commencer"
+    },
+    "hero": {
+      "title": "Hébergement de serveurs de jeu premium",
+      "subtitle": "Déployez instantanément vos serveurs de jeu avec notre plateforme puissante et fiable.",
+      "cta_primary": "Commencer gratuitement",
+      "cta_secondary": "Voir les tarifs",
+      "badge": "Hébergement de serveurs de jeu par {{name}}"
+    },
+    "features": {
+      "title": "Pourquoi nous choisir",
+      "instant_deploy": {
+        "title": "Déploiement instantané",
+        "description": "Déployez vos serveurs en quelques secondes avec notre système automatisé"
+      },
+      "high_performance": {
+        "title": "Haute performance",
+        "description": "Propulsé par du matériel de niveau entreprise pour des performances optimales"
+      },
+      "ddos_protection": {
+        "title": "Protection DDoS",
+        "description": "Protection avancée pour garder vos serveurs en ligne 24/7"
+      },
+      "support": {
+        "title": "Support 24/7",
+        "description": "Notre équipe est toujours là pour vous aider à réussir"
+      }
+    },
+    "content": {
+      "developers_pitch": "Conçu pour les développeurs qui ont besoin d'une infrastructure fiable sans complexité"
+    },
+    "pricing": {
+      "title": "Tarification simple et transparente",
+      "subtitle": "Choisissez les ressources dont vous avez besoin",
+      "per_month": "par mois",
+      "get_started": "Commencer",
+      "free_plan": "Offre gratuite",
+      "free_description": "Tout ce dont vous avez besoin pour créer et évoluer",
+      "whats_included": "Inclus",
+      "features": {
+        "ram_cpu": "2 Go de RAM par défaut + 1 cœur CPU",
+        "locations": "{{count}} emplacements",
+        "location": "{{country}}",
+        "ddos": "Protection DDoS",
+        "uptime": "Disponibilité 24/7*"
+      },
+      "always_free": "Toujours gratuit",
+      "price": "0$",
+      "forever": "pour toujours"
+    },
+    "vps_promo": {
+      "title": "Besoin d'un VPS ?",
+      "description": "Découvrez nos offres de serveurs virtuels performants et fiables, adaptés à tous vos besoins.",
+      "button": "Voir les offres VPS"
+    },
+    "footer": {
+      "copyright": "© {{year}} {{name}}, Propulsé par Heliactyl. Tous droits réservés.",
+      "links": {
+        "terms": "Conditions d'utilisation",
+        "privacy": "Politique de confidentialité"
+      },
+      "sections": {
+        "product": "Produit",
+        "support": "Support",
+        "contact": "Contact"
+      },
+      "about": "{{name}} a été créé pour fournir un hébergement de serveurs de jeu {{scope}}.",
+      "scope_one": "en {{country}}",
+      "scope_many": "à travers {{count}} emplacements"
+    },
+    "subdomains": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Sous‑domaines",
+      "subtitle": "Ajoutez des domaines personnalisés à votre serveur (Maximum 2)",
+      "add_domain": "Ajouter un domaine",
+      "loading": "Chargement...",
+      "empty_title": "Aucun domaine configuré",
+      "empty_desc": "Ajoutez un domaine personnalisé pour retenir plus facilement votre serveur",
+      "modal_title": "Ajouter un domaine personnalisé",
+      "domain_selection": "Sélection du domaine",
+      "select_domain": "Sélectionnez un domaine",
+      "subdomain_name": "Nom du sous‑domaine",
+      "subdomain_placeholder": "Entrer le sous‑domaine",
+      "suffix_placeholder": "Sélectionnez un domaine",
+      "rules": "Seules lettres, chiffres et tirets sont autorisés",
+      "cancel": "Annuler",
+      "create": "Créer",
+      "active": "Actif",
+      "created_at": "Créé :",
+      "errors": {
+        "load_details": "Échec du chargement des détails du serveur",
+        "load_subdomains": "Échec du chargement des sous‑domaines",
+        "enter_subdomain": "Veuillez saisir un sous‑domaine",
+        "select_domain": "Veuillez sélectionner un domaine",
+        "invalid_format": "Format de sous‑domaine invalide",
+        "create_failed": "Échec de la création du sous‑domaine",
+        "delete_failed": "Échec de la suppression du sous‑domaine",
+        "max_reached": "Nombre maximum de sous‑domaines (2) atteint",
+        "already_exists": "Le sous‑domaine existe déjà",
+        "not_found": "Sous‑domaine introuvable",
+        "internal_error": "Erreur interne du serveur"
+      },
+      "success": {
+        "create": "Domaine ajouté avec succès",
+        "delete": "Domaine supprimé avec succès",
+        "created": "Sous‑domaine créé avec succès",
+        "deleted": "Sous‑domaine supprimé avec succès"
+      },
+      "confirm_delete": "Voulez‑vous vraiment supprimer {{fqdn}} ?"
+    },
+    "subusers": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Sous‑utilisateurs",
+      "subtitle": "Les sous-utilisateurs vous permettent de donner accès à votre serveur à d'autres personnes",
+      "add": "Ajouter un sous‑utilisateur",
+      "email": "Email",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "confirm_delete_title": "Confirmer la suppression",
+      "confirm_delete_text": "Voulez‑vous vraiment retirer ce sous‑utilisateur ?",
+      "remove": "Retirer",
+      "no_subusers": "Aucun sous‑utilisateur. Ajoutez‑en un pour commencer !",
+      "load_error": "Erreur lors du chargement des sous‑utilisateurs. Actualisez la page.",
+      "add_error": "Une erreur s'est produite lors de l'ajout du sous‑utilisateur. Veuillez réessayer.",
+      "remove_error": "Une erreur s'est produite lors du retrait du sous‑utilisateur. Veuillez réessayer.",
+      "enter_email": "Veuillez saisir une adresse email valide.",
+      "add_success": "Sous‑utilisateur ajouté avec succès !",
+      "remove_success": "Sous‑utilisateur retiré avec succès !",
+      "no_description": "Aucune description définie.",
+      "errors": {
+        "email_required": "L'email est requis",
+        "internal_error": "Erreur interne du serveur"
+      },
+      "success": {
+        "synced": "Serveurs utilisateur synchronisés avec succès"
+      }
+    },
+    "transfer": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "experimental_title": "Fonctionnalité expérimentale",
+      "experimental_desc": "Le transfert de serveur est expérimental. Veuillez noter les risques suivants :",
+      "risk_1": "Perte de données potentielle pendant le transfert",
+      "risk_2": "Le transfert peut échouer pour les gros serveurs",
+      "risk_3": "Le processus est irréversible une fois lancé",
+      "risk_4": "Le serveur sera indisponible durant le transfert",
+      "title": "Transférer le serveur vers un nouveau nœud",
+      "ack": "En poursuivant, vous reconnaissez les risques et comprenez que ce processus est irréversible.",
+      "button": "Transférer le serveur",
+      "modal_cancel": "Annuler",
+      "modal_continue": "Je comprends, continuer",
+      "modal_transferring": "Transfert...",
+      "confirm_title": "Confirmer le transfert du serveur",
+      "confirm_text": "Cela lancera un transfert vers le nœud {{nodeId}}. Votre serveur sera indisponible et un risque de perte de données existe. Voulez‑vous continuer ?",
+      "initiated_title": "Transfert lancé",
+      "initiated_text": "Le transfert a été lancé. Merci d'attendre quelques minutes. Au‑delà de 10 minutes, votre serveur est peut‑être trop volumineux ou le nœud rencontre des problèmes.",
+      "failed_title": "Transfert échoué",
+      "failed_text": "Échec du transfert du serveur : {{error}}",
+      "error_title": "Erreur",
+      "error_text": "Une erreur inattendue est survenue pendant le transfert.",
+      "no_description": "Aucune description définie.",
+      "errors": {
+        "missing_params": "Paramètres requis manquants : id ou nodeId",
+        "no_allocations": "Aucune allocation disponible sur le nœud cible",
+        "internal_error": "Erreur interne du serveur"
+      },
+      "success": {
+        "initiated": "Transfert du serveur {{id}} vers le nœud {{nodeId}} lancé."
+      }
+    },
+    "worlds": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Gestion des mondes",
+      "subtitle": "Gérez vos mondes et dimensions Minecraft",
+      "import": "Importer un monde",
+      "loading": "Chargement...",
+      "default_world": "Monde par défaut",
+      "custom_worlds": "Mondes personnalisés",
+      "empty_title": "Aucun monde trouvé",
+      "empty_desc": "Importez un monde pour commencer",
+      "import_modal_title": "Importer un monde",
+      "world_name": "Nom du monde",
+      "world_name_ph": "Entrez le nom du monde",
+      "drag_drop": "Glissez‑déposez votre fichier monde ici",
+      "or_click": "ou cliquez pour sélectionner un fichier",
+      "supports": "Prend en charge les fichiers .zip",
+      "choose_diff": "Choisir un autre fichier",
+      "uploaded_suffix": "envoyé",
+      "dont_close": "Veuillez ne pas fermer cette fenêtre...",
+      "cancel": "Annuler",
+      "confirm": "Importer",
+      "delete_title": "Supprimer le monde",
+      "delete_text": "Voulez‑vous vraiment supprimer ce monde ? Cette action est irréversible.",
+      "delete": "Supprimer",
+      "errors": {
+        "load_details": "Échec du chargement des détails du serveur. Veuillez réessayer.",
+        "load_worlds": "Échec du chargement des mondes",
+        "provide_both": "Veuillez fournir le nom du monde et un fichier",
+        "import_failed": "Échec de l'import du monde",
+        "delete_failed": "Échec de la suppression du monde",
+        "world_name_required": "Le nom du monde est requis",
+        "cannot_delete_default": "Impossible de supprimer le monde par défaut ou ses dimensions",
+        "internal_error": "Erreur interne du serveur"
+      },
+      "success": {
+        "imported": "Monde importé avec succès",
+        "deleted": "Monde supprimé avec succès"
+      },
+      "badges": {
+        "default": "Par défaut"
+      },
+      "types": {
+        "overworld": "Monde",
+        "nether": "Nether",
+        "the_end": "L'End"
+      },
+      "no_description": "Aucune description définie."
+    },
+    "backups": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Sauvegardes",
+      "subtitle": "Les sauvegardes sont un moyen de sécuriser une copie de votre serveur",
+      "create": "Créer une sauvegarde",
+      "empty_title": "Aucune sauvegarde",
+      "empty_desc": "Créez votre première sauvegarde pour protéger les données",
+      "confirm_delete_title": "Confirmer la suppression",
+      "confirm_delete_text": "Voulez‑vous vraiment supprimer cette sauvegarde ?",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "in_progress": "En cours",
+      "download": "Télécharger",
+      "creating_label": "Création de la sauvegarde...",
+      "create_started": "Création démarrée. Cela peut prendre 5 sec à 30 min selon la taille.",
+      "create_failed": "Échec de création de la sauvegarde",
+      "create_limit": "Limite atteinte (max 2) ou trop de créations rapides. Réessayez plus tard.",
+      "create_error": "Une erreur est survenue lors de la création. Réessayez.",
+      "download_error": "Erreur lors de la génération du lien de téléchargement.",
+      "delete_error": "Erreur lors de la suppression de la sauvegarde.",
+      "no_description": "Aucune description définie.",
+      "failed_to_load": "Échec du chargement des sauvegardes",
+      "please_refresh": "Veuillez actualiser la page"
+    },
+    "automations": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "available_actions": "Actions disponibles",
+      "interval": "Intervalle",
+      "interval_options": {
+        "30m": "Toutes les 30 minutes",
+        "1h": "1 heure",
+        "2h": "2 heures",
+        "3h": "3 heures",
+        "4h": "4 heures",
+        "5h": "5 heures",
+        "7h": "7 heures",
+        "9h": "9 heures",
+        "13h": "13 heures",
+        "15h": "15 heures",
+        "17h": "17 heures",
+        "24h": "Chaque jour",
+        "48h": "Tous les 2 jours",
+        "72h": "Tous les 3 jours",
+        "96h": "Tous les 4 jours",
+        "120h": "Tous les 5 jours",
+        "144h": "Tous les 6 jours",
+        "168h": "Chaque semaine"
+      },
+      "power_action": "Action d'alimentation",
+      "power_actions": {
+        "start": "Démarrer",
+        "stop": "Arrêter",
+        "restart": "Redémarrer",
+        "kill": "Forcer l'arrêt"
+      },
+      "webhook": "Webhook",
+      "enter_url": "Entrer l'URL",
+      "workflow_title": "Flux d'automatisations",
+      "workflow_hint": "Glissez des actions ici pour construire votre flux.",
+      "save_workflow": "Enregistrer le flux",
+      "modal": {
+        "cancel": "Annuler",
+        "confirm": "Confirmer"
+      },
+      "manage_settings": "Gérez les paramètres de votre serveur",
+      "delete": "Supprimer",
+      "save_success": "Flux enregistré avec succès !",
+      "save_failed": "Échec de l'enregistrement du flux : {{message}}"
+    },
+    "allocations": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Allocations réseau",
+      "subtitle": "Gérez les interfaces réseau et ports de votre serveur",
+      "add": "Ajouter une allocation",
+      "creating": "Création...",
+      "default": "Par défaut",
+      "internal_address": "Adresse interne",
+      "no_direct_ip": "Pas d'IP directe",
+      "delete": "Supprimer",
+      "errors": {
+        "load_details": "Échec du chargement des détails du serveur. Réessayez.",
+        "create_failed": "Échec de création de l'allocation",
+        "create_limit": "Nombre maximal d'allocations atteint",
+        "delete_failed": "Échec de suppression de l'allocation. Réessayez."
+      },
+      "no_description": "Aucune description définie."
+    },
+    "advanced": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "ptero_title": "Pterodactyl Panel",
+      "ptero_badge": "Non recommandé",
+      "ptero_desc": "Il n'est pas recommandé d'utiliser Pterodactyl car il manque de nombreuses fonctionnalités, présente des problèmes de stabilité et est considéré comme \"legacy\".",
+      "go_to_panel": "Aller au panel",
+      "ptero_creds": "Les identifiants de votre compte Pterodactyl se trouvent sur la page",
+      "sftp_credentials": "Identifiants SFTP",
+      "page": ".",
+      "title": "Paramètres avancés",
+      "edit_variable": "Modifier la variable",
+      "variable_value": "Valeur de la variable",
+      "cancel": "Annuler",
+      "save_changes": "Enregistrer",
+      "no_description": "Aucune description définie.",
+      "current_value": "Valeur actuelle :",
+      "edit": "Modifier",
+      "update_error": "Erreur lors de la mise à jour de la variable. Réessayez."
+    }
+  },
+  "errors": {
+    "common": {
+      "go_home": "Retour à l’accueil",
+      "error_log_label": "Journal d’erreur",
+      "account_details_label": "Détails du compte"
+    },
+    "404": {
+      "title": "404",
+      "heading": "Page introuvable",
+      "description": "Oups ! La page que vous recherchez n’existe pas.",
+      "fallback_log": "La ressource demandée est introuvable sur ce serveur."
+    },
+    "500": {
+      "title": "500",
+      "heading": "Erreur interne du serveur",
+      "description": "Oups ! Un problème est survenu de notre côté.",
+      "fallback_log": "Erreur interne du serveur"
+    },
+    "banned": {
+      "title": "Compte suspendu",
+      "description": "Votre compte a été suspendu pour non‑respect de nos conditions d’utilisation.",
+      "reason": "Raison",
+      "expiration": "Expiration",
+      "permanent": "Permanent"
+    },
+    "antialt": {
+      "title": "Compte bloqué pour double compte",
+      "description": "Votre compte a été bloqué pour utilisation potentielle de comptes alternatifs (ce qui viole le contrat d'utilisateur de {{name}}). Veuillez contacter le support pour résoudre ce problème et lire notre contrat d'utilisateur avant de continuer. Vous pouvez toujours vous connecter avec le compte original / principal, il n'a pas été bloqué."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "welcome": "Bon retour !",
+      "subtitle": "Connectez‑vous à votre compte.",
+      "email_ph": "Email",
+      "password_ph": "Mot de passe",
+      "sign_in": "Se connecter",
+      "send_magic_link": "Envoyer un lien magique",
+      "or_continue": "Ou continuer avec",
+      "google": "Se connecter avec Google",
+      "discord": "Se connecter avec Discord",
+      "or": "ou",
+      "create_account": "Créer un compte",
+      "modal_title": "Vérification humaine",
+      "modal_btn": "Je ne suis pas un robot ni un modèle d’IA.",
+      "errors": {
+        "account_creation_failed": "Échec de création du compte. Réessayez ou contactez le support.",
+        "server_error": "Erreur serveur. Réessayez plus tard.",
+        "generic": "Une erreur s'est produite lors de l'authentification.",
+        "recaptcha_required": "Veuillez compléter le reCAPTCHA",
+        "email_required": "Veuillez saisir votre adresse email.",
+        "login_failed": "Échec de connexion. Réessayez.",
+        "generic_error": "Une erreur s'est produite. Réessayez plus tard.",
+        "request_failed": "Échec du traitement de la requête. Réessayez.",
+        "passwords_no_match": "Les mots de passe ne correspondent pas."
+      },
+      "accept": "J'accepte",
+      "and": "et",
+      "success": {
+        "welcome_back": "Bon retour !",
+        "magic_link_sent": "Lien magique envoyé ! Consultez votre email.",
+        "reset_link_sent": "Lien de réinitialisation envoyé ! Consultez votre email."
+      }
+    },
+    "register": {
+      "title": "Inscription",
+      "heading": "Créer un compte",
+      "subtitle": "Bienvenue dans l’écosystème !",
+      "username_ph": "Nom d’utilisateur",
+      "email_ph": "Email",
+      "password_ph": "Mot de passe",
+      "confirm_password_ph": "Confirmer le mot de passe",
+      "btn": "S’inscrire",
+      "have_account": "Vous avez déjà un compte ? Se connecter",
+      "errors": {
+        "recaptcha_required": "Veuillez compléter le reCAPTCHA.",
+        "passwords_no_match": "Les mots de passe ne correspondent pas.",
+        "failed": "Échec de l’inscription. Réessayez.",
+        "generic": "Une erreur s’est produite. Réessayez plus tard."
+      },
+      "success": {
+        "registered": "Inscription réussie !"
+      }
+    },
+    "reset": {
+      "title": "Réinitialiser le mot de passe",
+      "heading": "Réinitialisez votre mot de passe",
+      "subtitle": "Saisissez votre nouveau mot de passe ci‑dessous",
+      "new_password_ph": "Nouveau mot de passe",
+      "confirm_new_password_ph": "Confirmer le nouveau mot de passe",
+      "btn": "Réinitialiser le mot de passe",
+      "remember": "Vous souvenez‑vous de votre mot de passe ?",
+      "login": "Connexion",
+      "copyright": "Tous droits réservés.",
+      "errors": {
+        "passwords_no_match": "Les mots de passe ne correspondent pas.",
+        "failed": "Échec de la réinitialisation. Réessayez.",
+        "generic": "Une erreur s’est produite. Réessayez plus tard."
+      },
+      "success": {
+        "reset": "Mot de passe réinitialisé avec succès !"
+      }
+    }
+  },
+  "server": {
+    "common": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "create": "Créer",
+      "apply_changes": "Appliquer les modifications au serveur"
+    },
+    "backups": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Sauvegardes",
+      "create": "Créer une sauvegarde",
+      "empty_title": "Aucune sauvegarde",
+      "empty_desc": "Créez votre première sauvegarde pour protéger les données",
+      "confirm_delete_title": "Confirmer la suppression",
+      "confirm_delete_text": "Voulez‑vous vraiment supprimer cette sauvegarde ?",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "in_progress": "En cours",
+      "download": "Télécharger",
+      "creating_label": "Création de la sauvegarde...",
+      "create_started": "Création démarrée. Cela peut prendre 5 sec à 30 min selon la taille.",
+      "create_failed": "Échec de création de la sauvegarde",
+      "create_limit": "Limite atteinte (max 2) ou trop de créations rapides. Réessayez plus tard.",
+      "create_error": "Une erreur est survenue lors de la création. Réessayez.",
+      "download_error": "Erreur lors de la génération du lien de téléchargement.",
+      "delete_error": "Erreur lors de la suppression de la sauvegarde.",
+      "no_description": "Aucune description définie.",
+      "failed_to_load": "Échec du chargement des sauvegardes",
+      "please_refresh": "Veuillez actualiser la page"
+    },
+    "automations": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "available_actions": "Actions disponibles",
+      "interval": "Intervalle",
+      "interval_options": {
+        "30m": "Toutes les 30 minutes",
+        "1h": "1 heure",
+        "2h": "2 heures",
+        "3h": "3 heures",
+        "4h": "4 heures",
+        "5h": "5 heures",
+        "7h": "7 heures",
+        "9h": "9 heures",
+        "13h": "13 heures",
+        "15h": "15 heures",
+        "17h": "17 heures",
+        "24h": "Chaque jour",
+        "48h": "Tous les 2 jours",
+        "72h": "Tous les 3 jours",
+        "96h": "Tous les 4 jours",
+        "120h": "Tous les 5 jours",
+        "144h": "Tous les 6 jours",
+        "168h": "Chaque semaine"
+      },
+      "power_action": "Action d'alimentation",
+      "power_actions": {
+        "start": "Démarrer",
+        "stop": "Arrêter",
+        "restart": "Redémarrer",
+        "kill": "Forcer l'arrêt"
+      },
+      "webhook": "Webhook",
+      "enter_url": "Entrer l'URL",
+      "workflow_title": "Flux d'automatisations",
+      "workflow_hint": "Glissez des actions ici pour construire votre flux.",
+      "save_workflow": "Enregistrer le flux",
+      "modal": {
+        "cancel": "Annuler",
+        "confirm": "Confirmer"
+      },
+      "manage_settings": "Gérez les paramètres de votre serveur",
+      "delete": "Supprimer",
+      "save_success": "Flux enregistré avec succès !",
+      "save_failed": "Échec de l'enregistrement du flux : {{message}}"
+    },
+    "allocations": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Allocations réseau",
+      "subtitle": "Gérez les interfaces réseau et ports de votre serveur",
+      "add": "Ajouter une allocation",
+      "creating": "Création...",
+      "default": "Par défaut",
+      "internal_address": "Adresse interne",
+      "no_direct_ip": "Pas d'IP directe",
+      "delete": "Supprimer",
+      "errors": {
+        "load_details": "Échec du chargement des détails du serveur. Réessayez.",
+        "create_failed": "Échec de création de l'allocation",
+        "create_limit": "Nombre maximal d'allocations atteint",
+        "delete_failed": "Échec de suppression de l'allocation. Réessayez."
+      },
+      "no_description": "Aucune description définie."
+    },
+    "advanced": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "ptero_title": "Pterodactyl Panel",
+      "ptero_badge": "Non recommandé",
+      "ptero_desc": "Il n'est pas recommandé d'utiliser Pterodactyl car il manque de nombreuses fonctionnalités, présente des problèmes de stabilité et est considéré comme \"legacy\".",
+      "go_to_panel": "Aller au panel",
+      "ptero_creds": "Les identifiants de votre compte Pterodactyl se trouvent sur la page",
+      "sftp_credentials": "Identifiants SFTP",
+      "page": ".",
+      "title": "Paramètres avancés",
+      "edit_variable": "Modifier la variable",
+      "variable_value": "Valeur de la variable",
+      "cancel": "Annuler",
+      "save_changes": "Enregistrer",
+      "no_description": "Aucune description définie.",
+      "current_value": "Valeur actuelle :",
+      "edit": "Modifier",
+      "update_error": "Erreur lors de la mise à jour de la variable. Réessayez."
+    },
+    "create": {
+      "error_egg_not_allowed": "Le type de serveur sélectionné n'est pas disponible dans cet emplacement.",
+      "error_location_limit": "La limite pour cet emplacement est de",
+      "not_allowed_here": "Non autorisé ici",
+      "title": "Créer un serveur",
+      "error_title": "Erreur lors de la création du serveur",
+      "name_label": "Nom du serveur",
+      "location_label": "Emplacement",
+      "image_label": "Image du serveur",
+      "search_images": "Rechercher des images...",
+      "all_categories": "Toutes les catégories",
+      "category_game": "Serveurs de jeu",
+      "category_generic": "Générique",
+      "free": "Gratuit",
+      "ram_label": "RAM (Go)",
+      "cpu_label": "CPU (%)",
+      "disk_label": "Disque (Go)",
+      "select_location": "Veuillez sélectionner un emplacement.",
+      "fill_all_fields": "Veuillez remplir tous les champs et sélectionner un emplacement.",
+      "low_capacity_ram": "Cet emplacement autorise au maximum 6 Go de RAM en raison d'une faible capacité.",
+      "low_capacity_cpu": "Cet emplacement autorise au maximum 2,5 cœurs CPU en raison d'une faible capacité."
+    },
+    "edit": {
+      "title": "Modifier le serveur",
+      "subtitle": "Mettez à jour les ressources de votre serveur {{name}} !",
+      "breadcrumb_home": "Accueil",
+      "breadcrumb_edit": "Modifier le serveur",
+      "panel_title": "Modifier le serveur",
+      "panel_subtitle": "Après avoir acheté des ressources supplémentaires, vous pouvez les appliquer ici en modifiant le serveur.",
+      "ram_label": "Mémoire (GiB)",
+      "cpu_label": "Cœurs CPU",
+      "disk_label": "Stockage (GiB)",
+      "not_found": "Impossible de trouver le serveur avec l'ID fourni.",
+      "missing_id": "ID de serveur manquant."
+    },
+    "files": {
+      "title": "Fichiers",
+      "select_all": "Tout sélectionner",
+      "search_files": "Rechercher des fichiers...",
+      "sort_name": "Nom",
+      "sort_size": "Taille",
+      "sort_type": "Type",
+      "sort_date": "Date de modification",
+      "upload": "Téléverser",
+      "new_folder": "Nouveau dossier",
+      "new_file": "Nouveau fichier",
+      "drag_drop": "Glissez-déposez des fichiers ici",
+      "or_click_upload": "ou cliquez sur \"Téléverser un fichier\"",
+      "modal_edit_file": "Modifier le fichier",
+      "save_changes": "Enregistrer les modifications",
+      "modal_create_folder": "Créer un nouveau dossier",
+      "folder_name": "Nom du dossier",
+      "cancel": "Annuler",
+      "create": "Créer",
+      "context_edit": "Modifier",
+      "context_delete": "Supprimer",
+      "context_rename": "Renommer",
+      "context_download": "Télécharger",
+      "context_clone": "Cloner",
+      "context_unarchive": "Décompresser",
+      "uploading_files": "Téléversement des fichiers",
+      "toast_success": "Opération effectuée avec succès",
+      "no_description": "Aucune description définie.",
+      "confirm_delete_selected": "Voulez-vous supprimer les fichiers sélectionnés ?",
+      "deleted_items": "{{count}} élément(s) supprimé(s) avec succès",
+      "error_deleting": "Erreur lors de la suppression des fichiers. Veuillez réessayer.",
+      "archive_created": "Archive créée : {{name}}",
+      "error_archive": "Erreur lors de la création de l'archive. Veuillez réessayer.",
+      "no_results": "Aucun fichier ou dossier ne correspond à votre recherche",
+      "cannot_edit_ext": "Impossible de modifier les fichiers {{ext}} directement.",
+      "error_load_content": "Erreur lors du chargement du contenu du fichier. Veuillez réessayer.",
+      "save": "Enregistrer",
+      "exit": "Quitter",
+      "saved_success": "Fichier enregistré avec succès",
+      "error_saving": "Erreur lors de l'enregistrement du fichier. Veuillez réessayer.",
+      "confirm_delete_item": "Voulez-vous supprimer {{type}} \"{{name}}\" ?",
+      "deleted_success": "{{type}} supprimé avec succès",
+      "error_delete_item": "Erreur lors de la suppression. Veuillez réessayer.",
+      "rename_prompt": "Nouveau nom pour {{type}} \"{{name}}\" :",
+      "renamed_success": "{{type}} renommé avec succès",
+      "error_rename": "Erreur lors du renommage. Veuillez réessayer.",
+      "cloned_success": "{{type}} cloné avec succès",
+      "error_clone": "Erreur lors du clonage. Veuillez réessayer.",
+      "cannot_download_folder": "Impossible de télécharger un dossier. Créez une archive d'abord.",
+      "download_started": "Téléchargement démarré",
+      "error_start_download": "Erreur au démarrage du téléchargement. Veuillez réessayer.",
+      "error_download": "Erreur lors du téléchargement. Veuillez réessayer.",
+      "decompressed_success": "Fichier décompressé avec succès",
+      "error_decompress": "Erreur lors de la décompression. Veuillez réessayer.",
+      "files_uploaded": "Fichiers téléversés avec succès",
+      "error_upload": "Erreur lors du téléversement des fichiers. Veuillez réessayer.",
+      "created_folder_success": "Dossier créé avec succès",
+      "error_create_folder": "Erreur lors de la création du dossier. Veuillez réessayer.",
+      "created_file_success": "Fichier créé avec succès",
+      "error_create_file": "Erreur lors de la création du fichier. Veuillez réessayer."
+    },
+    "import": {
+      "title": "Import de serveur",
+      "subtitle": "Transférez des fichiers depuis un autre serveur via SFTP",
+      "back_to_list": "Retour à la liste des serveurs",
+      "status": {
+        "title": "Statut de l'import",
+        "overall": "Progression globale",
+        "current_file": "Fichier en cours",
+        "speed": "Vitesse de transfert",
+        "preparing": "Préparation",
+        "importing": "Importation",
+        "completed": "Terminé",
+        "error": "Erreur"
+      },
+      "modal": {
+        "hostname": "Nom d'hôte",
+        "hostname_ph": "ex. serveur.exemple.com",
+        "port": "Port",
+        "username": "Nom d'utilisateur",
+        "username_ph": "Identifiant SFTP",
+        "password": "Mot de passe",
+        "password_ph": "Mot de passe SFTP",
+        "size_notice_title": "Limite de taille",
+        "size_notice_text": "Les imports sont limités à 5 Go pour éviter les problèmes mémoire. Les serveurs plus gros doivent être transférés manuellement.",
+        "start": "Démarrer l'import"
+      },
+      "messages": {
+        "no_description": "Aucune description définie.",
+        "load_error": "Échec du chargement des détails du serveur",
+        "required_fields": "Veuillez remplir tous les champs obligatoires",
+        "completed": "Import du serveur terminé avec succès",
+        "failed_prefix": "Échec de l'import :",
+        "status_error": "Erreur de récupération du statut"
+      }
+    },
+    "logs": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "title": "Journaux d'activité",
+      "subtitle": "Suivez toutes les actions effectuées sur votre serveur",
+      "per_page": {
+        "ten": "10 par page",
+        "twenty": "20 par page",
+        "fifty": "50 par page",
+        "hundred": "100 par page"
+      },
+      "empty": "Aucun journal d'activité trouvé",
+      "showing": "Affichage",
+      "of": "sur",
+      "items": "éléments",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "details": "Détails",
+      "hide": "Masquer",
+      "no_description": "Aucune description définie.",
+      "error_loading": "Erreur lors du chargement des journaux"
+    },
+    "manage": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "console": "Console",
+      "console_hint": "Envoyez des commandes à votre serveur, consultez les journaux et plus.",
+      "send_command": "Envoyer la commande",
+      "cpu_usage": "Utilisation CPU",
+      "memory_usage": "Utilisation mémoire",
+      "disk_usage": "Utilisation disque",
+      "network_out": "Réseau (sortant)",
+      "renewal_title": "Renouvellement du serveur",
+      "renewal_subtitle": "Votre serveur doit être renouvelé toutes les {{renewal}}h pour éviter l'arrêt automatique",
+      "next_renewal": "Prochain renouvellement",
+      "renew_now": "Renouveler maintenant",
+      "why_renew": "Pourquoi dois‑je renouveler mon serveur ?",
+      "why_renew_text": "Afin d'assurer une allocation optimale des ressources et d'éviter que des serveurs inactifs n'en consomment, tous les serveurs doivent être renouvelés toutes les {{renewal}} heures. Les serveurs non renouvelés seront automatiquement arrêtés jusqu'au renouvellement.",
+      "when_renew": "Quand puis‑je renouveler ?",
+      "when_renew_text": "Au bout de {{threshold}} heures, vous pouvez renouveler votre serveur (un bouton apparaît). Il suffit de cliquer sur \"Renouveler maintenant\".",
+      "start": "Démarrer le serveur",
+      "restart": "Redémarrer le serveur",
+      "stop": "Arrêter le serveur",
+      "settings": "Paramètres",
+      "loading": "Chargement...",
+      "unknown": "Inconnu",
+      "no_description": "Aucune description définie.",
+      "expired": "Expiré",
+      "remaining_suffix": "restant(s)",
+      "renewal_required_soon": "Renouvellement bientôt requis",
+      "renewal_available": "Renouvellement disponible",
+      "renewal_bypass": "Bypass de renouvellement",
+      "renewing": "Renouvellement...",
+      "renewed_success": "Serveur renouvelé",
+      "renewed_success_message": "Votre serveur a été renouvelé pour {{renewal}} heures supplémentaires.",
+      "renew_failed": "Échec du renouvellement",
+      "renew_failed_text": "Échec du renouvellement du serveur. Veuillez réessayer.",
+      "conn_error": "Erreur de connexion",
+      "unable_send": "Impossible d'envoyer la commande. Vérifiez votre connexion.",
+      "eula_title": "Accord de licence Minecraft (EULA)",
+      "eula_text": "Vous devez accepter l'EULA de Minecraft pour exécuter ce serveur. En acceptant, vous confirmez avoir lu et accepté les conditions de Mojang.",
+      "eula_decline": "Refuser",
+      "eula_accept": "Accepter et démarrer",
+      "eula_accepted": "EULA acceptée",
+      "eula_accepted_text": "L'EULA de Minecraft a été acceptée et le serveur redémarre.",
+      "eula_failed": "Échec d'acceptation de l'EULA",
+      "eula_failed_text": "Une erreur s'est produite lors de l'acceptation de l'EULA. Veuillez réessayer.",
+      "powered_on": "allumé",
+      "powered_off": "éteint"
+    },
+    "plugins": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "search_placeholder": "Rechercher des plugins...",
+      "no_description": "Aucune description définie.",
+      "error_loading": "Erreur lors du chargement des plugins. Veuillez réessayer plus tard.",
+      "rating_suffix": "étoiles",
+      "downloads_suffix": "téléchargements",
+      "external_download": "Téléchargement externe",
+      "install": "Installer/Réinstaller",
+      "installed_success": "Plugin installé avec succès ! Redémarrez le serveur pour l'appliquer.",
+      "install_failed_prefix": "Échec de l'installation du plugin :",
+      "install_error": "Une erreur s'est produite lors de l'installation du plugin. Veuillez réessayer plus tard."
+    },
+    "settings": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "no_description": "Aucune description définie.",
+      "sftp_access": "Accès SFTP",
+      "recommended": "Recommandé",
+      "sftp_host": "Hôte SFTP",
+      "sftp_username": "Nom d'utilisateur SFTP",
+      "password_hint": "Le mot de passe se trouve dans \"Identifiants SFTP\" dans la barre latérale",
+      "rename_title": "Renommer le serveur",
+      "rename_placeholder": "Entrez le nouveau nom du serveur",
+      "rename_button": "Renommer",
+      "reinstall_title": "Réinstaller le serveur",
+      "warning": "Avertissement",
+      "warning_text": "Cette action réinitialisera complètement votre serveur. Tous les fichiers, bases de données et configurations seront définitivement supprimés.",
+      "reinstall_button": "Réinstaller",
+      "delete_title": "Supprimer le serveur",
+      "danger_zone": "Zone de danger",
+      "danger_text": "Cette action est irréversible. Toutes les données du serveur seront définitivement supprimées. Les ressources seront restituées sur votre compte.",
+      "delete_button": "Supprimer le serveur",
+      "docker_image": "Image Docker",
+      "select_category": "Choisir une catégorie",
+      "search_images": "Rechercher des images...",
+      "docker_image_placeholder": "Image Docker",
+      "startup_command": "Commande de démarrage",
+      "startup_placeholder": "Commande de démarrage",
+      "common_variables": "Variables courantes :",
+      "common_examples": "Exemples courants :",
+      "update_advanced": "Mettre à jour les paramètres avancés",
+      "subuser_sftp_title": "Accès SFTP",
+      "subuser_sftp_text": "Étant sous‑utilisateur, vous devez utiliser les identifiants SFTP du propriétaire du serveur.",
+      "modal_cancel": "Annuler",
+      "modal_confirm": "Confirmer",
+      "confirm_update_title": "Mettre à jour les paramètres avancés",
+      "confirm_update_text": "Êtes‑vous sûr de vouloir mettre à jour l'image Docker et la commande de démarrage ? Cela peut nécessiter un redémarrage et échouer si vous ne savez pas ce que vous faites. Après l'action, vous serez reconnecté pour récupérer les derniers paramètres.",
+      "update_success": "Paramètres avancés mis à jour avec succès",
+      "update_failed": "Échec de la mise à jour des paramètres avancés",
+      "update_error": "Une erreur s'est produite lors de la mise à jour des paramètres avancés",
+      "rename_confirm_title": "Renommer le serveur",
+      "rename_confirm_text": "Voulez‑vous vraiment renommer le serveur en \"{{name}}\" ?",
+      "rename_success": "Serveur renommé avec succès",
+      "rename_failed": "Échec du renommage du serveur",
+      "rename_error": "Une erreur s'est produite lors du renommage du serveur",
+      "reinstall_confirm_title": "Réinstaller le serveur",
+      "reinstall_confirm_text": "Voulez‑vous vraiment réinstaller le serveur ? Cette action est irréversible et toutes les données seront perdues.",
+      "reinstall_started": "Réinstallation du serveur lancée",
+      "reinstall_error": "Une erreur s'est produite lors de la réinstallation du serveur",
+      "delete_confirm_title": "Supprimer le serveur",
+      "delete_confirm_text": "Voulez‑vous vraiment supprimer le serveur ? Action irréversible et perte de toutes les données."
+    },
+    "statistics": {
+      "back_to_list": "Retour à la liste des serveurs",
+      "no_description": "Aucune description définie.",
+      "cpu_usage": "Utilisation CPU",
+      "memory_usage": "Utilisation mémoire",
+      "network_traffic": "Trafic réseau",
+      "disk_usage": "Utilisation disque",
+      "resource_usage": "Utilisation des ressources",
+      "network_activity": "Activité réseau"
+    }
+  },
+  "legal": {
+    "tos": "Conditions d'utilisation (CGU)",
+    "sales": "Conditions de vente (CGV)",
+    "back": "Retour",
+    "register": "S'inscrire",
+    "last_updated": "Dernière mise à jour :",
+    "tos_not_found": "Contenu des conditions d'utilisation introuvable.",
+    "sales_not_found": "Contenu des conditions de vente introuvable."
+  },
+  "vps": {
+    "admin": {
+      "add_vm": "Ajouter une VM",
+      "add_vm_description": "Ajoutez une machine virtuelle Proxmox à un utilisateur.",
+      "user_id": "ID Utilisateur",
+      "user_id_placeholder": "Entrez l'ID utilisateur",
+      "node": "Nœud",
+      "select_node": "Sélectionnez un nœud",
+      "vm_id": "ID de la VM",
+      "vm_id_placeholder": "Entrez l'ID de la VM",
+      "verify_vm": "Vérifier la VM",
+      "ip": "Adresse IP",
+      "ip_placeholder": "Entrez l'adresse IP",
+      "expiration_date": "Date d'expiration",
+      "add_vm_button": "Ajouter la VM",
+      "vm_list": "Liste des VMs",
+      "loading": "Chargement...",
+      "verify_success": "VM disponible",
+      "verify_vm_error_fields": "Veuillez remplir l'ID de la VM et le nœud",
+      "verifying": "Vérification en cours...",
+      "verify_error": "Erreur lors de la vérification",
+      "vm_added_success": "VM ajoutée avec succès",
+      "vm_add_error": "Erreur lors de l'ajout de la VM",
+      "no_vms": "Aucune VM trouvée",
+      "expired": "Expiré",
+      "expiration": "Expiration",
+      "load_error": "Erreur lors du chargement",
+      "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette VM ?",
+      "vm_deleted_success": "VM supprimée avec succès",
+      "vm_delete_error": "Erreur lors de la suppression de la VM",
+      "edit": "Modifier",
+      "edit_vm": "Modifier la VM",
+      "update_vm": "Mettre à jour",
+      "vm_updated_success": "VM mise à jour avec succès",
+      "vm_update_error": "Erreur lors de la mise à jour de la VM"
+    },
+    "list": {
+      "title": "Mes VPS",
+      "subtitle": "Gérez vos machines virtuelles Proxmox",
+      "no_vps": "Aucun VPS trouvé",
+      "columns": {
+        "name": "Nom",
+        "status": "Statut",
+        "memory": "RAM",
+        "cpu": "CPU",
+        "ip_address": "Adresse IP"
+      },
+      "status": {
+        "running": "En ligne",
+        "stopped": "Hors ligne",
+        "unknown": "Inconnu"
+      }
+    },
+    "manage": {
+      "title": "Gérer le VPS",
+      "subtitle": "Gérez votre machine virtuelle",
+      "back_to_list": "Retour à la liste",
+      "status": "Statut",
+      "ip_address": "Adresse IP",
+      "expiration": "Date d'expiration",
+      "expired": "Expiré",
+      "copy_ip": "Copier l'IP",
+      "reveal_ip": "Afficher l'IP",
+      "hide_ip": "Masquer l'IP",
+      "ip_copied": "IP copiée",
+      "cpu_usage": "Utilisation CPU",
+      "memory_usage": "Utilisation mémoire",
+      "ram_usage": "Utilisation RAM",
+      "disk_usage": "Utilisation disque",
+      "start": "Démarrer",
+      "stop": "Arrêter",
+      "shutdown": "Arrêter",
+      "restart": "Redémarrer",
+      "starting": "Démarrage...",
+      "stopping": "Arrêt...",
+      "shutting_down": "Arrêt en cours...",
+      "restarting": "Redémarrage...",
+      "start_success": "VM démarrée avec succès",
+      "stop_success": "VM arrêtée avec succès",
+      "shutdown_success": "VM arrêtée avec succès",
+      "shutdown_fallback": "Arrêt sécurisé échoué, arrêt forcé effectué",
+      "restart_success": "VM redémarrée avec succès",
+      "error": "Erreur lors de l'exécution de la commande",
+      "node": "Nœud",
+      "created": "Créé",
+      "console": "Console",
+      "power": "Alimentation",
+      "settings": "Paramètres",
+      "delete": "Supprimer",
+      "connection_details": "Détails de connexion",
+      "location": "Emplacement",
+      "username": "Nom d'utilisateur",
+      "password": "Mot de passe",
+      "resources": "Ressources",
+      "vcpus": "vCPUs",
+      "storage": "Stockage",
+      "uptime": "Disponibilité",
+      "system_info": "Infos système",
+      "vm_id": "ID VM",
+      "os": "Système d'exploitation",
+      "bios": "BIOS",
+      "cloud_init": "Cloud Init",
+      "ci_password_title": "Mettre à jour mot de passe",
+      "ci_password_description": "Modifiez votre mot de passe Cloud-Init. Un redémarrage est requis pour que les changements prennent effet.",
+      "ci_password_placeholder": "Nouveau mot de passe",
+      "update_password": "Mettre à jour",
+      "restart_required_warning": "⚠️ Vous devez redémarrer votre VM pour que le nouveau mot de passe prenne effet.",
+      "days_remaining": "Il reste %s jours",
+      "graphs_tab": "Graphiques d'utilisation",
+      "overview_tab": "Aperçu"
+    },
+    "graphs": {
+      "title": "Graphiques d'utilisation",
+      "loading": "Chargement des graphiques...",
+      "no_data": "Aucune donnée disponible pour cette période.",
+      "error": "Erreur lors du chargement des graphiques. Veuillez réessayer.",
+      "timeframe": {
+        "hour": "Dernière heure",
+        "day": "Dernier jour",
+        "week": "Dernière semaine",
+        "month": "Dernier mois"
+      },
+      "cpu": {
+        "title": "Utilisation CPU",
+        "label": "Utilisation CPU (%)"
+      },
+      "memory": {
+        "title": "Utilisation Mémoire",
+        "label": "Mémoire Utilisée (Go)"
+      },
+      "network": {
+        "title": "E/S Réseau",
+        "in": "Entrée Réseau",
+        "out": "Sortie Réseau"
+      },
+      "disk": {
+        "title": "E/S Disque",
+        "read": "Lecture Disque",
+        "write": "Écriture Disque"
+      }
+    }
+  }
+}

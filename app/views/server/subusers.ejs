@@ -1,0 +1,303 @@
+<%- include('../components/top') %>
+<main class="flex-grow container mx-auto px-4 py-8">
+    <%- include('../components/server_header', {
+        backButtonText: __('website.subusers.back_to_list')
+    }) %>      
+<div id="alert-container" class="mb-4 sticky top-20 space-y-2"></div>
+    <%- include('../components/server') %>
+
+    <div class="bg-white/5 rounded-xl p-6 mb-6">
+        <div class="flex flex-col md:flex-row gap-y-3  justify-between items-center mb-4">
+            <div>
+                <h2 class="text-xl font-semibold text-white"><%= __('website.subusers.title') %></h2>
+                <p class="text-gray-400 text-sm mt-1"><%= __('website.subusers.subtitle') %></p>
+            </div>
+            <button id="add-subuser" class="bg-indigo-500 hover:bg-indigo-700 text-white font-medium py-1.5 px-4 rounded-full hover:scale-95 transition"><%= __('website.subusers.add') %></button>
+        </div>
+        <div id="subuser-list" class="space-y-2">
+            <!-- Subuser list will be populated here -->
+        </div>
+    </div>
+</main>
+
+<div id="add-subuser-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 opacity-0 invisible transition-all duration-300 ease-in-out">
+    <div class="bg-[#1a1c20] p-8 rounded-lg overflow-auto w-[85%] md:w-[50%] scale-90 opacity-0 transition-all duration-300 ease-in-out modal-content-inner">
+        <h3 class="text-xl font-semibold mb-4"><%= __('website.subusers.add') %></h3>
+        <form id="add-subuser-form">
+            <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-gray-300 mb-1"><%= __('website.subusers.email') %></label>
+                <input type="email" id="email" name="email" required class="w-full px-3 py-2 bg-white/5 border border-white/5 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="flex justify-end">
+                <button type="button" id="cancel-add" class="bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 px-4 rounded-xl transition mr-2"><%= __('website.subusers.cancel') %></button>
+                <button type="submit" class="bg-indigo-500 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-xl transition"><%= __('website.subusers.add') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="confirm-delete-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] opacity-0 invisible transition-all duration-300 ease-in-out">
+    <div class="bg-[#1a1c20] p-8 rounded-lg overflow-auto w-[75%] md:w-[50%] scale-90 opacity-0 transition-all duration-300 ease-in-out modal-content-inner">
+        <h3 class="text-xl font-semibold mb-4"><%= __('website.subusers.confirm_delete_title') %></h3>
+        <p class="mb-4"><%= __('website.subusers.confirm_delete_text') %></p>
+        <div class="flex justify-end">
+            <button id="cancel-delete" class="bg-neutral-600 hover:bg-neutral-700 text-white font-medium py-2 px-4 rounded-xl transition mr-2"><%= __('website.subusers.cancel') %></button>
+            <button id="confirm-delete" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-xl transition"><%= __('website.subusers.remove') %></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const serverId = new URLSearchParams(window.location.search).get('id');
+    let subuserToDelete = null;
+
+    function showLoader(elementId) {
+        const element = document.getElementById(elementId);
+        element.innerHTML = `<svg class="animate-spin h-8 w-8 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>`;
+    }
+
+    function hideLoader(elementId) {
+        const element = document.getElementById(elementId);
+        element.innerHTML = '';
+    }
+
+
+    function createSubuserItem(subuser) {
+        const item = document.createElement('div');
+        item.className = 'flex items-center p-3 rounded-md transition-colors duration-200 cursor-pointer min-w-0 hover:bg-white/10';
+        item.setAttribute('data-subuser-item', '');
+        const createdDate = new Date(subuser.attributes.created_at).toLocaleString();
+
+        item.innerHTML = `
+            <div class="flex items-center space-x-2 w-full">
+                <div class="icon flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mb-0.5 inline-flex mr-1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                </div>
+                <span class="text-gray-200">${subuser.attributes.username}</span>
+                <span class="text-gray-400 text-sm inline-flex w-[80%] overflow-auto min-w-[0]">${subuser.attributes.email}</span>
+                <span class="text-gray-400 hidden md:block text-sm md:mr-2">${createdDate}</span>
+                <button class="delete-subuser flex gap-x-1 flex-row bg-red-600 hover:bg-red-700 text-white font-medium py-1 px-2 md:px-4 rounded-full text-sm hover:scale-95 transition" data-uuid="${subuser.attributes.uuid}">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                    </svg>
+                    <span class="hidden md:block">Remove</span>
+                </button>
+            </div>
+        `;
+
+        const deleteButton = item.querySelector('.delete-subuser');
+        deleteButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showDeleteConfirmation(subuser.attributes.uuid);
+        });
+
+        return item;
+    }
+
+    function showDeleteConfirmation(subuserUuid) {
+        subuserToDelete = subuserUuid;
+        showModal('confirm-delete-modal');
+    }
+
+    function showModal(modalId) {
+        const modal = document.getElementById(modalId);
+        const modalContent = modal.querySelector('.modal-content-inner');
+        modal.classList.remove('opacity-0', 'invisible');
+        modal.classList.add('opacity-100', 'visible');
+        setTimeout(() => {
+            modalContent.classList.remove('scale-90', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        const modalContent = modal.querySelector('.modal-content-inner');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-90', 'opacity-0');
+        setTimeout(() => {
+            modal.classList.remove('opacity-100', 'visible');
+            modal.classList.add('opacity-0', 'invisible');
+        }, 300);
+    }
+
+    document.getElementById('add-subuser').addEventListener('click', () => {
+        showModal('add-subuser-modal');
+    });
+
+    document.getElementById('cancel-add').addEventListener('click', () => {
+        closeModal('add-subuser-modal');
+    });
+
+    document.getElementById('cancel-delete').addEventListener('click', () => {
+        closeModal('confirm-delete-modal');
+        subuserToDelete = null;
+    });
+
+    document.getElementById('confirm-delete').addEventListener('click', deleteSubuser);
+
+    loadSubuserList();
+
+    function handleError(error, message) {
+        console.error(error);
+        showToast('error', error);
+    }
+
+    function refreshSubuserList() {
+        showLoader('subuser-list');
+        return loadSubuserList();
+    }
+
+    document.getElementById('subuser-list').addEventListener('click', (e) => {
+        if (e.target.classList.contains('delete-subuser')) {
+            const subuserUuid = e.target.getAttribute('data-uuid');
+            showDeleteConfirmation(subuserUuid);
+        }
+    });
+
+    function setupModal(modalId, openButtonId, closeButtonId) {
+        const modal = document.getElementById(modalId);
+        const openButton = document.getElementById(openButtonId);
+        const closeButton = document.getElementById(closeButtonId);
+
+        openButton?.addEventListener('click', () => showModal(modalId));
+        closeButton.addEventListener('click', () => closeModal(modalId));
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal(modalId);
+        });
+    }
+
+    setupModal('add-subuser-modal', 'add-subuser', 'cancel-add');
+    setupModal('confirm-delete-modal', null, 'cancel-delete');
+
+    document.getElementById('add-subuser-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        
+        if (!email) {
+            showToast('error', 'Please enter a valid email address.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/server/${serverId}/users`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to add subuser');
+            }
+
+            refreshSubuserList();
+            closeModal('add-subuser-modal');
+            document.getElementById('email').value = '';
+            showToast('success', 'Subuser added successfully!');
+        } catch (error) {
+            handleError(error, 'An error occurred while adding the subuser. Please try again.');
+        }
+    });
+
+    async function deleteSubuser() {
+        if (!subuserToDelete) return;
+
+        const confirmButton = document.getElementById('confirm-delete');
+        const originalText = confirmButton.innerHTML;
+        confirmButton.disabled = true;
+        confirmButton.innerHTML = '<svg class="animate-spin h-5 w-5 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+        try {
+            const response = await fetch(`/api/server/${serverId}/users/${subuserToDelete}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) {
+              switch (response.status) {
+                case 404:
+                    throw new Error('The selected user does not exists');
+                case 403:
+                    throw new Error('The selected user is locked');
+                case 400:
+                    throw new Error('Cannot remove the server owner');
+                default:
+                    throw new Error('<%= __('website.subusers.remove_error') %>');
+              }
+            }
+
+            const data = await response.json();
+            
+            if (data.success) {
+                closeModal('confirm-delete-modal');
+                showToast('success', '<%= __('website.subusers.remove_success') %>');
+                await refreshSubuserList();
+            } else {
+                throw new Error(data.error);
+            }
+        } catch (error) {
+            handleError(error, '<%= __('website.subusers.remove_error') %>');
+            confirmButton.disabled = false;
+            confirmButton.innerHTML = originalText;
+        } finally {
+            subuserToDelete = null;
+            confirmButton.disabled = false;
+            confirmButton.innerHTML = originalText;
+        }
+    }
+
+    document.getElementById('confirm-delete').addEventListener('click', deleteSubuser);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal('add-subuser-modal');
+            closeModal('confirm-delete-modal');
+        }
+    });
+
+    function updateAriaAttributes() {
+        const subuserItems = document.querySelectorAll('[data-subuser-item]');
+        subuserItems.forEach((item, index) => {
+            item.setAttribute('role', 'listitem');
+            item.setAttribute('aria-posinset', index + 1);
+            item.setAttribute('aria-setsize', subuserItems.length);
+        });
+    }
+
+    function onSubuserListUpdated() {
+        updateAriaAttributes();
+    }
+
+    function loadSubuserList() {
+        return fetch(`/api/server/${serverId}/users`)
+            .then(response => response.json())
+            .then(data => {
+                const subuserList = document.getElementById('subuser-list');
+                subuserList.innerHTML = '';
+                if (!data.data || data.data.length === 0) {
+                    subuserList.innerHTML = `
+                        <div class="text-center py-4 text-gray-400">
+                            <p><%= __('website.subusers.no_subusers') %></p>
+                        </div>
+                    `;
+                } else {
+                    data.data.forEach(subuser => {
+                        const subuserItem = createSubuserItem(subuser);
+                        subuserList.appendChild(subuserItem);
+                    });
+                }
+                onSubuserListUpdated();
+            })
+            .catch(error => {
+                handleError(error, '<%= __('website.subusers.load_error') %>');
+            });
+    }
+</script>
+<%- include('../components/bottom') %>
