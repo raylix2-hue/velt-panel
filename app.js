@@ -116,31 +116,14 @@ if (cluster.isMaster) {
   app.use(express.text());
   app.use(nocache());
 
+  app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('X-XSS-Protection', '1; mode=block');
-
-    res.setHeader('Access-Control-Allow-Origin', '*');
-
-    res.setHeader("X-Powered-By", `13rd Gen Heliactyl Next (${settings.platform_codename})`);
-    res.setHeader("X-Heliactyl", `Heliactyl Next v${settings.version} - "${settings.platform_codename}"`);
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('X-Heliactyl', 'Next');
     next();
-  });
-
-  app.use(async (err, req, res, next) => {
-    try {
-      const theme = await getPages();
-      if (err.status === 500 && err.message === 'Gateway Timeout') {
-        res.status(500).render(theme.settings.errors.internalError, { error: 'Gateway Timeout' });
-      } else {
-        res.status(err.status || 500).render(theme.settings.errors.internalError, { 
-          error: process.env.NODE_ENV === 'production' ? 'Internal Error' : err.message 
-        });
-      }
-    } catch (renderError) {
-      res.status(500).send('Critical error');
-    }
   });
 
   app.use(
@@ -151,6 +134,7 @@ if (cluster.isMaster) {
       saveUninitialized: false,
       cookie: {
         httpOnly: true,
+        sameSite: 'lax',
         secure: settings.website.domain.startsWith('https') ? true : false,
         maxAge: 1000 * 60 * 60 * 24 // 24 hours
       }
@@ -250,6 +234,22 @@ if (cluster.isMaster) {
       console.error(chalk.red(`✗ CRITICAL: Failed to load ${file}:`), error);
     }
   }
+
+  // Centralized error handler (must be registered after routes)
+  app.use(async (err, req, res, _next) => {
+    console.error('[EXPRESS ERROR]', err.message);
+    if (req.path.startsWith('/api')) {
+      return res.status(err.status || 500).json({ error: 'Internal server error' });
+    }
+    try {
+      const theme = await getPages();
+      return res.status(err.status || 500).render(theme.settings.errors.internalError, {
+        error: process.env.NODE_ENV === 'production' ? 'Internal Error' : err.message
+      });
+    } catch {
+      return res.status(500).send('Internal server error');
+    }
+  });
 
   /* Log all registered routes */
   /* Uncomment to enable route logging */

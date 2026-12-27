@@ -11,15 +11,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        <% const _brandAccent = (typeof branding !== 'undefined' && branding && branding.accentColor) ? branding.accentColor : '#ea580c'; %>
+        <% const _rawAccent = (typeof branding !== 'undefined' && branding && branding.accentColor) ? branding.accentColor : ''; %>
+        <% const _brandAccent = /^#[0-9a-fA-F]{6}$/.test(_rawAccent) ? _rawAccent : '#ea580c'; %>
         :root {
             color-scheme: dark;
             --altare-bg: #09090b;
             --altare-surface: #111113;
-            --altare-card: #0e0e10;
+            --altare-card: #0d0d0f;
             --altare-border: rgba(255, 255, 255, 0.08);
             --altare-orange: <%= _brandAccent %>;
-            --altare-orange-soft: rgba(234, 88, 12, 0.16);
+            --altare-orange-soft: rgba(234, 88, 12, 0.14);
         }
         * { box-sizing: border-box; }
         html, body {
@@ -38,7 +39,7 @@
         .altare-card {
             background-color: var(--altare-card);
             border: 1px solid var(--altare-border);
-            border-radius: 0.75rem;
+            border-radius: 0.5rem;
         }
         .status-dot-online {
             background-color: #10b981;
@@ -83,9 +84,10 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
       <!-- Left: Brand mark + / + Team -->
       <div class="flex items-center gap-2 min-w-0">
-        <a href="/dashboard" class="flex items-center justify-center w-7 h-7 rounded-md overflow-hidden <%= (typeof branding !== 'undefined' && branding && branding.logoUrl) ? 'bg-transparent' : 'bg-white text-black' %> font-bold text-sm shrink-0 hover:opacity-90 transition" title="<%= (typeof branding !== 'undefined' && branding && branding.name) ? branding.name : settings.name %>">
-          <% if (typeof branding !== 'undefined' && branding && branding.logoUrl) { %>
-            <img src="<%= branding.logoUrl %>" alt="Logo" class="w-7 h-7 object-cover">
+        <% const _safeLogo = (typeof branding !== 'undefined' && branding && /^https?:\/\//i.test(branding.logoUrl || '')) ? branding.logoUrl : ''; %>
+        <a href="/dashboard" class="flex items-center justify-center w-7 h-7 rounded-md overflow-hidden <%= _safeLogo ? 'bg-transparent' : 'bg-white text-black' %> font-bold text-sm shrink-0 hover:opacity-90 transition" title="<%= (typeof branding !== 'undefined' && branding && branding.name) ? branding.name : settings.name %>">
+          <% if (_safeLogo) { %>
+            <img src="<%= _safeLogo %>" alt="Logo" class="w-7 h-7 object-cover">
           <% } else { %>
             <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
               <path d="M4 5h16v4H9v2h11v4H4v-4h11V9H4V5z"/>

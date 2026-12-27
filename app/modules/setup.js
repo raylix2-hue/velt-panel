@@ -53,6 +53,18 @@ function updateTomlKey(content, key, value, sectionHeader = null) {
   return content;
 }
 
+let setupInProgress = false;
+
+function isSafeHttpUrl(url) {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 module.exports.load = async function (router, db) {
   // Check setup status
   router.get("/setup/status", async (_req, res) => {
@@ -67,6 +79,10 @@ module.exports.load = async function (router, db) {
 
   // Complete first-run setup
   router.post("/setup/complete", async (req, res) => {
+    if (setupInProgress) {
+      return res.status(409).json({ error: "Configuration déjà en cours, veuillez patienter." });
+    }
+    setupInProgress = true;
     try {
       const alreadyDone = Boolean(await db.get("setup_completed"));
       if (alreadyDone) {
@@ -96,8 +112,12 @@ module.exports.load = async function (router, db) {
         return res.status(400).json({ error: "Veuillez remplir le nom du panel et tous les champs du compte administrateur." });
       }
 
+      if (typeof panelName !== "string" || typeof adminUsername !== "string" || typeof adminEmail !== "string" || typeof adminPassword !== "string") {
+        return res.status(400).json({ error: "Format de données invalide." });
+      }
+
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(String(adminEmail).trim())) {
+      if (!emailRegex.test(adminEmail.trim())) {
         return res.status(400).json({ error: "Adresse email administrateur invalide." });
       }
 
@@ -114,17 +134,22 @@ module.exports.load = async function (router, db) {
       }
 
       const cleanColor = /^#[0-9a-fA-F]{6}$/.test(accentColor || "") ? accentColor : "#ea580c";
-      const cleanCurrency = (currency || "HCoins").trim().slice(0, 20);
-      const cleanDomain = (websiteDomain || `${req.protocol}://${req.get("host")}`).replace(/\/+$/, "");
-      const cleanLogo = (logoUrl || "").trim();
+      const cleanCurrency = String(currency || "HCoins").trim().slice(0, 20);
+      const cleanDomain = String(websiteDomain || `${req.protocol}://${req.get("host")}`).trim().replace(/\/+$/, "");
+      const cleanLogo = String(logoUrl || "").trim();
+
+      if (!isSafeHttpUrl(cleanLogo) || !isSafeHttpUrl(cleanDomain)) {
+        return res.status(400).json({ error: "Les URLs (logo / domaine) doivent commencer par http:// ou https://." });
+      }
+
       const useDemo = pteroMode !== "real";
       const cleanPteroDomain = useDemo
         ? "http://127.0.0.1:8081"
         : String(pteroDomain || "").trim().replace(/\/+$/, "");
 
-      if (!useDemo && (!cleanPteroDomain || !pteroKey || !pteroClientKey)) {
+      if (!useDemo && (!cleanPteroDomain || !isSafeHttpUrl(cleanPteroDomain) || !pteroKey || !pteroClientKey)) {
         return res.status(400).json({
-          error: "En mode Pterodactyl réel, renseignez l'URL du panel, la clé Application (ptla_) et la clé Client (ptlc_)."
+          error: "En mode Pterodactyl réel, renseignez une URL http(s) valide, la clé Application (ptla_) et la clé Client (ptlc_)."
         });
       }
 
@@ -242,6 +267,8 @@ module.exports.load = async function (router, db) {
     } catch (err) {
       console.error("[SETUP] Error completing setup:", err);
       res.status(500).json({ error: err.message || "Erreur lors de la configuration initiale." });
+    } finally {
+      setupInProgress = false;
     }
   });
 };
