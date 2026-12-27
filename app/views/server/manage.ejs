@@ -63,9 +63,6 @@
     <div class="flex items-center gap-3">
       <span id="srv-status-dot" class="w-3 h-3 rounded-full status-dot-offline shrink-0"></span>
       <h1 id="server-name" class="text-2xl sm:text-3xl font-semibold tracking-tight text-white truncate"><%= currentSrvName %></h1>
-      <% if (isLocalDemo) { %>
-        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">SIMULÉ</span>
-      <% } %>
     </div>
 
     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-zinc-400">
@@ -85,7 +82,7 @@
         </svg>
       </button>
       <span class="text-zinc-600">•</span>
-      <span id="server-node" class="text-zinc-500">eu-paris-demo-01</span>
+      <span id="server-node" class="text-zinc-500">eu-paris-01</span>
       <span id="copy-feedback" class="hidden text-[11px] font-sans text-emerald-400">Copié !</span>
     </div>
 

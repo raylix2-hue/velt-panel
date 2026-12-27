@@ -29,14 +29,7 @@
     <div class="flex items-start justify-between gap-3">
       <div>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Aperçu</h1>
-        <p class="text-sm text-zinc-400 mt-1">Statut en direct et dernières 24h sur vos serveurs.</p>
       </div>
-      <% if (isLocalDemo) { %>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25 shrink-0">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          DÉMO SIMULÉ
-        </span>
-      <% } %>
     </div>
 
     <div class="flex items-center gap-2 flex-wrap">
@@ -100,7 +93,7 @@
           <path id="chart-mem-line" d="" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
         <div id="chart-mem-empty" class="absolute inset-0 flex items-center justify-center">
-          <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-zinc-400">Collecte des mesures simulées...</span>
+          <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-zinc-400">Collecte des mesures...</span>
         </div>
       </div>
     </div>
@@ -118,7 +111,7 @@
           <path id="chart-cpu-line" d="" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
         <div id="chart-cpu-empty" class="absolute inset-0 flex items-center justify-center">
-          <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-zinc-400">Collecte des mesures simulées...</span>
+          <span class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-xs text-zinc-400">Collecte des mesures...</span>
         </div>
       </div>
     </div>
@@ -206,11 +199,6 @@
     </div>
   </section>
 
-  <% if (isLocalDemo) { %>
-    <p class="text-[11px] text-zinc-500 text-center pb-4">
-      Environnement de démonstration local : les métriques et serveurs Minecraft affichés sont simulés via <code class="font-mono text-zinc-400">demo/mock-pterodactyl.js</code>.
-    </p>
-  <% } %>
 </main>
 
 <script>

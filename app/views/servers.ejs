@@ -177,52 +177,6 @@
       <% }); %>
     <% } %>
   </section>
-
-  <!-- Questions FAQ Accordion -->
-  <section class="space-y-3 pt-2" x-data="{ openQ: 1 }">
-    <div>
-      <h2 class="text-xl font-semibold text-white">Questions</h2>
-      <p class="text-sm text-zinc-400 mt-0.5">Réponses rapides sur les apps, les ressources et votre espace.</p>
-    </div>
-
-    <div class="velt-card divide-y divide-white/[0.08] overflow-hidden">
-      <div>
-        <button @click="openQ = openQ === 1 ? 0 : 1" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-medium text-white hover:bg-white/[0.03] transition">
-          <span>Que puis-je héberger ?</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-400 transition-transform" :class="openQ === 1 ? 'rotate-180' : ''">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-          </svg>
-        </button>
-        <div x-show="openQ === 1" class="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-          Des serveurs Minecraft (Paper, Forge, Velocity), des bots Discord/NodeJS et des apps Python. Cliquez sur une carte pour ouvrir directement la console interactive.
-        </div>
-      </div>
-
-      <div>
-        <button @click="openQ = openQ === 2 ? 0 : 2" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-medium text-white hover:bg-white/[0.03] transition">
-          <span>Les serveurs de démo sont-ils réels ?</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-400 transition-transform" :class="openQ === 2 ? 'rotate-180' : ''">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-          </svg>
-        </button>
-        <div x-show="openQ === 2" style="display:none;" class="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-          Non : ils tournent via un backend HTTP/WebSocket local compatible Pterodactyl (<code class="font-mono text-zinc-300">demo/mock-pterodactyl.js</code>). Les commandes (<code class="font-mono text-zinc-300">help</code>, <code class="font-mono text-zinc-300">list</code>, <code class="font-mono text-zinc-300">tps</code>, <code class="font-mono text-zinc-300">say</code>, <code class="font-mono text-zinc-300">stop</code>) et états réagissent en temps réel.
-        </div>
-      </div>
-
-      <div>
-        <button @click="openQ = openQ === 3 ? 0 : 3" class="w-full px-4 py-3.5 flex items-center justify-between text-left text-sm font-medium text-white hover:bg-white/[0.03] transition">
-          <span>Comment connecter mon vrai panel Pterodactyl ?</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-zinc-400 transition-transform" :class="openQ === 3 ? 'rotate-180' : ''">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-          </svg>
-        </button>
-        <div x-show="openQ === 3" style="display:none;" class="px-4 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">
-          Remplacez simplement <code class="font-mono text-zinc-300">domain</code>, <code class="font-mono text-zinc-300">key</code> et <code class="font-mono text-zinc-300">client_key</code> dans la section <code class="font-mono text-zinc-300">[pterodactyl]</code> de <code class="font-mono text-zinc-300">config.toml</code>.
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <script>
