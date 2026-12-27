@@ -1,927 +1,377 @@
 <%- include('../components/top') %>
-<!-- Main Content -->
-<main class="flex-grow container mx-auto px-4 py-8">
-  <!-- Header -->
-  <div class="flex justify-between items-center w-full mx-auto pb-6">
-    <div class="flex flex-col">
-      <h1 class="text-2xl font-semibold mb-0.5" style="font-family: 'Inter';">Administration Panel</h1>
-      <p class="text-gray-400 text-md">Manage users, resources, and system settings.</p>
+
+<main class="w-full px-3 sm:px-6 py-5 sm:py-7 space-y-5" x-data="adminApp()" x-init="init()">
+  <!-- Minimal Header -->
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Admin</h1>
+      <p class="text-xs text-zinc-400 mt-0.5">Contrôle complet sans Pterodactyl.</p>
     </div>
+    <span x-show="toast" x-text="toast" style="display:none;"
+          class="px-3 py-1.5 rounded-md text-xs font-medium border bg-emerald-500/10 border-emerald-500/25 text-emerald-300"></span>
   </div>
 
-  <!-- Success Message -->
-  <% if (req.query.err === 'none') { %>
-  <div class="mb-6 p-4 bg-white/10 rounded-2xl border border-white/20">
-    <div class="flex items-center">
-      <svg class="w-6 h-6 text-white mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-      </svg>
-      <span class="text-white font-semibold">Operation completed successfully!</span>
-    </div>
-  </div>
-  <% } %>
-
-    <!-- Tabs Navigation -->
-  <div class="bg-white/5 rounded-2xl p-1 mb-6">
-    <div class="flex flex-wrap gap-2">
-      <button onclick="switchTab('coins')" id="tab-coins" class="tab-button flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 text-white font-medium transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-        </svg>
-        Coins
-      </button>
-      <button onclick="switchTab('resources')" id="tab-resources" class="tab-button flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-medium transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
-        </svg>
-        Resources
-      </button>
-      <button onclick="switchTab('users')" id="tab-users" class="tab-button flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-medium transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-        </svg>
-        Users
-      </button>
-      <button onclick="switchTab('alts')" id="tab-alts" class="tab-button flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-medium transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-        </svg>
-        Alts
-      </button>
-      <% if (proxmoxEnabled) { %>
-      <button onclick="switchTab('vps')" id="tab-vps" class="tab-button flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-medium transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
-        </svg>
-        VPS
-      </button>
-      <% } %>
-      <button onclick="window.location.href='/admin/updates'" class="tab-button flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 font-medium transition-all">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-        </svg>
-        Updates
-      </button>
-    </div>
+  <!-- Compact Tabs -->
+  <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2 border-b border-white/[0.08]">
+    <template x-for="t in tabs" :key="t.id">
+      <button type="button" @click="switchTab(t.id)"
+              class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition border"
+              :class="tab === t.id ? 'bg-[#1c1c20] text-white border-white/[0.12]' : 'text-zinc-400 hover:text-white border-transparent hover:bg-white/[0.04]'"
+              x-text="t.label"></button>
+    </template>
   </div>
 
-   <!-- Tab Content -->
-        <div class="tab-content-container">
-        <!-- COINS TAB -->
-        <div id="content-coins" class="tab-content">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Set Coins Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Set Coins</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Override a user's coin balance with a specific amount.</p>
-                    <form action="/api/admin/setcoins" method="GET">
-                        <div class="mb-4">
-                            <label for="setcoins-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="setcoins-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <div class="mb-6">
-                            <label for="setcoins-amount" class="block text-sm font-medium text-gray-300 mb-2">Coins Amount</label>
-                            <input type="number" id="setcoins-amount" name="coins" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Set Coins</button>
-                    </form>
-                </div>
-
-                <!-- Add Coins Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Add Coins</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Add coins to a user's existing balance.</p>
-                    <form action="/api/admin/addcoins" method="GET">
-                        <div class="mb-4">
-                            <label for="addcoins-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="addcoins-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <div class="mb-6">
-                            <label for="addcoins-amount" class="block text-sm font-medium text-gray-300 mb-2">Coins to Add</label>
-                            <input type="number" id="addcoins-amount" name="coins" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Add Coins</button>
-                    </form>
-                </div>
-            </div>
+  <!-- 1. APERCU -->
+  <section x-show="tab === 'overview'" class="space-y-4">
+    <div class="altare-card overflow-hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-white/[0.08]">
+        <div class="p-4 sm:p-5">
+          <div class="text-xs text-zinc-400">Comptes</div>
+          <div class="text-2xl sm:text-3xl font-semibold text-white mt-1 tabular-nums" x-text="overview.users ?? '—'"></div>
+          <div class="text-[11px] text-zinc-500 mt-0.5" x-text="`${overview.banned ?? 0} banni(s)`"></div>
         </div>
-
-        <!-- RESOURCES TAB -->
-        <div id="content-resources" class="tab-content hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Set Resources Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Set Resources</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Override a user's resource allocation.</p>
-                    <form action="/api/admin/setresources" method="GET">
-                        <div class="mb-4">
-                            <label for="setresources-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="setresources-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label for="setresources-ram" class="block text-sm font-medium text-gray-300 mb-2">RAM (MB)</label>
-                                <input type="number" id="setresources-ram" name="ram" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                            <div>
-                                <label for="setresources-disk" class="block text-sm font-medium text-gray-300 mb-2">Disk (MB)</label>
-                                <input type="number" id="setresources-disk" name="disk" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 mb-6">
-                            <div>
-                                <label for="setresources-cpu" class="block text-sm font-medium text-gray-300 mb-2">CPU (%)</label>
-                                <input type="number" id="setresources-cpu" name="cpu" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                            <div>
-                                <label for="setresources-servers" class="block text-sm font-medium text-gray-300 mb-2">Servers</label>
-                                <input type="number" id="setresources-servers" name="servers" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Set Resources</button>
-                    </form>
-                </div>
-
-                <!-- Add Resources Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Add Resources</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Add resources to a user's existing allocation.</p>
-                    <form action="/api/admin/addresources" method="GET">
-                        <div class="mb-4">
-                            <label for="addresources-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="addresources-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label for="addresources-ram" class="block text-sm font-medium text-gray-300 mb-2">RAM to Add (MB)</label>
-                                <input type="number" id="addresources-ram" name="ram" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                            <div>
-                                <label for="addresources-disk" class="block text-sm font-medium text-gray-300 mb-2">Disk to Add (MB)</label>
-                                <input type="number" id="addresources-disk" name="disk" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 mb-6">
-                            <div>
-                                <label for="addresources-cpu" class="block text-sm font-medium text-gray-300 mb-2">CPU to Add (%)</label>
-                                <input type="number" id="addresources-cpu" name="cpu" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                            <div>
-                                <label for="addresources-servers" class="block text-sm font-medium text-gray-300 mb-2">Servers to Add</label>
-                                <input type="number" id="addresources-servers" name="servers" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="0" required>
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Add Resources</button>
-                    </form>
-                </div>
-            </div>
+        <div class="p-4 sm:p-5">
+          <div class="text-xs text-zinc-400">Serveurs</div>
+          <div class="text-2xl sm:text-3xl font-semibold text-emerald-400 mt-1 tabular-nums" x-text="overview.servers ?? '—'"></div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">Total géré</div>
         </div>
-
-        <!-- USERS TAB -->
-        <div id="content-users" class="tab-content hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- User Info Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Get User Info</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">
-                        View detailed information about a user.<br />
-                        Use <span class="font-medium">ID</span> for Discord, Google, or GitHub accounts,  
-                        and <span class="font-medium">Email</span> for local accounts.
-                    </p>
-                    <div>
-                        <div class="mb-6">
-                            <label for="userinfo-id" class="block text-sm font-medium text-gray-300 mb-2">User ID or Email</label>
-                            <input type="text" id="userinfo-id" name="id_or_email" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID or email" required>
-                        </div>
-                        <button onclick="handleUserInfoSubmit()" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Get Info</button>
-                    </div>
-                    <div id="userinfo-result" class="mt-4 hidden">
-                        <div class="border-t border-white/10 pt-4">
-                            <h3 class="text-white font-medium mb-2">User Information</h3>
-                            <pre id="userinfo-data" class="bg-white/5 p-4 rounded-lg text-sm text-gray-300 overflow-auto"></pre>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Set Plan Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Set User Plan</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Assign a subscription plan to a user.</p>
-                    <form action="/api/admin/setplan" method="GET">
-                        <div class="mb-4">
-                            <label for="setplan-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="setplan-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <div class="mb-6">
-                            <label for="setplan-package" class="block text-sm font-medium text-gray-300 mb-2">Package Name</label>
-                            <input type="text" id="setplan-package" name="package" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="e.g., premium, basic" required>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Set Plan</button>
-                    </form>
-                </div>
-
-                <!-- Ban User Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-white/80">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Ban User</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">⚠️ Temporarily ban a user from accessing the system.</p>
-                    <form action="/api/admin/ban" method="GET">
-                        <div class="mb-4">
-                            <label for="banuser-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="banuser-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID to ban" required>
-                        </div>
-                        <div class="mb-4">
-                            <label for="ban-reason" class="block text-sm font-medium text-gray-300 mb-2">Reason</label>
-                            <input type="text" id="ban-reason" name="reason" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Reason for ban">
-                        </div>
-                        <div class="mb-6">
-                            <label for="ban-expiration" class="block text-sm font-medium text-gray-300 mb-2">Expiration (optional)</label>
-                            <input type="datetime-local" id="ban-expiration" name="expiration" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all">
-                        </div>
-                        <button type="submit" class="w-full bg-red-500 hover:bg-red-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Ban User</button>
-                    </form>
-                </div>
-
-                <!-- Unban User Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-white/80">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H2.25" />
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Unban User</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Restore access for a banned user.</p>
-                    <form action="/api/admin/unban" method="POST">
-                        <div class="mb-6">
-                            <label for="unban-user-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="unban-user-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID to unban" required>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Unban User</button>
-                    </form>
-                </div>
-
-                <!-- Remove Account Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Remove Account</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">⚠️ Permanently delete a user account. This action cannot be undone.</p>
-                    <form action="/api/admin/remove_account" method="GET" onsubmit="return confirm('Are you sure you want to delete this account? This action is irreversible.')">
-                        <div class="mb-6">
-                            <label for="remove-account-id" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="remove-account-id" name="id" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID to delete" required>
-                        </div>
-                        <button type="submit" class="w-full bg-red-500 hover:bg-red-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Remove Account</button>
-                    </form>
-                </div>
-            </div>
+        <div class="p-4 sm:p-5">
+          <div class="text-xs text-zinc-400">Crédits</div>
+          <div class="text-2xl sm:text-3xl font-semibold text-white mt-1 tabular-nums" x-text="overview.coins ?? '—'"></div>
+          <div class="text-[11px] text-zinc-500 mt-0.5"><%= settings.website.currency %></div>
         </div>
-
-        <!-- ALTS TAB -->
-        <div id="content-alts" class="tab-content hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Get Alts Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">View Alts</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Find all alternate accounts linked to a user's IP address.</p>
-                    <div>
-                        <div class="mb-4">
-                            <label for="alts-userid" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="alts-userid" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <button onclick="handleGetAlts()" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">View Alts</button>
-                    </div>
-                    <div id="alts-result" class="mt-4 hidden">
-                        <div class="p-4 bg-white/5 rounded-lg border border-white/10">
-                            <p class="text-sm text-gray-300 font-mono whitespace-pre-wrap break-words" id="alts-data"></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bypass Anti-Alt Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Bypass Anti-Alt</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">Allow a user to bypass the anti-alt check system.</p>
-                    <form action="/api/admin/alts/bypass" method="POST">
-                        <div class="mb-6">
-                            <label for="bypass-userid" class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
-                            <input type="text" id="bypass-userid" name="userId" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter user ID" required>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Bypass Anti-Alt</button>
-                    </form>
-                </div>
-
-                <!-- Delete IP Association Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white">Delete IP Association</h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4">⚠️ Remove the IP-user association for an account.</p>
-                    <form action="/api/admin/alts/delete" method="GET" onsubmit="return confirm('Are you sure you want to delete this IP association?')">
-                        <div class="mb-6">
-                            <label for="delete-ip" class="block text-sm font-medium text-gray-300 mb-2">IP Address</label>
-                            <input type="text" id="delete-ip" name="ip" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="Enter IP address to delete" required>
-                        </div>
-                        <button type="submit" class="w-full bg-red-500 hover:bg-red-700 text-white px-4 py-3 rounded-lg hover:bg-white/20 transition-all font-medium shadow-md shadow-white/10">Delete IP Association</button>
-                    </form>
-                </div>
-            </div>
+        <div class="p-4 sm:p-5">
+          <div class="text-xs text-zinc-400">AFK / Extensions</div>
+          <div class="text-2xl sm:text-3xl font-semibold text-white mt-1 tabular-nums" x-text="`${overview.afkActive ?? 0} / ${overview.enabledPlugins ?? 0}`"></div>
+          <div class="text-[11px] text-zinc-500 mt-0.5" x-text="`${overview.themes ?? 0} thèmes`"></div>
         </div>
-
-        <!-- VPS TAB -->
-        <% if (proxmoxEnabled) { %>
-        <div id="content-vps" class="tab-content hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Add VM Form -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white"><%= __('vps.admin.add_vm') %></h2>
-                    </div>
-                    <p class="text-gray-400 text-sm mb-4"><%= __('vps.admin.add_vm_description') %></p>
-                    <form id="add-vm-form" onsubmit="handleAddVM(event)">
-                        <div class="mb-4">
-                            <label for="vm-user-id" class="block text-sm font-medium text-gray-300 mb-2"><%= __('vps.admin.user_id') %></label>
-                            <input type="text" id="vm-user-id" name="userId" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="<%= __('vps.admin.user_id_placeholder') %>" required>
-                        </div>
-                        <div class="mb-4">
-                            <label for="vm-node" class="block text-sm font-medium text-gray-300 mb-2"><%= __('vps.admin.node') %></label>
-                            <select id="vm-node" name="node" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" required>
-                                <option value=""><%= __('vps.admin.select_node') %></option>
-                            </select>
-                        </div>
-                        <div class="mb-4">
-                            <label for="vm-id" class="block text-sm font-medium text-gray-300 mb-2"><%= __('vps.admin.vm_id') %></label>
-                            <input type="number" id="vm-id" name="vmId" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" placeholder="<%= __('vps.admin.vm_id_placeholder') %>" required>
-                            <button type="button" onclick="verifyVM()" class="mt-2 text-sm text-indigo-400 hover:text-indigo-300"><%= __('vps.admin.verify_vm') %></button>
-                        </div>
-                        <div class="mb-6">
-                            <label for="vm-expiration" class="block text-sm font-medium text-gray-300 mb-2"><%= __('vps.admin.expiration_date') %></label>
-                            <input type="datetime-local" id="vm-expiration" name="expirationDate" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" required>
-                        </div>
-                        <button type="submit" class="w-full bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg transition-all font-medium shadow-md shadow-white/10"><%= __('vps.admin.add_vm_button') %></button>
-                    </form>
-                    <div id="vm-verify-result" class="mt-4 hidden"></div>
-                </div>
-
-                <!-- VM List -->
-                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="p-2 bg-white/10 rounded-lg">
-                            <svg class="w-6 h-6 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-semibold text-white"><%= __('vps.admin.vm_list') %></h2>
-                    </div>
-                    <div id="vm-list-container" class="space-y-3">
-                        <p class="text-gray-400 text-sm"><%= __('vps.admin.loading') %></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <% } %>
+      </div>
     </div>
-</main>
+  </section>
 
-<!-- Edit VM Modal -->
-<% if (proxmoxEnabled) { %>
-<div id="edit-vm-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm items-center justify-center z-50">
-    <div class="bg-gray-900/95 backdrop-blur-xl border border-white/10 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-lg font-semibold text-white"><%= __('vps.admin.edit_vm') %></h3>
-            <button onclick="closeEditModal()" class="text-gray-400 hover:text-white">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-        <form id="edit-vm-form" onsubmit="handleEditVM(event)">
-            <input type="hidden" id="edit-vm-id" name="vmId">
-            <div class="mb-4">
-                <label for="edit-vm-user-id" class="block text-sm font-medium text-gray-300 mb-2"><%= __('vps.admin.user_id') %></label>
-                <input type="text" id="edit-vm-user-id" name="userId" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" required>
+  <!-- 2. COMPTES -->
+  <section x-show="tab === 'users'" style="display:none;" class="space-y-3">
+    <input type="text" x-model="userSearch" placeholder="Rechercher pseudo ou email..."
+           class="w-full sm:max-w-xs px-3 py-2 text-sm rounded-md bg-[#0d0d0f] border border-white/[0.1] text-white">
+
+    <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
+      <template x-for="u in filteredUsers()" :key="u.id">
+        <div class="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium text-white truncate" x-text="u.username"></span>
+              <span x-show="u.banned" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/25">BAN</span>
             </div>
-            <div class="mb-6">
-                <label for="edit-vm-expiration" class="block text-sm font-medium text-gray-300 mb-2"><%= __('vps.admin.expiration_date') %></label>
-                <input type="datetime-local" id="edit-vm-expiration" name="expirationDate" class="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-white/30 focus:border-transparent transition-all" required>
-            </div>
-            <div class="flex gap-3">
-                <button type="submit" class="flex-1 bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg transition-all font-medium shadow-md shadow-white/10"><%= __('vps.admin.save_changes') %></button>
-                <button type="button" onclick="closeEditModal()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-3 rounded-lg transition-all font-medium"><%= __('common.cancel') %></button>
-            </div>
-        </form>
-    </div>
-</div>
-<% } %>
-
-<script>
-function switchTab(tabName) {
-  // Hide all tab contents 
-  const contents = document.querySelectorAll('.tab-content');
-  contents.forEach(content => content.classList.add('hidden'));
-
-  // Remove active state from all buttons
-  const buttons = document.querySelectorAll('.tab-button');
-  buttons.forEach(button => {
-    button.classList.remove('bg-white/10', 'text-white');
-    button.classList.add('bg-white/5', 'text-gray-300');
-  });
-
-  // Show selected tab content
-  document.getElementById('content-' + tabName)?.classList.remove('hidden');
-
-  // Add active state to selected button
-  const activeButton = document.getElementById('tab-' + tabName);
-  if (activeButton) {
-    activeButton.classList.remove('bg-white/5', 'text-gray-300');
-    activeButton.classList.add('bg-white/10', 'text-white');
-  }
-
-  // Load VPS data if VPS tab is selected
-  <% if (proxmoxEnabled) { %>
-  if (tabName === 'vps') {
-    if (typeof loadNodes === 'function') loadNodes();
-    if (typeof loadVMList === 'function') loadVMList();
-  }
-  <% } %>
-}
-</script>
-
-<script>
-// Function to handle form submissions
-function handleFormSubmit(event) {
-    event.preventDefault();
-    const form = event.target;
-    const url = form.action;
-    const formData = new URLSearchParams(new FormData(form));
-
-    fetch(url + '?' + formData.toString())
-        .then(response => response.json())
-        .then(data => {
-            showToast('success', data.message);
-            form.reset();
-        })
-        .catch(error => {
-            showToast('error', 'An error occurred: ' + error);
-        });
-}
-
-// Add submit event listeners to all forms except userinfo
-document.querySelectorAll('form:not(.userinfo-form)').forEach(form => {
-    form.addEventListener('submit', handleFormSubmit);
-});
-
-function handleGetAlts() {
-  const userId = document.getElementById("alts-userid").value.trim();
-
-  if (!userId) {
-    showToast("error", "Please enter a user ID.");
-    return;
-  }
-
-  const url = "/api/admin/alts/" + encodeURIComponent(userId);
-  const resultContainer = document.getElementById("alts-result");
-  const dataContainer = document.getElementById("alts-data");
-
-  fetch(url)
-    .then(response => response.json())
-    .then(data => {
-      if (data.error) throw new Error(data.error);
-
-      const formattedData = {
-        "User ID": data.userId,
-        "IP Address": data.ip,
-        "Alternate Accounts": data.alts.length > 0 ? data.alts : "No alts found"
-      };
-
-      resultContainer.classList.remove("hidden");
-      dataContainer.textContent = JSON.stringify(formattedData, null, 2);
-      dataContainer.classList.remove("text-red-500");
-      dataContainer.classList.add("text-gray-300");
-    })
-    .catch(error => {
-      resultContainer.classList.remove("hidden");
-      dataContainer.textContent = "Error: " + error.message;
-      dataContainer.classList.remove("text-gray-300");
-      dataContainer.classList.add("text-red-500");
-    });
-}
-
-function handleUserInfoSubmit() {
-  const input = document.getElementById("userinfo-id").value.trim();
-
-  if (!input) {
-    showToast("error", "Please enter a user ID or email.");
-    return;
-  }
-
-  const isEmail = input.includes("@");
-  const paramName = isEmail ? "email" : "id";
-
-  const url = "/api/admin/userinfo" + `?${paramName}=` + encodeURIComponent(input);
-
-  const resultContainer = document.getElementById("userinfo-result");
-  const dataContainer = document.getElementById("userinfo-data");
-
-  fetch(url)
-    .then(response => response.json())
-    .then(data => {
-      if (data.error) throw new Error(data.error);
-
-      // Count notifications
-      const notificationsCount = data.notifications ? Object.keys(data.notifications).length : 0;
-
-      // Format the data for display
-      const formattedData = {
-        "Package Info": data.package,
-        "Extra Resources": data.extra,
-        "User Details": data.userinfo ? {
-          "Username": data.userinfo.attributes?.username || 'N/A',
-          "Email": data.userinfo.attributes?.email || 'N/A',
-          "Admin": data.userinfo.attributes?.root_admin ? "Yes" : "No",
-          "Id": data.id || 'N/A'
-        } : 'User not found',
-        "Coins": data.coins,
-        "Ban Status": data.banned ? "BANNED" : "ACTIVE",
-        "Ban Details": data.banStatus ? {
-          "Reason": data.banStatus.reason,
-          "Banned At": data.banStatus.bannedAt,
-          "Expiration": data.banStatus.expiration || "Permanent",
-          "Banned By": data.banStatus.bannedBy
-        } : "No ban active",
-        "Ban History": data.banHistory && data.banHistory.length > 0 ? `${data.banHistory.length} ban(s) - Click to expand` : "No ban history",
-        "Notifications": `${notificationsCount} notification(s) - Click to expand`
-      };
-
-      // Show the result container
-      resultContainer.classList.remove("hidden");
-
-      // Display the formatted data
-      dataContainer.textContent = JSON.stringify(formattedData, null, 2);
-      dataContainer.classList.remove("text-red-500");
-      dataContainer.classList.add("text-gray-300");
-      
-      // Store full notifications data for toggle
-      dataContainer.dataset.notifications = JSON.stringify(data.notifications);
-      dataContainer.dataset.banHistory = JSON.stringify(data.banHistory);
-      dataContainer.dataset.expanded = 'false';
-      dataContainer.style.cursor = 'pointer';
-      
-      // Add click handler to toggle notifications
-      dataContainer.onclick = function() {
-        const isExpanded = this.dataset.expanded === 'true';
-        const notifications = JSON.parse(this.dataset.notifications);
-        const banHistory = JSON.parse(this.dataset.banHistory);
-        
-        if (isExpanded) {
-          // Collapse back to summary
-          const summaryData = {
-            "Package Info": data.package,
-            "Extra Resources": data.extra,
-            "User Details": data.userinfo ? {
-              "Username": data.userinfo.attributes?.username || 'N/A',
-              "Email": data.userinfo.attributes?.email || 'N/A',
-              "Admin": data.userinfo.attributes?.root_admin ? "Yes" : "No",
-              "Id": data.id || 'N/A'
-            } : 'User not found',
-            "Coins": data.coins,
-            "Ban Status": data.banned ? "BANNED" : "ACTIVE",
-            "Ban Details": data.banStatus ? {
-              "Reason": data.banStatus.reason,
-              "Banned At": data.banStatus.bannedAt,
-              "Expiration": data.banStatus.expiration || "Permanent",
-              "Banned By": data.banStatus.bannedBy
-            } : "No ban active",
-            "Ban History": banHistory && banHistory.length > 0 ? `${banHistory.length} ban(s) - Click to expand` : "No ban history",
-            "Notifications": `${notificationsCount} notification(s) - Click to expand`
-          };
-          this.textContent = JSON.stringify(summaryData, null, 2);
-          this.dataset.expanded = 'false';
-        } else {
-          // Expand to show all notifications and ban history
-          const fullData = {
-            "Package Info": data.package,
-            "Extra Resources": data.extra,
-            "User Details": data.userinfo ? {
-              "Username": data.userinfo.attributes?.username || 'N/A',
-              "Email": data.userinfo.attributes?.email || 'N/A',
-              "Admin": data.userinfo.attributes?.root_admin ? "Yes" : "No",
-              "Id": data.id || 'N/A'
-            } : 'User not found',
-            "Coins": data.coins,
-            "Ban Status": data.banned ? "BANNED" : "ACTIVE",
-            "Ban Details": data.banStatus ? {
-              "Reason": data.banStatus.reason,
-              "Banned At": data.banStatus.bannedAt,
-              "Expiration": data.banStatus.expiration || "Permanent",
-              "Banned By": data.banStatus.bannedBy
-            } : "No ban active",
-            "Ban History": banHistory,
-            "Notifications": notifications
-          };
-          this.textContent = JSON.stringify(fullData, null, 2);
-          this.dataset.expanded = 'true';
-        }
-      };
-    })
-    .catch(error => {
-      resultContainer.classList.remove("hidden");
-      dataContainer.textContent = "Error: " + error.message;
-      dataContainer.classList.remove("text-gray-300");
-      dataContainer.classList.add("text-red-500");
-      dataContainer.onclick = null;
-    });
-}
-
-<% if (proxmoxEnabled) { %>
-// VPS Management Functions
-async function loadNodes() {
-  try {
-    const response = await fetch('/api/admin/vps/nodes');
-    const data = await response.json();
-    const nodeSelect = document.getElementById('vm-node');
-    nodeSelect.innerHTML = '<option value=""><%= __('vps.admin.select_node') %></option>';
-    data.data.forEach(node => {
-      const option = document.createElement('option');
-      option.value = node.node;
-      option.textContent = node.node;
-      nodeSelect.appendChild(option);
-    });
-  } catch (error) {
-    console.error('Error loading nodes:', error);
-  }
-}
-
-async function verifyVM() {
-  const vmId = document.getElementById('vm-id').value;
-  const node = document.getElementById('vm-node').value;
-  const resultDiv = document.getElementById('vm-verify-result');
-
-  if (!vmId || !node) {
-    showToast('error', '<%= __('vps.admin.verify_vm_error_fields') %>');
-    return;
-  }
-
-  try {
-    resultDiv.classList.remove('hidden');
-    resultDiv.innerHTML = '<p class="text-gray-400"><%= __('vps.admin.verifying') %></p>';
-
-    const response = await fetch(`/api/admin/vps/verify?vmId=${vmId}&node=${node}`);
-    const data = await response.json();
-
-    if (data.exists && data.available) {
-      resultDiv.innerHTML = `<div class="p-3 bg-emerald-500/20 border border-emerald-500/50 rounded-lg">
-        <p class="text-emerald-300 text-sm"><%= __('vps.admin.verify_success') %>: ${data.name || 'VM ' + vmId}</p>
-      </div>`;
-    } else {
-      resultDiv.innerHTML = `<div class="p-3 bg-red-500/20 border border-red-500/50 rounded-lg">
-        <p class="text-red-300 text-sm">${data.message}</p>
-      </div>`;
-    }
-  } catch (error) {
-    resultDiv.innerHTML = `<div class="p-3 bg-red-500/20 border border-red-500/50 rounded-lg">
-      <p class="text-red-300 text-sm"><%= __('vps.admin.verify_error') %>: ${error.message}</p>
-    </div>`;
-  }
-}
-
-async function handleAddVM(event) {
-  event.preventDefault();
-  const formData = new FormData(event.target);
-  const data = {
-    userId: formData.get('userId'),
-    node: formData.get('node'),
-    vmId: formData.get('vmId'),
-    expirationDate: formData.get('expirationDate')
-  };
-
-  try {
-    const response = await fetch('/api/admin/vps/add', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(data)
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      showToast('success', result.message || '<%= __('vps.admin.vm_added_success') %>');
-      event.target.reset();
-      document.getElementById('vm-verify-result').classList.add('hidden');
-      loadVMList();
-    } else {
-      showToast('error', result.error || '<%= __('vps.admin.vm_add_error') %>');
-    }
-  } catch (error) {
-    showToast('error', '<%= __('vps.admin.vm_add_error') %>: ' + error.message);
-  }
-}
-
-async function loadVMList() {
-  const container = document.getElementById('vm-list-container');
-  try {
-    const response = await fetch('/api/admin/vps/list');
-    const data = await response.json();
-
-    if (data.data.length === 0) {
-      container.innerHTML = '<p class="text-gray-400 text-sm"><%= __('vps.admin.no_vms') %></p>';
-      return;
-    }
-
-    container.innerHTML = data.data.map(vm => {
-      const expirationDate = new Date(vm.expirationDate);
-      const now = new Date();
-      const isExpired = expirationDate < now;
-      const expirationText = isExpired ? '<span class="text-red-400"><%= __('vps.admin.expired') %></span>' : expirationDate.toLocaleDateString();
-
-      return `
-        <div class="p-4 bg-white/5 rounded-lg border border-white/10">
-          <div class="flex justify-between items-start">
-            <div class="flex-1">
-              <h3 class="text-white font-medium">${vm.name || 'VM ' + vm.vmId}</h3>
-              <p class="text-gray-400 text-sm mt-1">
-                <span><%= __('vps.admin.vm_id') %>: ${vm.vmId}</span> | 
-                <span><%= __('vps.admin.user_id') %>: ${vm.userId}</span> | 
-                <span><%= __('vps.admin.node') %>: ${vm.node}</span>
-              </p>
-              <p class="text-gray-400 text-sm mt-1">
-                <span>IP: ${vm.ip || 'Auto (Cloud-Init)'}</span> | 
-                <span><%= __('vps.admin.expiration') %>: ${expirationText}</span>
-              </p>
-            </div>
-            <div class="flex gap-2 ml-4">
-              <button onclick="editVM(${vm.vmId}, ${vm.userId}, '${vm.expirationDate}', '${vm.node}')" class="px-3 py-1.5 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 rounded-lg text-sm transition">
-                <%= __('vps.admin.edit') %>
-              </button>
-              <button onclick="deleteVM(${vm.vmId})" class="px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-sm transition">
-                <%= __('common.delete') %>
-              </button>
-            </div>
+            <div class="text-xs text-zinc-500 truncate" x-text="`${u.email} • ${u.coins} crédits • plan ${u.package}`"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" @click="addCoins(u, 500)" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-zinc-200">+500</button>
+            <button type="button" @click="toggleBan(u)" class="px-2.5 py-1.5 rounded-md border text-xs"
+                    :class="u.banned ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-amber-500/10 border-amber-500/25 text-amber-300'"
+                    x-text="u.banned ? 'Débannir' : 'Bannir'"></button>
+            <button type="button" @click="deleteUser(u)" class="px-2.5 py-1.5 rounded-md bg-red-500/10 border border-red-500/25 text-red-400 text-xs">Suppr.</button>
           </div>
         </div>
-      `;
-    }).join('');
-  } catch (error) {
-    container.innerHTML = `<p class="text-red-400 text-sm"><%= __('vps.admin.load_error') %>: ${error.message}</p>`;
-  }
-}
+      </template>
+      <div x-show="filteredUsers().length === 0" class="p-6 text-center text-xs text-zinc-500">Aucun compte.</div>
+    </div>
+  </section>
 
-async function deleteVM(vmId) {
-  if (!confirm('<%= __('vps.admin.delete_confirm') %>')) {
-    return;
-  }
+  <!-- 3. SERVEURS -->
+  <section x-show="tab === 'servers'" style="display:none;" class="space-y-3">
+    <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
+      <template x-for="s in servers" :key="s.identifier">
+        <div class="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium text-white truncate" x-text="s.name"></span>
+              <span x-show="s.suspended" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-500/15 text-red-400">SUSPENDU</span>
+            </div>
+            <div class="text-xs text-zinc-500 font-mono" x-text="`${s.identifier} • ${Math.round(s.memory/1024)}G RAM • ${s.cpu}% CPU • ${Math.round(s.disk/1024)}G`"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <a :href="`/server/manage?id=${s.identifier}&numeric=${s.id}&mode=server`" class="px-2.5 py-1.5 rounded-md bg-[#18181b] hover:bg-[#27272a] border border-white/[0.08] text-xs text-white">Ouvrir</a>
+            <button type="button" @click="srvAction(s, 'start')" class="px-2.5 py-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs">Start</button>
+            <button type="button" @click="srvAction(s, 'stop')" class="px-2.5 py-1.5 rounded-md bg-[#18181b] border border-white/[0.08] text-zinc-300 text-xs">Stop</button>
+            <button type="button" @click="srvAction(s, s.suspended ? 'unsuspend' : 'suspend')" class="px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs" x-text="s.suspended ? 'Activer' : 'Suspendre'"></button>
+            <button type="button" @click="srvAction(s, 'delete')" class="px-2.5 py-1.5 rounded-md bg-red-500/10 border border-red-500/25 text-red-400 text-xs">Suppr.</button>
+          </div>
+        </div>
+      </template>
+      <div x-show="servers.length === 0" class="p-6 text-center text-xs text-zinc-500">Aucun serveur.</div>
+    </div>
+  </section>
 
-  try {
-    const response = await fetch(`/api/admin/vps/${vmId}`, {
-      method: 'DELETE'
-    });
+  <!-- 4. AFK & ECONOMIE -->
+  <section x-show="tab === 'afk'" style="display:none;" class="space-y-4">
+    <div class="altare-card p-4 sm:p-5 space-y-4 max-w-xl">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-white">AFK actif</span>
+        <input type="checkbox" x-model="afk.enabled" class="w-4 h-4 accent-orange-500">
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Crédits / cycle</label>
+          <input type="number" x-model.number="afk.coins" class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Intervalle (s)</label>
+          <input type="number" x-model.number="afk.every" class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Bonus quotidien</label>
+          <input type="number" x-model.number="afk.daily" class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" @click="saveAfk()" class="px-4 py-2 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer</button>
+        <button type="button" @click="clearAfk()" class="px-3 py-2 rounded-md bg-[#18181b] border border-white/[0.08] text-xs text-zinc-300">Vider sessions (<span x-text="afkSessions"></span>)</button>
+      </div>
+    </div>
+  </section>
 
-    const result = await response.json();
+  <!-- 5. THEMES COMMUNAUTAIRES -->
+  <section x-show="tab === 'themes'" style="display:none;" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <template x-for="th in themes" :key="th.id">
+        <div class="altare-card p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-white" x-text="th.name"></span>
+              <span class="w-4 h-4 rounded-sm border border-white/15 shrink-0" :style="`background:${th.colors?.accent || '#ea580c'}`"></span>
+            </div>
+            <div class="text-xs text-zinc-500" x-text="`${th.author} • v${th.version}`"></div>
+          </div>
+          <button type="button" @click="applyTheme(th.id)"
+                  class="w-full py-1.5 rounded-md text-xs font-medium transition border"
+                  :class="activeThemeId === th.id ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-[#18181b] hover:bg-[#27272a] border-white/[0.1] text-white'"
+                  x-text="activeThemeId === th.id ? 'Actif' : 'Appliquer'"></button>
+        </div>
+      </template>
+    </div>
 
-    if (response.ok) {
-      showToast('success', result.message || '<%= __('vps.admin.vm_deleted_success') %>');
-      loadVMList();
-    } else {
-      showToast('error', result.error || '<%= __('vps.admin.vm_delete_error') %>');
+    <div class="altare-card p-4 space-y-3 max-w-xl">
+      <div class="text-sm font-medium text-white">Nouveau thème</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <input type="text" x-model="newTheme.name" placeholder="Nom" class="col-span-2 px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        <input type="color" x-model="newTheme.colors.accent" title="Accent" class="h-8 w-full rounded bg-transparent border border-white/10">
+        <select x-model="newTheme.radius" class="px-2 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+          <option value="4px">4px</option>
+          <option value="6px">6px</option>
+          <option value="8px">8px</option>
+          <option value="12px">12px</option>
+        </select>
+      </div>
+      <button type="button" @click="createTheme()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Créer & ajouter</button>
+    </div>
+  </section>
+
+  <!-- 6. PLUGINS COMMUNAUTAIRES -->
+  <section x-show="tab === 'plugins'" style="display:none;" class="space-y-4">
+    <div class="altare-card divide-y divide-white/[0.06] overflow-hidden">
+      <template x-for="p in plugins" :key="p.id">
+        <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-white truncate" x-text="p.name"></div>
+            <div class="text-xs text-zinc-500 truncate" x-text="`${p.author} • v${p.version} — ${p.description || ''}`"></div>
+          </div>
+          <button type="button" @click="togglePlugin(p)"
+                  class="px-3 py-1.5 rounded-md border text-xs font-medium shrink-0"
+                  :class="p.enabled ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-[#18181b] border-white/[0.1] text-zinc-400'"
+                  x-text="p.enabled ? 'ON' : 'OFF'"></button>
+        </div>
+      </template>
+      <div x-show="plugins.length === 0" class="p-6 text-center text-xs text-zinc-500">Aucun plugin installé.</div>
+    </div>
+
+    <div class="altare-card p-4 space-y-3 max-w-xl">
+      <div class="text-sm font-medium text-white">Ajouter un plugin bandeau</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input type="text" x-model="newPlugin.name" placeholder="Nom" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        <input type="text" x-model="newPlugin.ui.badge" placeholder="Badge (INFO)" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        <input type="text" x-model="newPlugin.ui.message" placeholder="Message court" class="px-3 py-1.5 text-xs rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+      </div>
+      <button type="button" @click="createPlugin()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Installer</button>
+    </div>
+  </section>
+
+  <!-- 7. CONFIG / BRANDING -->
+  <section x-show="tab === 'config'" style="display:none;" class="space-y-4">
+    <div class="altare-card p-4 sm:p-5 space-y-3 max-w-xl">
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">Nom du panel</label>
+        <input type="text" x-model="branding.name" class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+      </div>
+      <div>
+        <label class="block text-xs text-zinc-400 mb-1">URL du logo</label>
+        <input type="url" x-model="branding.logoUrl" placeholder="https://..." class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Monnaie</label>
+          <input type="text" x-model="branding.currency" class="w-full px-3 py-2 text-sm rounded-md bg-[#09090b] border border-white/[0.1] text-white">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Couleur accent</label>
+          <input type="color" x-model="branding.accentColor" class="w-full h-9 rounded bg-transparent border border-white/10">
+        </div>
+      </div>
+      <button type="button" @click="saveBranding()" class="px-4 py-2 rounded-md text-xs font-medium text-white" style="background: var(--altare-orange)">Enregistrer</button>
+    </div>
+  </section>
+
+  <!-- 8. DOCS -->
+  <section x-show="tab === 'docs'" style="display:none;" class="space-y-3 max-w-2xl">
+    <div class="altare-card p-4 space-y-2 text-xs text-zinc-300">
+      <div class="text-sm font-semibold text-white">Thèmes (<code class="font-mono text-orange-400">extensions/themes/*.json</code>)</div>
+      <pre class="p-3 rounded-md bg-[#09090b] border border-white/[0.06] font-mono text-[11px] overflow-x-auto text-zinc-300">{
+  "id": "mon-theme",
+  "name": "Mon Thème",
+  "author": "Toi",
+  "version": "1.0.0",
+  "colors": { "bg": "#09090b", "surface": "#111113", "card": "#0d0d0f", "accent": "#ea580c" },
+  "radius": "8px"
+}</pre>
+    </div>
+
+    <div class="altare-card p-4 space-y-2 text-xs text-zinc-300">
+      <div class="text-sm font-semibold text-white">Plugins (<code class="font-mono text-orange-400">extensions/plugins/&lt;id&gt;/plugin.json</code>)</div>
+      <pre class="p-3 rounded-md bg-[#09090b] border border-white/[0.06] font-mono text-[11px] overflow-x-auto text-zinc-300">{
+  "id": "mon-plugin",
+  "name": "Mon Plugin",
+  "author": "Toi",
+  "version": "1.0.0",
+  "slot": "dashboard_top",
+  "ui": { "badge": "INFO", "message": "Texte affiché sur le dashboard." }
+}</pre>
+      <div class="text-[11px] text-zinc-500">Guide complet : <code class="font-mono text-zinc-300">EXTENSIONS.md</code> sur GitHub.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+function adminApp() {
+  return {
+    tab: 'overview',
+    toast: '',
+    userSearch: '',
+    overview: {},
+    users: [],
+    servers: [],
+    afk: { enabled: true, coins: 1, every: 60, daily: 150 },
+    afkSessions: 0,
+    themes: [],
+    activeThemeId: 'altare-orange',
+    plugins: [],
+    branding: { name: '', logoUrl: '', currency: 'HCoins', accentColor: '#ea580c' },
+    newTheme: { name: '', colors: { bg: '#09090b', surface: '#111113', card: '#0d0d0f', accent: '#3b82f6' }, radius: '8px' },
+    newPlugin: { name: '', ui: { badge: 'INFO', message: '' } },
+    tabs: [
+      { id: 'overview', label: 'Aperçu' },
+      { id: 'users', label: 'Comptes' },
+      { id: 'servers', label: 'Serveurs' },
+      { id: 'afk', label: 'AFK' },
+      { id: 'themes', label: 'Thèmes' },
+      { id: 'plugins', label: 'Plugins' },
+      { id: 'config', label: 'Config' },
+      { id: 'docs', label: 'Docs' }
+    ],
+    notify(msg) {
+      this.toast = msg;
+      setTimeout(() => { this.toast = ''; }, 2400);
+    },
+    async init() {
+      await Promise.all([this.loadOverview(), this.loadExtensions()]);
+    },
+    async switchTab(id) {
+      this.tab = id;
+      if (id === 'overview') this.loadOverview();
+      if (id === 'users') this.loadUsers();
+      if (id === 'servers') this.loadServers();
+      if (id === 'afk') this.loadAfk();
+      if (id === 'themes' || id === 'plugins' || id === 'config') this.loadExtensions();
+    },
+    async loadOverview() {
+      const r = await fetch('/api/admin/overview');
+      if (r.ok) this.overview = await r.json();
+    },
+    async loadUsers() {
+      const r = await fetch('/api/admin/users-all');
+      if (r.ok) this.users = (await r.json()).users || [];
+    },
+    filteredUsers() {
+      const q = this.userSearch.toLowerCase().trim();
+      if (!q) return this.users;
+      return this.users.filter(u => (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
+    },
+    async addCoins(u, amount) {
+      const r = await fetch('/api/admin/user-coins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: u.id, mode: 'add', amount }) });
+      if (r.ok) { u.coins = (await r.json()).coins; this.notify('Crédits ajoutés'); }
+    },
+    async toggleBan(u) {
+      const r = await fetch('/api/admin/user-ban', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: u.id, banned: !u.banned }) });
+      if (r.ok) { u.banned = !u.banned; this.notify(u.banned ? 'Compte banni' : 'Compte débanni'); }
+    },
+    async deleteUser(u) {
+      if (!confirm(`Supprimer ${u.username} ?`)) return;
+      const r = await fetch('/api/admin/user-delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: u.id }) });
+      if (r.ok) { this.users = this.users.filter(x => x.id !== u.id); this.notify('Compte supprimé'); }
+    },
+    async loadServers() {
+      const r = await fetch('/api/admin/servers-all');
+      if (r.ok) this.servers = (await r.json()).servers || [];
+    },
+    async srvAction(s, action) {
+      if (action === 'delete' && !confirm(`Supprimer ${s.name} ?`)) return;
+      const r = await fetch(`/api/admin/server/${s.identifier}/action`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, numericId: s.id }) });
+      if (r.ok) { this.notify(`Action ${action} OK`); this.loadServers(); }
+    },
+    async loadAfk() {
+      const r = await fetch('/api/admin/afk-settings');
+      if (r.ok) { const d = await r.json(); this.afk = d.settings; this.afkSessions = d.activeSessions; }
+    },
+    async saveAfk() {
+      const r = await fetch('/api/admin/afk-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.afk) });
+      if (r.ok) this.notify('AFK enregistré');
+    },
+    async clearAfk() {
+      const r = await fetch('/api/admin/afk-clear', { method: 'POST' });
+      if (r.ok) { this.afkSessions = 0; this.notify('Sessions AFK vidées'); }
+    },
+    async loadExtensions() {
+      const r = await fetch('/api/admin/extensions');
+      if (r.ok) {
+        const d = await r.json();
+        this.themes = d.themes || [];
+        this.activeThemeId = d.activeThemeId;
+        this.plugins = d.plugins || [];
+        if (d.branding) this.branding = { ...this.branding, ...d.branding };
+      }
+    },
+    async applyTheme(id) {
+      const r = await fetch('/api/admin/themes/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      if (r.ok) { this.notify('Thème appliqué'); setTimeout(() => location.reload(), 400); }
+    },
+    async createTheme() {
+      if (!this.newTheme.name.trim()) return;
+      const r = await fetch('/api/admin/themes/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.newTheme) });
+      if (r.ok) { this.newTheme.name = ''; this.notify('Thème créé'); this.loadExtensions(); }
+    },
+    async togglePlugin(p) {
+      const r = await fetch('/api/admin/plugins/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, enabled: !p.enabled }) });
+      if (r.ok) { p.enabled = !p.enabled; this.notify(p.enabled ? 'Plugin activé' : 'Plugin désactivé'); }
+    },
+    async createPlugin() {
+      if (!this.newPlugin.name.trim() || !this.newPlugin.ui.message.trim()) return;
+      const r = await fetch('/api/admin/plugins/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.newPlugin) });
+      if (r.ok) { this.newPlugin = { name: '', ui: { badge: 'INFO', message: '' } }; this.notify('Plugin installé'); this.loadExtensions(); }
+    },
+    async saveBranding() {
+      const r = await fetch('/api/admin/branding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.branding) });
+      if (r.ok) { this.notify('Config enregistrée'); setTimeout(() => location.reload(), 400); }
     }
-  } catch (error) {
-    showToast('error', '<%= __('vps.admin.vm_delete_error') %>: ' + error.message);
-  }
-}
-
-function editVM(vmId, userId, expirationDate, node) {
-  document.getElementById('edit-vm-id').value = vmId;
-  document.getElementById('edit-vm-user-id').value = userId;
-
-  // Convert ISO date to datetime-local format
-  const date = new Date(expirationDate);
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  document.getElementById('edit-vm-expiration').value = localDate.toISOString().slice(0, 16);
-
-  document.getElementById('edit-vm-modal').classList.remove('hidden');
-  document.getElementById('edit-vm-modal').classList.add('flex');
-}
-
-function closeEditModal() {
-  document.getElementById('edit-vm-modal').classList.add('hidden');
-  document.getElementById('edit-vm-modal').classList.remove('flex');
-  document.getElementById('edit-vm-form').reset();
-}
-
-async function handleEditVM(event) {
-  event.preventDefault();
-  const form = event.target;
-  const formData = new FormData(form);
-  const vmId = formData.get('vmId');
-
-  const data = {
-    userId: formData.get('userId'),
-    expirationDate: formData.get('expirationDate')
   };
-
-  try {
-    const response = await fetch(`/api/admin/vps/${vmId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(data)
-    });
-
-    const result = await response.json();
-
-    if (response.ok) {
-      showToast('success', result.message || '<%= __('vps.admin.vm_updated_success') %>');
-      closeEditModal();
-      loadVMList();
-    } else {
-      showToast('error', result.error || '<%= __('vps.admin.vm_update_error') %>');
-    }
-  } catch (error) {
-    showToast('error', '<%= __('vps.admin.vm_update_error') %>: ' + error.message);
-  }
 }
-<% } %>
 </script>
+
 <%- include('../components/bottom') %>

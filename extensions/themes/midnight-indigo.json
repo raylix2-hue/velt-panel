@@ -1,0 +1,15 @@
+{
+  "id": "midnight-indigo",
+  "name": "Midnight Indigo",
+  "author": "Community",
+  "version": "1.0.0",
+  "description": "Gris nuit profond, accent indigo.",
+  "colors": {
+    "bg": "#09090d",
+    "surface": "#101118",
+    "card": "#0d0e14",
+    "border": "rgba(255, 255, 255, 0.08)",
+    "accent": "#6366f1"
+  },
+  "radius": "8px"
+}

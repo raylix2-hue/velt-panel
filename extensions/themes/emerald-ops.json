@@ -1,0 +1,15 @@
+{
+  "id": "emerald-ops",
+  "name": "Emerald Ops",
+  "author": "Community",
+  "version": "1.0.0",
+  "description": "Noir carbone, accent émeraude.",
+  "colors": {
+    "bg": "#070a09",
+    "surface": "#0e1311",
+    "card": "#0b0f0d",
+    "border": "rgba(255, 255, 255, 0.08)",
+    "accent": "#10b981"
+  },
+  "radius": "6px"
+}

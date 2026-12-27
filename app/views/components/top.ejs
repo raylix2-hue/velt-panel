@@ -11,16 +11,25 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        <% const _rawAccent = (typeof branding !== 'undefined' && branding && branding.accentColor) ? branding.accentColor : ''; %>
-        <% const _brandAccent = /^#[0-9a-fA-F]{6}$/.test(_rawAccent) ? _rawAccent : '#ea580c'; %>
+        <%
+          const _t = (typeof activeTheme !== 'undefined' && activeTheme && activeTheme.colors) ? activeTheme : null;
+          const _safeHex = (v, fb) => /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? v : fb;
+          const _rawAccent = (_t && _t.colors.accent) || (typeof branding !== 'undefined' && branding && branding.accentColor) || '';
+          const _brandBg = _safeHex(_t && _t.colors.bg, '#09090b');
+          const _brandSurface = _safeHex(_t && _t.colors.surface, '#111113');
+          const _brandCard = _safeHex(_t && _t.colors.card, '#0d0d0f');
+          const _brandAccent = _safeHex(_rawAccent, '#ea580c');
+          const _brandRadius = (_t && ['0px','4px','6px','8px','10px','12px'].includes(_t.radius)) ? _t.radius : '8px';
+        %>
         :root {
             color-scheme: dark;
-            --altare-bg: #09090b;
-            --altare-surface: #111113;
-            --altare-card: #0d0d0f;
+            --altare-bg: <%= _brandBg %>;
+            --altare-surface: <%= _brandSurface %>;
+            --altare-card: <%= _brandCard %>;
             --altare-border: rgba(255, 255, 255, 0.08);
             --altare-orange: <%= _brandAccent %>;
             --altare-orange-soft: rgba(234, 88, 12, 0.14);
+            --altare-radius: <%= _brandRadius %>;
         }
         * { box-sizing: border-box; }
         html, body {
@@ -39,7 +48,7 @@
         .altare-card {
             background-color: var(--altare-card);
             border: 1px solid var(--altare-border);
-            border-radius: 0.5rem;
+            border-radius: var(--altare-radius);
         }
         .status-dot-online {
             background-color: #10b981;

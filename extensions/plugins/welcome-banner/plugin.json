@@ -1,0 +1,13 @@
+{
+  "id": "welcome-banner",
+  "name": "Welcome Banner",
+  "author": "Community",
+  "version": "1.0.0",
+  "description": "Affiche un bandeau discret sur le dashboard.",
+  "enabled": false,
+  "slot": "dashboard_top",
+  "ui": {
+    "badge": "INFO",
+    "message": "Bienvenue sur votre console cloud."
+  }
+}
