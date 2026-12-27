@@ -22,30 +22,8 @@ async function renderData(req, theme, db) {
   let activeTheme = (await db.get("active_theme")) || null;
   let activePlugins = [];
   try {
-    const fsSync = require('fs');
-    const pluginsDir = path.resolve('./extensions/plugins');
-    const states = (await db.get("plugins_state")) || {};
-    if (fsSync.existsSync(pluginsDir)) {
-      for (const dir of fsSync.readdirSync(pluginsDir)) {
-        const mPath = path.join(pluginsDir, dir, 'plugin.json');
-        if (!fsSync.existsSync(mPath)) continue;
-        const p = JSON.parse(fsSync.readFileSync(mPath, 'utf8'));
-        if (p && p.id && (states[p.id] ?? p.enabled)) {
-          const cfg = (await db.get(`plugin_config-${p.id}`)) || {};
-          const mergedUi = {
-            badge: cfg.badge ?? p.ui?.badge ?? 'PLUGIN',
-            message: cfg.message ?? p.ui?.message ?? '',
-            color: cfg.color ?? p.ui?.color ?? '#ea580c'
-          };
-          activePlugins.push({
-            ...p,
-            slot: cfg.slot ?? p.slot ?? 'dashboard_top',
-            ui: mergedUi,
-            config: cfg
-          });
-        }
-      }
-    }
+    const { getEnabledPlugins } = require('./extensionLoader.js');
+    activePlugins = await getEnabledPlugins(db);
   } catch {}
 
   let renderdata = {

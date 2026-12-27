@@ -235,6 +235,14 @@ if (cluster.isMaster) {
     }
   }
 
+  // Mount Blueprint/Pelican-style extension & theme engine
+  try {
+    const extensionLoader = require('./app/handlers/extensionLoader.js');
+    extensionLoader.mountPluginRoutes(app, db);
+  } catch (extErr) {
+    console.error('[Extensions] Loader error:', extErr.message);
+  }
+
   // Centralized error handler (must be registered after routes)
   app.use(async (err, req, res, _next) => {
     console.error('[EXPRESS ERROR]', err.message);

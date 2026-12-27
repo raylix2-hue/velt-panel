@@ -39,6 +39,20 @@ module.exports.load = async function (router, db) {
         return res.redirect(req.session.userinfo ? "/dashboard" : "/auth");
       }
 
+      // Dynamic plugin pages (/ext/<id>)
+      if (req.path.startsWith("/ext/")) {
+        const extTheme = await getPages(req);
+        const { getEnabledPlugins, safeId } = require("../handlers/extensionLoader.js");
+        const extId = safeId(req.path.slice(5).split("/")[0]);
+        const enabledList = await getEnabledPlugins(db);
+        const plugin = enabledList.find(p => p.id === extId && p._hasPage);
+        const data = await renderData(req, extTheme, db);
+        if (!plugin) {
+          return res.status(404).render(extTheme.settings.errors.notFound, data);
+        }
+        return res.render(path.join(plugin._dir, "page.ejs"), { ...data, plugin, pluginConfig: plugin.config });
+      }
+
       if (
         req.session.pterodactyl &&
         req.session.pterodactyl.id !==

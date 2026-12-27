@@ -1,0 +1,17 @@
+{
+  "id": "status-widget",
+  "name": "Status Page",
+  "author": "Community",
+  "version": "1.0.0",
+  "description": "Page de statut complète (/ext/status-widget) avec API backend et CSS.",
+  "enabled": false,
+  "navItem": {
+    "label": "Statut",
+    "href": "/ext/status-widget"
+  },
+  "settings": [
+    { "key": "title", "label": "Titre", "type": "text", "default": "Statut du réseau" },
+    { "key": "message", "label": "Message", "type": "text", "default": "Tous les services répondent normalement." },
+    { "key": "accent", "label": "Couleur", "type": "color", "default": "#10b981" }
+  ]
+}
