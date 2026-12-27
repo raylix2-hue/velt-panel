@@ -168,6 +168,44 @@
     <% }); %>
   <% } %>
 
+  <!-- Velt v2: Quick Actions & Recent Activity -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+    <div class="velt-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Actions rapides</h2>
+        <span class="text-[10px] font-mono text-zinc-500">Velt v2</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" onclick="window.VeltV2?.openCommandPalette()" class="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.2] text-left text-zinc-200 transition">
+          <div class="font-medium">Palette rapide</div>
+          <div class="text-[10px] text-zinc-500 font-mono mt-0.5">Ctrl+K / ⌘K</div>
+        </button>
+        <button type="button" onclick="window.VeltV2?.openCustomizer()" class="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.2] text-left text-zinc-200 transition">
+          <div class="font-medium">Personnaliser</div>
+          <div class="text-[10px] text-zinc-500 font-mono mt-0.5">Shift+T</div>
+        </button>
+        <a href="/server/new" class="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.2] text-left text-zinc-200 transition">
+          <div class="font-medium">Nouveau serveur</div>
+          <div class="text-[10px] text-zinc-500 mt-0.5">Déployer une app</div>
+        </a>
+        <a href="/api/v2/export" class="px-3 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.2] text-left text-zinc-200 transition">
+          <div class="font-medium">Exporter config</div>
+          <div class="text-[10px] text-zinc-500 font-mono mt-0.5">JSON</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="velt-card p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Activité récente</h2>
+        <span class="text-[10px] text-zinc-500">Votre compte</span>
+      </div>
+      <div id="velt-dash-activity" class="space-y-1.5 text-xs text-zinc-400">
+        <div class="text-zinc-500">Aucune activité récente.</div>
+      </div>
+    </div>
+  </section>
+
   <% if (isLocalDemo) { %>
     <p class="text-[11px] text-zinc-500 text-center pb-4">
       Environnement de démonstration local : les métriques et serveurs Minecraft affichés sont simulés via <code class="font-mono text-zinc-400">demo/mock-pterodactyl.js</code>.
@@ -278,6 +316,26 @@
   pollOverview();
   setInterval(pollOverview, 4000);
 })();
+
+function renderVeltActivity(st) {
+  const el = document.getElementById('velt-dash-activity');
+  if (!el) return;
+  const items = (st && Array.isArray(st.activity)) ? st.activity.slice(0, 5) : [];
+  if (!items.length) {
+    el.innerHTML = '<div class="text-zinc-500">Aucune activité récente.</div>';
+    return;
+  }
+  el.innerHTML = items.map((a) => {
+    const t = a.at ? new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const msg = String(a.message || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    return `<div class="flex items-center justify-between gap-2 py-1 border-b border-white/[0.04] last:border-0">
+      <span class="text-zinc-200 truncate">${msg}</span>
+      <span class="text-[10px] font-mono text-zinc-500 shrink-0">${t}</span>
+    </div>`;
+  }).join('');
+}
+window.addEventListener('velt:state', (e) => renderVeltActivity(e.detail));
+if (window.VeltV2) renderVeltActivity(window.VeltV2.getState());
 </script>
 
 <%- include('./components/bottom') %>

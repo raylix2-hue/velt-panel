@@ -84,35 +84,52 @@
   </section>
 
   <!-- Apps Header Row -->
-  <div class="flex items-center justify-between gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
       <h1 class="text-2xl font-semibold tracking-tight text-white">Apps</h1>
       <span class="px-2 py-0.5 rounded-md bg-white/[0.08] text-xs font-medium text-zinc-300 tabular-nums"><%= serversData.length %></span>
     </div>
-    <a href="/server/new" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-sm font-medium text-white transition shrink-0">
+    <a href="/server/new" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-white transition shrink-0" style="background: var(--velt-accent)">
       <span>+</span>
       <span>Créer une app</span>
     </a>
   </div>
 
+  <!-- Velt v2 Filter / Sort / View Bar -->
+  <% if (serversData.length > 0) { %>
+  <div class="flex flex-wrap items-center gap-2">
+    <input id="srv-search" type="text" oninput="applySrvFilters()" placeholder="Rechercher un serveur..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg bg-[#0d0d0f] border border-white/[0.08] text-xs text-zinc-200 placeholder-zinc-500 outline-none focus:border-white/25">
+    <button type="button" id="srv-fav-filter" onclick="toggleFavOnly()" class="px-2.5 py-1.5 rounded-lg bg-[#0d0d0f] border border-white/[0.08] hover:border-white/20 text-xs text-zinc-300 transition">★ Favoris</button>
+    <select id="srv-sort" onchange="applySrvFilters()" class="px-2.5 py-1.5 rounded-lg bg-[#0d0d0f] border border-white/[0.08] text-xs text-zinc-300 outline-none">
+      <option value="fav">Favoris d'abord</option>
+      <option value="name">Nom (A–Z)</option>
+      <option value="ram">RAM (↓)</option>
+    </select>
+    <button type="button" id="srv-view-btn" onclick="toggleSrvView()" class="px-2.5 py-1.5 rounded-lg bg-[#0d0d0f] border border-white/[0.08] hover:border-white/20 text-xs text-zinc-300 transition" title="Grille / Liste">⊞</button>
+  </div>
+  <% } %>
+
   <!-- Server Cards List -->
-  <section class="space-y-3">
+  <section id="srv-cards-container" class="space-y-3">
     <% if (serversData.length === 0) { %>
       <div class="velt-card p-8 text-center space-y-2">
         <div class="text-base font-medium text-white">Aucun serveur pour l’instant</div>
         <p class="text-sm text-zinc-400">Créez votre premier serveur Minecraft en quelques secondes.</p>
         <div class="pt-2">
-          <a href="/server/new" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#ea580c] text-sm font-medium text-white">+ Créer une app</a>
+          <a href="/server/new" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white" style="background: var(--velt-accent)">+ Créer une app</a>
         </div>
       </div>
     <% } else { %>
       <% serversData.forEach(server => { const s = server.attributes; %>
         <a href="/server/manage?id=<%= s.identifier %>&numeric=<%= s.id %>&mode=server"
            data-app-card="<%= s.identifier %>"
+           data-app-name="<%= s.name.toLowerCase() %>"
+           data-app-ram="<%= s.limits.memory || 0 %>"
            class="block velt-card p-4 hover:border-white/[0.18] hover:bg-[#141417] transition group">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1 space-y-2.5">
               <div class="flex items-center gap-2.5">
+                <button type="button" data-fav-star="<%= s.identifier %>" onclick="event.preventDefault(); event.stopPropagation(); window.VeltV2?.toggleFavorite('<%= s.identifier %>')" class="text-zinc-600 hover:text-amber-400 transition text-sm leading-none" title="Épingler">☆</button>
                 <span class="text-base font-semibold text-white truncate group-hover:text-orange-400 transition"><%= s.name %></span>
                 <span class="app-dot w-2.5 h-2.5 rounded-full status-dot-offline shrink-0"></span>
               </div>
@@ -245,6 +262,83 @@
   refreshApps();
   setInterval(refreshApps, 4000);
 })();
+
+// Velt v2: Search, Favorites, Sort & Grid/List toggle
+let srvFavOnly = false;
+let srvGridMode = false;
+
+function getFavs() {
+  return (window.VeltV2?.getState()?.favorites) || [];
+}
+
+function updateFavStars() {
+  const favs = getFavs();
+  document.querySelectorAll('[data-fav-star]').forEach((btn) => {
+    const isFav = favs.includes(btn.dataset.favStar);
+    btn.textContent = isFav ? '★' : '☆';
+    btn.className = isFav ? 'text-amber-400 transition text-sm leading-none' : 'text-zinc-600 hover:text-amber-400 transition text-sm leading-none';
+  });
+}
+
+function toggleFavOnly() {
+  srvFavOnly = !srvFavOnly;
+  const b = document.getElementById('srv-fav-filter');
+  if (b) {
+    b.style.borderColor = srvFavOnly ? 'var(--velt-accent)' : '';
+    b.style.color = srvFavOnly ? '#fff' : '';
+  }
+  applySrvFilters();
+}
+
+function toggleSrvView() {
+  srvGridMode = !srvGridMode;
+  const c = document.getElementById('srv-cards-container');
+  if (!c) return;
+  if (srvGridMode) {
+    c.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+  } else {
+    c.className = 'space-y-3';
+  }
+  window.VeltV2?.savePrefs({ viewMode: srvGridMode ? 'grid' : 'list' }, true);
+}
+
+function applySrvFilters() {
+  const c = document.getElementById('srv-cards-container');
+  if (!c) return;
+  const q = (document.getElementById('srv-search')?.value || '').trim().toLowerCase();
+  const sort = document.getElementById('srv-sort')?.value || 'fav';
+  const favs = getFavs();
+  const cards = Array.from(c.querySelectorAll('[data-app-card]'));
+
+  cards.sort((a, b) => {
+    if (sort === 'name') return (a.dataset.appName || '').localeCompare(b.dataset.appName || '');
+    if (sort === 'ram') return Number(b.dataset.appRam || 0) - Number(a.dataset.appRam || 0);
+    const af = favs.includes(a.dataset.appCard) ? 1 : 0;
+    const bf = favs.includes(b.dataset.appCard) ? 1 : 0;
+    if (af !== bf) return bf - af;
+    return (a.dataset.appName || '').localeCompare(b.dataset.appName || '');
+  });
+
+  cards.forEach((card) => {
+    const matchesQ = !q || (card.dataset.appName || '').includes(q) || (card.dataset.appCard || '').toLowerCase().includes(q);
+    const matchesFav = !srvFavOnly || favs.includes(card.dataset.appCard);
+    card.style.display = matchesQ && matchesFav ? '' : 'none';
+    c.appendChild(card);
+  });
+}
+
+window.addEventListener('velt:state', (e) => {
+  updateFavStars();
+  applySrvFilters();
+  if (e.detail?.prefs?.viewMode === 'grid' && !srvGridMode) {
+    const c = document.getElementById('srv-cards-container');
+    if (c && c.querySelectorAll('[data-app-card]').length > 1) {
+      srvGridMode = true;
+      c.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+    }
+  }
+});
+updateFavStars();
 </script>
 
 <%- include('./components/bottom') %>

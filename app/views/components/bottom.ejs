@@ -1,10 +1,22 @@
     </div>
-    <footer class="mt-auto border-t border-white/[0.06] py-6 px-4 text-center text-xs text-zinc-500 space-y-2">
-      <div>Heliactyl Next <%= (typeof settings !== 'undefined' && settings.version) ? settings.version : '3.2.1-beta.1' %> • Mode Démo Local</div>
-      <div class="flex items-center justify-center gap-4 text-zinc-400">
-        <a href="/dashboard" class="hover:text-white transition">Statut</a>
-        <a href="/servers" class="hover:text-white transition">Apps</a>
-        <a href="/wallet" class="hover:text-white transition">Portefeuille</a>
+    <footer class="mt-auto border-t border-white/[0.06] py-5 px-4 text-xs text-zinc-500">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="font-medium text-zinc-400">Velt <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-300 font-mono">v2.0</span></span>
+          <span id="velt-ping-badge" class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 font-mono">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>--ms</span>
+          </span>
+          <span id="velt-footer-clock" class="text-[11px] text-zinc-500 font-mono tabular-nums">--:--:--</span>
+        </div>
+        <div class="flex items-center gap-4 text-zinc-400">
+          <button type="button" onclick="window.VeltV2 && window.VeltV2.openCommandPalette()" class="hover:text-white transition inline-flex items-center gap-1">
+            <span>Palette</span>
+            <kbd class="hidden sm:inline text-[9px] px-1 py-0.5 rounded bg-white/[0.06] font-mono text-zinc-400">Ctrl+K</kbd>
+          </button>
+          <button type="button" onclick="window.VeltV2 && window.VeltV2.openCustomizer()" class="hover:text-white transition">Thème</button>
+          <a href="/servers" class="hover:text-white transition">Serveurs</a>
+          <a href="/wallet" class="hover:text-white transition">Portefeuille</a>
+        </div>
       </div>
     </footer>
   </div>
