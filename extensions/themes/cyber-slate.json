@@ -1,0 +1,15 @@
+{
+  "id": "cyber-slate",
+  "name": "Cyber Slate",
+  "author": "Velt",
+  "version": "1.0.0",
+  "description": "Ardoise technique minimaliste, accent cyan électrique, bordures franches.",
+  "colors": {
+    "bg": "#0a0e13",
+    "surface": "#10161e",
+    "card": "#0d1219",
+    "border": "rgba(56, 189, 248, 0.14)",
+    "accent": "#06b6d4"
+  },
+  "radius": "6px"
+}

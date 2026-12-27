@@ -80,12 +80,31 @@ function getPlugins() {
 async function getActiveThemeCss(db) {
   const activeId = (await db.get('active_theme_id')) || 'velt-obsidian';
   const theme = getThemes().find(t => t.id === activeId);
-  if (!theme || !theme._hasCss || !theme._dir) return '';
-  try {
-    return fs.readFileSync(path.join(theme._dir, 'theme.css'), 'utf8');
-  } catch {
-    return '';
+  if (!theme) return '';
+  let css = '';
+  if (theme._hasCss && theme._dir) {
+    try {
+      css = fs.readFileSync(path.join(theme._dir, 'theme.css'), 'utf8');
+    } catch {}
   }
+  // Inject theme-specific CSS variables (Nebula / Liquid Glass config options)
+  try {
+    const cfg = (await db.get(`theme_config-${activeId}`)) || {};
+    const vars = [];
+    const safeCssVal = (v) => String(v || '').replace(/[;{}<>]/g, '').trim().slice(0, 220);
+    if (cfg.blur) vars.push(`--nebula-blur: ${safeCssVal(cfg.blur)}; --glass-blur: ${safeCssVal(cfg.blur)};`);
+    if (cfg.opacity) vars.push(`--nebula-opacity: ${safeCssVal(cfg.opacity)}; --glass-opacity: ${safeCssVal(cfg.opacity)};`);
+    if (cfg.glow) vars.push(`--nebula-glow: ${safeCssVal(cfg.glow)};`);
+    if (cfg.saturate) vars.push(`--glass-saturate: ${safeCssVal(cfg.saturate)};`);
+    if (cfg.wallpaper && /^https?:\/\//i.test(String(cfg.wallpaper))) {
+      const url = safeCssVal(cfg.wallpaper).replace(/["'()]/g, '');
+      vars.push(`--nebula-wallpaper: url("${url}"); --glass-wallpaper: url("${url}");`);
+    }
+    if (vars.length) {
+      css += `\n/* Theme Config Overrides */\n:root {\n  ${vars.join('\n  ')}\n}\n`;
+    }
+  } catch {}
+  return css;
 }
 
 async function getEnabledPlugins(db) {

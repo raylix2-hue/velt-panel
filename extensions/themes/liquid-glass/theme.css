@@ -1,0 +1,68 @@
+/* Velt Theme: Liquid Glass (Dark translucent glass with specular rim edges) */
+:root {
+  --glass-blur: 20px;
+  --glass-opacity: 0.50;
+  --glass-saturate: 175%;
+  --glass-wallpaper: none;
+  --velt-bg: #06080f;
+  --velt-surface: rgba(14, 18, 30, 0.62);
+  --velt-card: rgba(18, 24, 38, var(--glass-opacity));
+  --velt-border: rgba(255, 255, 255, 0.16);
+  --velt-radius: 12px;
+}
+
+body {
+  background-color: var(--velt-bg) !important;
+  background-image:
+    radial-gradient(48% 42% at 12% 8%, rgba(56, 189, 248, 0.28) 0%, transparent 65%),
+    radial-gradient(45% 40% at 86% 14%, rgba(168, 85, 247, 0.25) 0%, transparent 68%),
+    radial-gradient(55% 45% at 24% 88%, rgba(16, 185, 129, 0.18) 0%, transparent 70%),
+    radial-gradient(50% 42% at 82% 84%, rgba(244, 63, 94, 0.16) 0%, transparent 70%),
+    var(--glass-wallpaper);
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+}
+
+header {
+  background: rgba(12, 16, 26, 0.48) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(var(--glass-saturate)) brightness(106%) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(var(--glass-saturate)) brightness(106%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.velt-card,
+#application main .bg-white\/5,
+#application main .bg-zinc-900\/50 {
+  position: relative;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(16, 22, 36, var(--glass-opacity)) 52%, rgba(10, 14, 24, calc(var(--glass-opacity) + 0.08)) 100%) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(105%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(105%);
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.velt-card:hover {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#console-output {
+  background: rgba(6, 9, 16, 0.62) !important;
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .velt-card, header, #console-output {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #0f1420 !important;
+  }
+}

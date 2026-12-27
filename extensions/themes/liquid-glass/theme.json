@@ -1,0 +1,21 @@
+{
+  "id": "liquid-glass",
+  "name": "Liquid Glass",
+  "author": "Velt",
+  "version": "2.0.0",
+  "description": "Verre liquide sombre avec réfraction douce, bords spéculaires fins et fond maillé lumineux.",
+  "colors": {
+    "bg": "#06080f",
+    "surface": "#0c101b",
+    "card": "#101624",
+    "border": "rgba(255, 255, 255, 0.16)",
+    "accent": "#38bdf8"
+  },
+  "radius": "12px",
+  "settings": [
+    { "key": "blur", "label": "Intensité du flou (px)", "type": "text", "default": "20px" },
+    { "key": "opacity", "label": "Teinte du verre (0.25 - 0.85)", "type": "text", "default": "0.50" },
+    { "key": "saturate", "label": "Saturation backdrop (%)", "type": "text", "default": "175%" },
+    { "key": "wallpaper", "label": "Image de fond (URL HTTPS)", "type": "text", "default": "" }
+  ]
+}

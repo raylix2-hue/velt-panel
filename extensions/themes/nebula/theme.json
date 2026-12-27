@@ -1,0 +1,21 @@
+{
+  "id": "nebula",
+  "name": "Nebula",
+  "author": "Velt",
+  "version": "2.0.0",
+  "description": "Style Nebula cosmique (slate-indigo, flou subtil, lueur ambiante, wallpaper & transparence configurables).",
+  "colors": {
+    "bg": "#080b12",
+    "surface": "#0f1420",
+    "card": "#111726",
+    "border": "rgba(148, 163, 184, 0.14)",
+    "accent": "#6366f1"
+  },
+  "radius": "10px",
+  "settings": [
+    { "key": "blur", "label": "Intensité du flou (px)", "type": "text", "default": "14px" },
+    { "key": "opacity", "label": "Opacité des cartes (0.4 - 1)", "type": "text", "default": "0.78" },
+    { "key": "wallpaper", "label": "Image de fond (URL HTTPS)", "type": "text", "default": "" },
+    { "key": "glow", "label": "Lueur ambiante", "type": "text", "default": "0.20" }
+  ]
+}

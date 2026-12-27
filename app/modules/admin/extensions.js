@@ -113,11 +113,21 @@ function sanitizePlugin(raw, forcedId = null) {
 function readThemes() {
   ensureDirs();
   const list = [];
-  for (const file of fs.readdirSync(THEMES_DIR)) {
-    if (!file.endsWith(".json")) continue;
+  for (const entry of fs.readdirSync(THEMES_DIR)) {
+    const full = path.join(THEMES_DIR, entry);
     try {
-      const data = JSON.parse(fs.readFileSync(path.join(THEMES_DIR, file), "utf8"));
-      if (data && data.id && data.colors) list.push(data);
+      const stat = fs.statSync(full);
+      if (stat.isFile() && entry.endsWith(".json")) {
+        const data = JSON.parse(fs.readFileSync(full, "utf8"));
+        if (data && data.id && data.colors) list.push({ ...data, _hasCss: false });
+      } else if (stat.isDirectory()) {
+        const manifest = path.join(full, "theme.json");
+        if (!fs.existsSync(manifest)) continue;
+        const data = JSON.parse(fs.readFileSync(manifest, "utf8"));
+        if (data && data.id && data.colors) {
+          list.push({ ...data, _hasCss: fs.existsSync(path.join(full, "theme.css")) });
+        }
+      }
     } catch {}
   }
   return list;
@@ -375,8 +385,13 @@ module.exports.load = async function (router, db) {
         config: cfg
       });
     }
+    const hydratedThemes = [];
+    for (const t of themes) {
+      const cfg = (await db.get(`theme_config-${t.id}`)) || {};
+      hydratedThemes.push({ ...t, config: cfg });
+    }
     res.json({
-      themes,
+      themes: hydratedThemes,
       activeThemeId,
       branding,
       plugins: hydratedPlugins
@@ -384,6 +399,25 @@ module.exports.load = async function (router, db) {
   });
 
   // ==================== THEMES CRUD + IMPORT/EXPORT ====================
+  router.post("/admin/themes/config", adminOnly, async (req, res) => {
+    const id = safeId(req.body?.id);
+    const theme = readThemes().find(t => t.id === id);
+    if (!theme) return res.status(404).json({ error: "Thème introuvable." });
+    const raw = req.body?.config && typeof req.body.config === "object" ? req.body.config : {};
+    const safeVal = (v, max = 220) => String(v ?? "").replace(/[;{}<>]/g, "").trim().slice(0, max);
+    const cfg = {};
+    if (raw.blur !== undefined) cfg.blur = safeVal(raw.blur, 16);
+    if (raw.opacity !== undefined) cfg.opacity = safeVal(raw.opacity, 10);
+    if (raw.glow !== undefined) cfg.glow = safeVal(raw.glow, 10);
+    if (raw.saturate !== undefined) cfg.saturate = safeVal(raw.saturate, 12);
+    if (raw.wallpaper !== undefined) {
+      const w = safeVal(raw.wallpaper, 260);
+      cfg.wallpaper = (!w || isSafeHttpUrl(w)) ? w : "";
+    }
+    await db.set(`theme_config-${id}`, cfg);
+    res.json({ ok: true, id, config: cfg });
+  });
+
   router.post("/admin/themes/apply", adminOnly, async (req, res) => {
     const id = safeId(req.body?.id);
     const theme = readThemes().find(t => t.id === id);

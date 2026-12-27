@@ -1,0 +1,56 @@
+/* Velt Theme: Nebula (inspired by cosmic slate-indigo designer themes) */
+:root {
+  --nebula-blur: 14px;
+  --nebula-opacity: 0.78;
+  --nebula-glow: 0.20;
+  --nebula-wallpaper: none;
+  --velt-bg: #080b12;
+  --velt-surface: #0f1420;
+  --velt-card: rgba(17, 23, 38, var(--nebula-opacity));
+  --velt-border: rgba(148, 163, 184, 0.15);
+  --velt-radius: 10px;
+}
+
+body {
+  background-color: var(--velt-bg) !important;
+  background-image:
+    radial-gradient(60% 45% at 15% 0%, rgba(99, 102, 241, var(--nebula-glow)) 0%, transparent 70%),
+    radial-gradient(50% 40% at 88% 12%, rgba(56, 189, 248, calc(var(--nebula-glow) * 0.75)) 0%, transparent 72%),
+    radial-gradient(55% 45% at 50% 100%, rgba(139, 92, 246, calc(var(--nebula-glow) * 0.55)) 0%, transparent 70%),
+    var(--nebula-wallpaper);
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+}
+
+header {
+  background: rgba(8, 11, 18, 0.72) !important;
+  backdrop-filter: blur(var(--nebula-blur)) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(var(--nebula-blur)) saturate(140%) !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+
+.velt-card,
+#application main .bg-white\/5,
+#application main .bg-zinc-900\/50 {
+  background: var(--velt-card) !important;
+  backdrop-filter: blur(var(--nebula-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--nebula-blur)) saturate(135%);
+  border: 1px solid var(--velt-border) !important;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.velt-card:hover {
+  border-color: rgba(129, 140, 248, 0.32) !important;
+}
+
+#console-output {
+  background: rgba(5, 8, 14, 0.88) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .velt-card, header {
+    backdrop-filter: none !important;
+    background: #101522 !important;
+  }
+}
