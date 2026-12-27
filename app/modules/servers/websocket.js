@@ -153,11 +153,9 @@ module.exports.load = async function(router, db) {
         const wsCredentials = await ClientAPI.getWebSocketCredentials(
           serverId
         );
-        if (
-          wsCredentials?.data &&
-          (settings.pterodactyl.domain.includes('127.0.0.1') ||
-            settings.pterodactyl.domain.includes('localhost'))
-        ) {
+        const rawSocket = String(wsCredentials?.data?.socket || '');
+        const isLoopbackSocket = rawSocket.includes('127.0.0.1') || rawSocket.includes('localhost');
+        if (wsCredentials?.data && isLoopbackSocket) {
           const proto = req.secure || req.headers['x-forwarded-proto'] === 'https' ? 'wss' : 'ws';
           const host = req.headers.host || `localhost:${settings.website.port}`;
           wsCredentials.data.socket = `${proto}://${host}/api/server/${serverId}/ws`;
