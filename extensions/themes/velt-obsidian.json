@@ -3,13 +3,13 @@
   "name": "Velt Obsidian",
   "author": "Community",
   "version": "1.0.0",
-  "description": "Noir obsidian minimaliste, accent orange.",
+  "description": "Noir pur minimaliste, bordures nettes et accent orange.",
   "colors": {
-    "bg": "#09090b",
-    "surface": "#111113",
-    "card": "#0d0d0f",
-    "border": "rgba(255, 255, 255, 0.08)",
-    "accent": "#ea580c"
+    "bg": "#000000",
+    "surface": "#171717",
+    "card": "#171717",
+    "border": "#262626",
+    "accent": "#d2460c"
   },
   "radius": "8px"
 }

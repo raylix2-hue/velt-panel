@@ -6,258 +6,303 @@
   const currentMode = req.query.mode || 'server';
   const currentSrvObj = allUserServers.find(s => s.attributes.identifier === currentId);
   const currentSrvName = currentSrvObj ? currentSrvObj.attributes.name : currentId;
-  const isLocalDemo = settings.pterodactyl.domain.includes('127.0.0.1') || settings.pterodactyl.domain.includes('localhost');
+  const _qs = `id=${encodeURIComponent(currentId)}&numeric=${encodeURIComponent(currentNumeric)}&mode=${encodeURIComponent(currentMode)}`;
+  const _sidebarLinks = [
+    { href: `/server/manage?${_qs}`, label: 'Console', active: true, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/>' },
+    { href: `/server/statistics?${_qs}`, label: 'Statistiques', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>' },
+    { href: `/server/files?${_qs}`, label: 'Fichiers', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>' },
+    { href: `/server/backups?${_qs}`, label: 'Sauvegardes', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>' },
+    { href: `/server/automations?${_qs}`, label: 'Planifications', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+    { href: `/server/allocations?${_qs}`, label: 'Réseau', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/>' },
+    { href: `/server/plugins?${_qs}`, label: 'Plugins', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M14.25 6.087c0-.355.186-.676.401-.959.221-.29.349-.634.349-1.003 0-1.036-1.007-1.875-2.25-1.875s-2.25.84-2.25 1.875c0 .369.128.713.349 1.003.215.283.401.604.401.959v0a.64.64 0 01-.657.643 48.39 48.39 0 01-4.163-.3c.186 1.613.293 3.25.315 4.907a.656.656 0 01-.658.663v0c-.355 0-.676-.186-.959-.401a1.647 1.647 0 00-1.003-.349c-1.036 0-1.875 1.007-1.875 2.25s.84 2.25 1.875 2.25c.369 0 .713-.128 1.003-.349.283-.215.604-.401.959-.401v0c.31 0 .555.26.532.57a48.039 48.039 0 01-.642 5.056c1.518.19 3.058.309 4.616.354a.64.64 0 00.657-.643v0c0-.355-.186-.676-.401-.959a1.647 1.647 0 01-.349-1.003c0-1.035 1.008-1.875 2.25-1.875 1.243 0 2.25.84 2.25 1.875 0 .369-.128.713-.349 1.003-.215.283-.4.604-.4.959v0c0 .333.277.599.61.58a48.1 48.1 0 005.427-.63 48.05 48.05 0 00.582-4.717.532.532 0 00-.533-.57v0c-.355 0-.676.186-.959.401-.29.221-.634.349-1.003.349-1.035 0-1.875-1.007-1.875-2.25s.84-2.25 1.875-2.25c.37 0 .713.128 1.003.349.283.215.604.401.959.401v0a.656.656 0 00.658-.663 48.422 48.422 0 00-.37-5.36c-1.886.342-3.81.574-5.766.689a.578.578 0 01-.61-.58v0z"/>' },
+    { href: `/server/worlds?${_qs}`, label: 'Mondes', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.893 13.393l-1.135-1.135a2.252 2.252 0 01-.421-.585l-1.08-2.16a.414.414 0 00-.663-.107.827.827 0 01-.812.21l-1.273-.363a.89.89 0 00-.738 1.595l.587.39c.59.395.674 1.23.172 1.732l-.2.2c-.212.212-.33.498-.33.796v.41c0 .409-.11.809-.32 1.158l-1.315 2.191a2.11 2.11 0 01-1.81 1.025 1.055 1.055 0 01-1.055-1.055v-1.172c0-.92-.56-1.747-1.414-2.089l-.655-.261a2.25 2.25 0 01-1.383-2.46l.007-.042a2.25 2.25 0 01.29-.787l.09-.15a2.25 2.25 0 012.37-1.048l1.178.236a1.125 1.125 0 001.302-.795l.208-.73a1.125 1.125 0 00-.578-1.315l-.665-.332-.091.091a2.25 2.25 0 01-1.591.659h-.18c-.249 0-.487.1-.662.274a.931.931 0 01-1.458-1.137l1.411-2.353a2.25 2.25 0 00.286-.76m11.928 9.869A9 9 0 008.965 3.525m11.928 9.868A9 9 0 118.965 3.525"/>' },
+    { href: `/server/subusers?${_qs}`, label: 'Sous-utilisateurs', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>' },
+    { href: `/server/settings?${_qs}`, label: 'Paramètres', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>' },
+    { href: `/server/logs?${_qs}`, label: 'Activité', active: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"/>' }
+  ];
 %>
 
-<main class="w-full px-3 sm:px-6 pb-8 pt-2 sm:pt-4 space-y-4">
-  <!-- Top sub-bar: Server selector (left) + Section selector (right) -->
-  <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
-    <!-- Server Switcher -->
-    <div class="relative min-w-0" x-data="{ srvOpen: false }">
-      <button @click="srvOpen = !srvOpen" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-sm font-medium text-white transition max-w-[170px] sm:max-w-xs">
-        <span class="truncate" id="switcher-server-name"><%= currentSrvName %></span>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 text-zinc-400 shrink-0">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/>
-        </svg>
-      </button>
-      <div x-show="srvOpen" @click.outside="srvOpen = false" x-transition class="absolute left-0 mt-1.5 w-60 rounded-xl bg-[#141417] border border-white/[0.1] shadow-2xl p-1.5 z-50" style="display:none;">
-        <div class="px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-zinc-500">Serveurs</div>
-        <% allUserServers.forEach(srv => { const attr = srv.attributes; %>
-          <a href="/server/manage?id=<%= attr.identifier %>&numeric=<%= attr.id %>&mode=server"
-             class="flex items-center justify-between px-2.5 py-2 rounded-lg text-sm transition <%= attr.identifier === currentId ? 'bg-white/[0.08] text-white' : 'text-zinc-300 hover:bg-white/[0.05]' %>">
-            <span class="truncate"><%= attr.name %></span>
-            <span class="text-[11px] font-mono text-zinc-500 ml-2"><%= attr.identifier %></span>
-          </a>
-        <% }); %>
-        <a href="/servers" class="block mt-1 pt-1.5 border-t border-white/[0.06] px-2.5 py-1.5 text-xs text-zinc-400 hover:text-white">← Tous les serveurs</a>
-      </div>
+<div class="w-full flex flex-col md:flex-row min-h-[calc(100vh-8rem)]">
+  <!-- Desktop Persistent Left Sub-Sidebar -->
+  <aside class="hidden md:flex md:flex-col md:w-52 md:shrink-0 bg-neutral-950 border-r border-neutral-800/80 px-2.5 py-4 space-y-4">
+    <div class="px-2.5 py-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-200 border-b border-neutral-800/80 pb-3">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4 text-neutral-400 shrink-0">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
+      </svg>
+      <span class="truncate" id="sidebar-server-name"><%= currentSrvName %></span>
     </div>
 
-    <!-- Section Switcher (Console / Fichiers / Backups / etc.) -->
-    <div class="relative shrink-0" x-data="{ secOpen: false }">
-      <button @click="secOpen = !secOpen" class="inline-flex items-center justify-between gap-2 min-w-[140px] sm:min-w-[180px] px-3 py-1.5 rounded-lg bg-[#141417] border border-white/[0.1] hover:border-white/[0.2] text-sm font-medium text-white transition">
-        <span class="inline-flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4 text-zinc-400">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/>
+    <nav class="space-y-0.5" aria-label="Navigation serveur">
+      <% _sidebarLinks.forEach(item => { %>
+        <a href="<%= item.href %>"
+           class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium transition <%= item.active ? 'bg-neutral-800 border border-neutral-700 text-white' : 'text-neutral-400 hover:text-neutral-100 hover:bg-neutral-900 border border-transparent' %>">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4 h-4 shrink-0">
+            <%- item.icon %>
           </svg>
-          Console
-        </span>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 text-zinc-400">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/>
-        </svg>
-      </button>
-      <div x-show="secOpen" @click.outside="secOpen = false" x-transition class="absolute right-0 mt-1.5 w-48 rounded-xl bg-[#141417] border border-white/[0.1] shadow-2xl p-1.5 z-50 text-sm" style="display:none;">
-        <a href="/server/manage?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg bg-white/[0.08] text-white">Console</a>
-        <a href="/server/files?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05]">Fichiers</a>
-        <a href="/server/backups?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05]">Backups</a>
-        <a href="/server/allocations?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05]">Réseau / Ports</a>
-        <a href="/server/plugins?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05]">Plugins</a>
-        <a href="/server/subusers?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05]">Sous-utilisateurs</a>
-        <a href="/server/settings?id=<%= currentId %>&numeric=<%= currentNumeric %>&mode=<%= currentMode %>" class="block px-2.5 py-2 rounded-lg text-zinc-300 hover:bg-white/[0.05]">Paramètres</a>
+          <span class="truncate"><%= item.label %></span>
+        </a>
+      <% }); %>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-w-0 px-3 sm:px-6 pb-8 pt-3 sm:pt-5 space-y-5">
+    <!-- Mobile Sub-bar: Server selector (left) + Section selector (right) -->
+    <div class="flex md:hidden items-center justify-between gap-2 pb-3 border-b border-neutral-800">
+      <div class="relative min-w-0" x-data="{ srvOpen: false }">
+        <button @click="srvOpen = !srvOpen" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md hover:bg-neutral-800 text-sm font-medium text-white transition max-w-[170px]">
+          <span class="truncate" id="switcher-server-name"><%= currentSrvName %></span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 text-neutral-400 shrink-0">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/>
+          </svg>
+        </button>
+        <div x-show="srvOpen" @click.outside="srvOpen = false" x-transition class="absolute left-0 mt-1.5 w-60 rounded-lg bg-neutral-900 border border-neutral-800 shadow-2xl p-1.5 z-50" style="display:none;">
+          <div class="px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-neutral-500">Apps</div>
+          <% allUserServers.forEach(srv => { const attr = srv.attributes; %>
+            <a href="/server/manage?id=<%= attr.identifier %>&numeric=<%= attr.id %>&mode=server"
+               class="flex items-center justify-between px-2.5 py-2 rounded-md text-sm transition <%= attr.identifier === currentId ? 'bg-neutral-800 text-white' : 'text-neutral-300 hover:bg-neutral-800/60' %>">
+              <span class="truncate"><%= attr.name %></span>
+              <span class="text-[11px] font-mono text-neutral-500 ml-2"><%= attr.identifier %></span>
+            </a>
+          <% }); %>
+          <a href="/servers" class="block mt-1 pt-1.5 border-t border-neutral-800 px-2.5 py-1.5 text-xs text-neutral-400 hover:text-white">← Toutes les apps</a>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Server Title, Status, Meta & Address Copy -->
-  <section class="space-y-2.5">
-    <div class="flex items-center gap-3">
-      <span id="srv-status-dot" class="w-3 h-3 rounded-full status-dot-offline shrink-0"></span>
-      <h1 id="server-name" class="text-2xl sm:text-3xl font-semibold tracking-tight text-white truncate"><%= currentSrvName %></h1>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-zinc-400">
-      <span id="status-text" class="text-zinc-300 font-medium">Connexion...</span>
-      <span class="text-zinc-600">•</span>
-      <span id="srv-egg-name">Minecraft Paper</span>
-      <span class="text-zinc-600">•</span>
-      <span id="srv-node-loc">🇫🇷 Paris</span>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-mono text-zinc-300">
-      <span class="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0"></span>
-      <button type="button" onclick="copyServerAddress()" class="inline-flex items-center gap-1.5 hover:text-white transition truncate max-w-full" title="Copier l'adresse">
-        <span id="server-ip" class="truncate">Chargement...</span>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-3.5 h-3.5 text-zinc-500 shrink-0">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/>
-        </svg>
-      </button>
-      <span class="text-zinc-600">•</span>
-      <span id="server-node" class="text-zinc-500">eu-paris-01</span>
-      <span id="copy-feedback" class="hidden text-[11px] font-sans text-emerald-400">Copié !</span>
-    </div>
-
-    <!-- 3 Horizontal Power Action Buttons -->
-    <div class="grid grid-cols-3 gap-2 pt-2">
-      <button id="start-btn" onclick="sendPowerAction('start')"
-              class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs sm:text-sm font-medium transition border border-orange-500/30 bg-[#ea580c] hover:bg-[#c2410c] text-white disabled:opacity-45 disabled:bg-[#7c2d12] disabled:text-orange-100/70 disabled:cursor-not-allowed">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 shrink-0">
-          <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd"/>
-        </svg>
-        <span class="truncate">Démarrer</span>
-      </button>
-
-      <button id="restart-btn" onclick="sendPowerAction('restart')"
-              class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs sm:text-sm font-medium transition border border-white/[0.1] bg-[#18181b] hover:bg-[#27272a] text-zinc-100 disabled:opacity-45 disabled:cursor-not-allowed">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 shrink-0">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
-        </svg>
-        <span class="truncate">Redémarrer</span>
-      </button>
-
-      <button id="stop-btn" onclick="sendPowerAction('stop')"
-              class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs sm:text-sm font-medium transition border border-white/[0.1] bg-[#18181b] hover:bg-[#27272a] text-zinc-100 disabled:opacity-45 disabled:cursor-not-allowed">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 shrink-0">
-          <path fill-rule="evenodd" d="M4.5 7.5a3 3 0 013-3h9a3 3 0 013 3v9a3 3 0 01-3 3h-9a3 3 0 01-3-3v-9z" clip-rule="evenodd"/>
-        </svg>
-        <span class="truncate">Arrêter</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- Connection warning (only shown if WS fails) -->
-  <div id="ws-error-banner" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
-    Connexion WebSocket interrompue — reconnexion en cours...
-  </div>
-
-  <!-- Terminal Card -->
-  <section class="velt-card overflow-hidden">
-    <!-- Terminal Header -->
-    <div class="px-3.5 py-2.5 border-b border-white/[0.08] bg-[#111113] flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2">
-        <span id="term-status-dot" class="w-2.5 h-2.5 rounded-full status-dot-offline"></span>
-        <span id="term-status-label" class="font-medium text-zinc-200">Connexion...</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 text-zinc-400">
-        <input id="console-filter" type="text" oninput="filterConsoleLogs(this.value)" placeholder="Filtrer..." class="w-24 sm:w-32 px-2 py-1 rounded bg-black/40 border border-white/[0.08] text-[11px] text-zinc-200 placeholder-zinc-500 outline-none focus:border-white/25">
-        <button type="button" id="autoscroll-btn" onclick="toggleAutoScroll()" class="hover:text-white transition text-[11px] text-emerald-400" title="Auto-scroll">Auto ↓</button>
-        <button type="button" onclick="copyAllLogs()" class="hover:text-white transition text-[11px]" title="Copier les logs">Copier</button>
-        <button type="button" onclick="downloadLogs()" class="hover:text-white transition text-[11px]" title="Télécharger .log">.log</button>
-        <button type="button" onclick="scrollConsoleToBottom()" class="hover:text-white transition text-[11px]" title="Aller en bas">↓</button>
-        <button type="button" onclick="clearConsole()" class="hover:text-white transition text-[11px]">Effacer</button>
+      <div class="relative shrink-0" x-data="{ secOpen: false }">
+        <button @click="secOpen = !secOpen" class="inline-flex items-center justify-between gap-2 min-w-[140px] px-3 py-1.5 rounded-md bg-neutral-900 border border-neutral-800 text-sm font-medium text-white transition">
+          <span class="inline-flex items-center gap-2">Console</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 text-neutral-400">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/>
+          </svg>
+        </button>
+        <div x-show="secOpen" @click.outside="secOpen = false" x-transition class="absolute right-0 mt-1.5 w-48 rounded-lg bg-neutral-900 border border-neutral-800 shadow-2xl p-1.5 z-50 text-sm" style="display:none;">
+          <% _sidebarLinks.forEach(item => { %>
+            <a href="<%= item.href %>" class="block px-2.5 py-2 rounded-md <%= item.active ? 'bg-neutral-800 text-white' : 'text-neutral-300 hover:bg-neutral-800/60' %>"><%= item.label %></a>
+          <% }); %>
+        </div>
       </div>
     </div>
 
-    <!-- Quick Snippets Bar -->
-    <div id="velt-snippets-bar" class="px-3 py-1.5 border-b border-white/[0.06] bg-[#0e0e11] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-      <span class="text-zinc-500 shrink-0 mr-1">Snippets</span>
-      <div id="velt-snippets-list" class="flex items-center gap-1.5"></div>
-      <button type="button" onclick="promptAddSnippet()" class="px-2 py-0.5 rounded bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-300 shrink-0">+ Ajouter</button>
+    <!-- Desktop Breadcrumb -->
+    <div class="hidden md:flex items-center gap-2 text-xs text-neutral-400">
+      <a href="/dashboard" class="hover:text-neutral-200 transition">Default team</a>
+      <span class="text-neutral-600">/</span>
+      <span class="text-neutral-300" id="breadcrumb-server-name"><%= currentSrvName %></span>
+      <span class="text-neutral-600">/</span>
+      <span class="text-neutral-100 font-medium">Console</span>
     </div>
 
-    <!-- Console Output -->
-    <div id="console-output"
-         class="h-[340px] sm:h-[400px] overflow-y-auto bg-[#0a0a0c] px-3 sm:px-4 py-3 font-mono text-[11.5px] sm:text-xs leading-relaxed text-zinc-200 space-y-1 break-words">
-      <div class="text-zinc-500">Initialisation de la console...</div>
+    <!-- Server Hero & Inline Power Controls -->
+    <section class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex items-center gap-2.5">
+          <span id="srv-status-dot" class="ui-status-square ui-tone-neutral"></span>
+          <h1 id="server-name" class="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-100 truncate"><%= currentSrvName %></h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-400">
+          <span id="status-text" class="text-neutral-200 font-medium">Connexion...</span>
+          <span class="text-neutral-600">•</span>
+          <span id="srv-egg-name">Minecraft Paper</span>
+          <span class="text-neutral-600">•</span>
+          <span id="srv-node-loc">🇫🇷 Paris</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-neutral-300">
+          <button type="button" onclick="copyServerAddress()" class="inline-flex items-center gap-1.5 hover:text-white transition truncate max-w-full" title="Copier l'adresse">
+            <span id="server-ip" class="truncate">Chargement...</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-3.5 h-3.5 text-neutral-500 shrink-0">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/>
+            </svg>
+          </button>
+          <span class="text-neutral-600">•</span>
+          <span id="server-node" class="text-neutral-500">eu-paris-01</span>
+          <span id="copy-feedback" class="hidden text-[11px] font-sans text-emerald-400">Copié !</span>
+        </div>
+      </div>
+
+      <!-- 3 Power Action Buttons -->
+      <div class="grid grid-cols-3 sm:flex items-center gap-2 shrink-0">
+        <button id="start-btn" onclick="sendPowerAction('start')"
+                class="ui-button-accent inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs sm:text-[13px] font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 shrink-0">
+            <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd"/>
+          </svg>
+          <span class="truncate">Démarrer</span>
+        </button>
+
+        <button id="restart-btn" onclick="sendPowerAction('restart')"
+                class="ui-button-secondary inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs sm:text-[13px] font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 shrink-0">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+          </svg>
+          <span class="truncate">Redémarrer</span>
+        </button>
+
+        <button id="stop-btn" onclick="sendPowerAction('stop')"
+                class="ui-button-secondary inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs sm:text-[13px] font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3 shrink-0">
+            <path fill-rule="evenodd" d="M4.5 7.5a3 3 0 013-3h9a3 3 0 013 3v9a3 3 0 01-3 3h-9a3 3 0 01-3-3v-9z" clip-rule="evenodd"/>
+          </svg>
+          <span class="truncate">Arrêter</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Connection warning (only shown if WS fails) -->
+    <div id="ws-error-banner" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
+      Connexion WebSocket interrompue — reconnexion en cours...
     </div>
 
-    <!-- Command Input Bar -->
-    <form id="command-form" class="border-t border-white/[0.08] bg-[#0e0e10] px-3 py-2 flex items-center gap-2">
-      <span class="text-zinc-500 font-mono text-sm pl-1 select-none">&gt;</span>
-      <input id="command-input"
-             type="text"
-             autocomplete="off"
-             placeholder="Saisissez une commande"
-             class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none py-1 font-mono" />
-      <button type="submit"
-              aria-label="Envoyer la commande"
-              class="w-9 h-9 rounded-lg bg-[#18181b] hover:bg-orange-600/20 border border-white/[0.08] hover:border-orange-500/40 flex items-center justify-center text-zinc-300 hover:text-orange-400 transition shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
-        </svg>
-      </button>
-    </form>
-  </section>
+    <!-- Main Console + 2x2 Sparkline Grid (Side-by-side on lg+) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Terminal Card (7/12) -->
+      <section class="lg:col-span-7 ui-terminal-screen overflow-hidden flex flex-col">
+        <!-- Terminal Header -->
+        <div class="px-3.5 py-2.5 border-b border-neutral-800/80 bg-[#121212] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="term-status-dot" class="ui-status-square ui-tone-neutral"></span>
+            <span id="term-status-label" class="font-medium text-neutral-200">Connexion...</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-neutral-400">
+            <input id="console-filter" type="text" oninput="filterConsoleLogs(this.value)" placeholder="Filtrer..." class="w-24 sm:w-28 px-2 py-1 rounded bg-black/60 border border-neutral-800 text-[11px] text-neutral-200 placeholder-neutral-500 outline-none focus:border-neutral-600">
+            <button type="button" id="autoscroll-btn" onclick="toggleAutoScroll()" class="hover:text-white transition text-[11px] text-emerald-400" title="Auto-scroll">Auto ↓</button>
+            <button type="button" onclick="copyAllLogs()" class="hover:text-white transition text-[11px]" title="Copier les logs">Copier</button>
+            <button type="button" onclick="downloadLogs()" class="hover:text-white transition text-[11px]" title="Télécharger .log">.log</button>
+            <button type="button" onclick="scrollConsoleToBottom()" class="hover:text-white transition text-[11px]" title="Aller en bas">↓ Dernière</button>
+            <button type="button" onclick="clearConsole()" class="hover:text-white transition text-[11px]">Effacer</button>
+          </div>
+        </div>
 
-  <!-- 2x2 Live Metric Cards with Velt Accent Sparklines -->
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <!-- Memory -->
-    <div class="velt-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-      <div>
-        <div class="text-xs sm:text-sm text-zinc-400">Mémoire</div>
-        <div id="metric-mem" class="text-xl sm:text-2xl font-semibold text-white mt-1.5 tabular-nums">0.00 GiB</div>
-        <div id="metric-mem-limit" class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 tabular-nums">sur 4.00 GiB</div>
-      </div>
-      <div class="h-10 mt-3 flex items-end">
-        <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full">
-          <path id="spark-mem-area" d="" fill="rgba(234,88,12,0.16)"></path>
-          <path id="spark-mem-line" d="M0,34 L120,34" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"></path>
-          <circle id="spark-mem-dot" cx="118" cy="34" r="2.5" fill="#f97316"></circle>
-        </svg>
-      </div>
+        <!-- Quick Snippets Bar -->
+        <div id="velt-snippets-bar" class="px-3 py-1.5 border-b border-neutral-800/60 bg-[#0e0e0e] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+          <span class="text-neutral-500 shrink-0 mr-1">Snippets</span>
+          <div id="velt-snippets-list" class="flex items-center gap-1.5"></div>
+          <button type="button" onclick="promptAddSnippet()" class="px-2 py-0.5 rounded bg-neutral-800/70 hover:bg-neutral-800 border border-neutral-700/80 text-neutral-300 shrink-0">+ Ajouter</button>
+        </div>
+
+        <!-- Console Output -->
+        <div id="console-output"
+             class="h-[360px] sm:h-[440px] overflow-y-auto bg-[#0c0c0c] px-3 sm:px-4 py-3 font-mono text-[12px] sm:text-[12.5px] leading-5 text-neutral-200 space-y-1 break-words">
+          <div class="text-neutral-500">Initialisation de la console...</div>
+        </div>
+
+        <!-- Command Input Bar -->
+        <form id="command-form" class="border-t border-neutral-800/80 bg-[#121212] px-3 py-2 flex items-center gap-2">
+          <span class="text-neutral-500 font-mono text-sm pl-1 select-none">&gt;</span>
+          <input id="command-input"
+                 type="text"
+                 autocomplete="off"
+                 placeholder="Saisissez une commande"
+                 class="flex-1 bg-transparent text-sm text-white placeholder-neutral-500 focus:outline-none py-1 font-mono" />
+          <button type="submit"
+                  aria-label="Envoyer la commande"
+                  class="ui-button-secondary w-8 h-8 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: 2x2 Live Resource Sparkline Cards (5/12) -->
+      <section class="lg:col-span-5 grid grid-cols-2 gap-3">
+        <!-- Memory -->
+        <div class="rounded-lg border border-white/10 bg-neutral-900/60 p-4 flex flex-col justify-between min-h-[172px]">
+          <div>
+            <div class="text-xs font-medium text-neutral-400">Mémoire</div>
+            <div id="metric-mem" class="text-xl sm:text-2xl font-semibold text-neutral-100 mt-1.5 tabular-nums">0.00 GiB</div>
+            <div id="metric-mem-limit" class="text-[11px] text-neutral-400 mt-0.5 tabular-nums">sur 4.00 GiB</div>
+          </div>
+          <div class="h-12 mt-4 flex items-end">
+            <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <path id="spark-mem-area" d="" fill="rgba(210,70,12,0.18)"></path>
+              <path id="spark-mem-line" d="M0,34 L120,34" fill="none" stroke="var(--velt-accent)" stroke-width="1.75" stroke-linecap="round"></path>
+              <rect id="spark-mem-dot" x="116" y="31" width="5" height="5" rx="1.5" fill="var(--velt-accent)"></rect>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CPU -->
+        <div class="rounded-lg border border-white/10 bg-neutral-900/60 p-4 flex flex-col justify-between min-h-[172px]">
+          <div>
+            <div class="text-xs font-medium text-neutral-400">CPU</div>
+            <div id="metric-cpu" class="text-xl sm:text-2xl font-semibold text-neutral-100 mt-1.5 tabular-nums">0.00%</div>
+            <div id="metric-cpu-limit" class="text-[11px] text-neutral-400 mt-0.5 tabular-nums">sur 200% CPU</div>
+          </div>
+          <div class="h-12 mt-4 flex items-end">
+            <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <path id="spark-cpu-area" d="" fill="rgba(210,70,12,0.18)"></path>
+              <path id="spark-cpu-line" d="M0,34 L120,34" fill="none" stroke="var(--velt-accent)" stroke-width="1.75" stroke-linecap="round"></path>
+              <rect id="spark-cpu-dot" x="116" y="31" width="5" height="5" rx="1.5" fill="var(--velt-accent)"></rect>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Disk -->
+        <div class="rounded-lg border border-white/10 bg-neutral-900/60 p-4 flex flex-col justify-between min-h-[172px]">
+          <div>
+            <div class="text-xs font-medium text-neutral-400">Disque</div>
+            <div id="metric-disk" class="text-xl sm:text-2xl font-semibold text-neutral-100 mt-1.5 tabular-nums">0.00 GiB</div>
+            <div id="metric-disk-limit" class="text-[11px] text-neutral-400 mt-0.5 tabular-nums">sur 20.00 GiB</div>
+          </div>
+          <div class="h-12 mt-4 flex items-end">
+            <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <path id="spark-disk-area" d="" fill="rgba(210,70,12,0.18)"></path>
+              <path id="spark-disk-line" d="M0,34 L120,34" fill="none" stroke="var(--velt-accent)" stroke-width="1.75" stroke-linecap="round"></path>
+              <rect id="spark-disk-dot" x="116" y="31" width="5" height="5" rx="1.5" fill="var(--velt-accent)"></rect>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Network -->
+        <div class="rounded-lg border border-white/10 bg-neutral-900/60 p-4 flex flex-col justify-between min-h-[172px]">
+          <div>
+            <div class="text-xs font-medium text-neutral-400">Réseau</div>
+            <div id="metric-net" class="text-xl sm:text-2xl font-semibold text-neutral-100 mt-1.5 tabular-nums">0 B/s</div>
+            <div id="metric-net-sub" class="text-[11px] text-neutral-400 mt-0.5 tabular-nums truncate">↑ 0 B envoyés</div>
+          </div>
+          <div class="h-12 mt-4 flex items-end">
+            <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <path id="spark-net-area" d="" fill="rgba(210,70,12,0.18)"></path>
+              <path id="spark-net-line" d="M0,34 L120,34" fill="none" stroke="var(--velt-accent)" stroke-width="1.75" stroke-linecap="round"></path>
+              <rect id="spark-net-dot" x="116" y="31" width="5" height="5" rx="1.5" fill="var(--velt-accent)"></rect>
+            </svg>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- CPU -->
-    <div class="velt-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-      <div>
-        <div class="text-xs sm:text-sm text-zinc-400">CPU</div>
-        <div id="metric-cpu" class="text-xl sm:text-2xl font-semibold text-white mt-1.5 tabular-nums">0.00%</div>
-        <div id="metric-cpu-limit" class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 tabular-nums">sur 200% CPU</div>
-      </div>
-      <div class="h-10 mt-3 flex items-end">
-        <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full">
-          <path id="spark-cpu-area" d="" fill="rgba(234,88,12,0.16)"></path>
-          <path id="spark-cpu-line" d="M0,34 L120,34" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"></path>
-          <circle id="spark-cpu-dot" cx="118" cy="34" r="2.5" fill="#f97316"></circle>
-        </svg>
-      </div>
-    </div>
+    <!-- Server Info & Private Notes -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <section class="lg:col-span-7 ui-frame">
+        <div class="ui-frame-inner p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-medium text-neutral-100">Informations du serveur</div>
+            <div id="server-desc" class="text-xs text-neutral-400 mt-0.5">Chargement...</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-neutral-400 shrink-0">
+            <button type="button" id="velt-fav-btn" onclick="toggleServerFavorite()" class="ui-button-secondary px-2.5 py-1 text-xs transition">☆ Épingler</button>
+            <span>Uptime : <span id="metric-uptime" class="text-neutral-200 font-mono">—</span></span>
+            <span class="text-neutral-600">•</span>
+            <span>ID : <span class="text-neutral-200 font-mono"><%= currentId %></span></span>
+          </div>
+        </div>
+      </section>
 
-    <!-- Disk -->
-    <div class="velt-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-      <div>
-        <div class="text-xs sm:text-sm text-zinc-400">Disque</div>
-        <div id="metric-disk" class="text-xl sm:text-2xl font-semibold text-white mt-1.5 tabular-nums">0.00 GiB</div>
-        <div id="metric-disk-limit" class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 tabular-nums">sur 20.00 GiB</div>
-      </div>
-      <div class="h-10 mt-3 flex items-end">
-        <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full">
-          <path id="spark-disk-area" d="" fill="rgba(234,88,12,0.18)"></path>
-          <path id="spark-disk-line" d="M0,34 L120,34" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"></path>
-          <circle id="spark-disk-dot" cx="118" cy="34" r="2.5" fill="#f97316"></circle>
-        </svg>
-      </div>
+      <section class="lg:col-span-5 ui-frame">
+        <div class="ui-frame-inner p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-medium text-neutral-300">Notes privées</div>
+            <button type="button" onclick="saveServerNote()" class="ui-button-accent px-2.5 py-1 text-[11px] font-medium">Enregistrer</button>
+          </div>
+          <textarea id="velt-server-note" rows="2" placeholder="Ex : IP backup, version plugins, rappels..." class="w-full px-3 py-2 rounded-md bg-black/50 border border-neutral-800 text-xs text-neutral-200 placeholder-neutral-500 outline-none focus:border-neutral-600 resize-y"></textarea>
+        </div>
+      </section>
     </div>
-
-    <!-- Network -->
-    <div class="velt-card p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-      <div>
-        <div class="text-xs sm:text-sm text-zinc-400">Réseau</div>
-        <div id="metric-net" class="text-xl sm:text-2xl font-semibold text-white mt-1.5 tabular-nums">0 B/s</div>
-        <div id="metric-net-sub" class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 tabular-nums truncate">↑ 0 B envoyés</div>
-      </div>
-      <div class="h-10 mt-3 flex items-end">
-        <svg viewBox="0 0 120 36" preserveAspectRatio="none" class="w-full h-full">
-          <path id="spark-net-area" d="" fill="rgba(234,88,12,0.16)"></path>
-          <path id="spark-net-line" d="M0,34 L120,34" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"></path>
-          <circle id="spark-net-dot" cx="118" cy="34" r="2.5" fill="#f97316"></circle>
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- Minimalist Server Meta / Renewal footer -->
-  <section class="velt-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div>
-      <div class="text-sm font-medium text-white">Informations du serveur</div>
-      <div id="server-desc" class="text-xs text-zinc-400 mt-0.5">Chargement...</div>
-    </div>
-    <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-400 shrink-0">
-      <button type="button" id="velt-fav-btn" onclick="toggleServerFavorite()" class="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.1] hover:border-white/[0.2] text-zinc-300 transition">☆ Épingler</button>
-      <span>Uptime : <span id="metric-uptime" class="text-zinc-200 font-mono">—</span></span>
-      <span class="text-zinc-600">•</span>
-      <span>ID : <span class="text-zinc-200 font-mono"><%= currentId %></span></span>
-    </div>
-  </section>
-
-  <!-- Private Server Notes (Velt v2) -->
-  <section class="velt-card p-4 space-y-2">
-    <div class="flex items-center justify-between">
-      <div class="text-xs font-medium text-zinc-300">Notes privées</div>
-      <button type="button" onclick="saveServerNote()" class="px-2.5 py-1 rounded-md text-[11px] font-medium text-white" style="background: var(--velt-accent)">Enregistrer</button>
-    </div>
-    <textarea id="velt-server-note" rows="2" placeholder="Ex : IP backup, version plugins, rappels..." class="w-full px-3 py-2 rounded-md bg-black/35 border border-white/[0.08] text-xs text-zinc-200 placeholder-zinc-500 outline-none focus:border-white/25 resize-y"></textarea>
-  </section>
-</main>
+  </main>
+</div>
 
 <script>
 const serverId = <%- JSON.stringify(currentId) %>;
@@ -305,8 +350,8 @@ function updateSpark(prefix, arr, maxVal) {
   const a = `${d} L${coords[coords.length-1][0].toFixed(1)},36 L${coords[0][0].toFixed(1)},36 Z`;
   line.setAttribute('d', d);
   area.setAttribute('d', a);
-  dot.setAttribute('cx', coords[coords.length-1][0].toFixed(1));
-  dot.setAttribute('cy', coords[coords.length-1][1].toFixed(1));
+  dot.setAttribute('x', (coords[coords.length-1][0] - 2.5).toFixed(1));
+  dot.setAttribute('y', (coords[coords.length-1][1] - 2.5).toFixed(1));
 }
 
 function setStatusUI(state) {
@@ -319,10 +364,10 @@ function setStatusUI(state) {
   const restartBtn = document.getElementById('restart-btn');
   const stopBtn = document.getElementById('stop-btn');
 
-  const dotClass = state === 'running' ? 'status-dot-online'
-    : (state === 'starting' || state === 'stopping') ? 'status-dot-starting animate-pulse-soft'
-    : 'status-dot-offline';
-  const label = state === 'running' ? 'En cours d’exécution'
+  const toneClass = state === 'running' ? 'ui-tone-success'
+    : (state === 'starting' || state === 'stopping') ? 'ui-tone-warning animate-pulse-soft'
+    : 'ui-tone-neutral';
+  const label = state === 'running' ? 'En cours d\'exécution'
     : state === 'starting' ? 'Démarrage...'
     : state === 'stopping' ? 'Arrêt...'
     : 'Arrêté';
@@ -330,7 +375,7 @@ function setStatusUI(state) {
 
   [dot, tDot].forEach(el => {
     if (!el) return;
-    el.className = el.id === 'srv-status-dot' ? `w-3 h-3 rounded-full shrink-0 ${dotClass}` : `w-2.5 h-2.5 rounded-full ${dotClass}`;
+    el.className = `ui-status-square ${toneClass}`;
   });
   if (txt) txt.textContent = label;
   if (tTxt) tTxt.textContent = tLabel;
@@ -357,7 +402,7 @@ function appendConsoleLine(raw) {
   const row = document.createElement('div');
   row.className = 'flex gap-2.5 items-start';
   if (timeMatch) {
-    row.innerHTML = `<span class="text-zinc-600 select-none shrink-0 tabular-nums">${timeMatch[1]}</span><span class="min-w-0 break-words"></span>`;
+    row.innerHTML = `<span class="console-ts select-none shrink-0 tabular-nums">${timeMatch[1]}</span><span class="min-w-0 break-words"></span>`;
     row.querySelector('span:last-child').textContent = timeMatch[2];
   } else {
     row.textContent = cleaned;
@@ -371,7 +416,7 @@ function appendConsoleLine(raw) {
 
 function clearConsole() {
   const out = document.getElementById('console-output');
-  if (out) out.innerHTML = '<div class="text-zinc-500">Console effacée.</div>';
+  if (out) out.innerHTML = '<div class="text-neutral-500">Console effacée.</div>';
   seenLogs.clear();
   hasClearedPlaceholder = false;
 }
@@ -400,8 +445,11 @@ async function fetchServerInfo() {
     const json = await res.json();
     const attr = json.attributes || {};
     serverLimits = attr.limits || serverLimits;
-    document.getElementById('server-name').textContent = attr.name || serverId;
-    document.getElementById('switcher-server-name').textContent = attr.name || serverId;
+    const srvName = attr.name || serverId;
+    ['server-name', 'switcher-server-name', 'sidebar-server-name', 'breadcrumb-server-name'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = srvName;
+    });
     document.getElementById('server-node').textContent = attr.node || 'node-01';
     document.getElementById('server-desc').textContent = attr.description || 'Aucune description';
     document.getElementById('metric-mem-limit').textContent = `sur ${(serverLimits.memory / 1024).toFixed(2)} GiB`;
@@ -418,6 +466,7 @@ async function fetchServerInfo() {
 function handleStats(stats) {
   if (!stats) return;
   if (stats.state) setStatusUI(stats.state);
+
   const memBytes = stats.memory_bytes || 0;
   const cpuPct = stats.cpu_absolute || 0;
   const diskBytes = stats.disk_bytes || 0;
@@ -539,7 +588,6 @@ document.getElementById('command-form').addEventListener('submit', (e) => {
   }
 });
 
-// Velt v2: Command history (↑ / ↓), Log filter, Copy/Download, Snippets, Notes, Favorites
 const cmdHistory = [];
 let cmdHistoryIdx = -1;
 let autoScrollEnabled = true;
@@ -561,7 +609,7 @@ document.getElementById('command-input').addEventListener('keydown', (e) => {
 function toggleAutoScroll() {
   autoScrollEnabled = !autoScrollEnabled;
   const btn = document.getElementById('autoscroll-btn');
-  if (btn) btn.className = 'hover:text-white transition text-[11px] ' + (autoScrollEnabled ? 'text-emerald-400' : 'text-zinc-500');
+  if (btn) btn.className = 'hover:text-white transition text-[11px] ' + (autoScrollEnabled ? 'text-emerald-400' : 'text-neutral-500');
   window.VeltToast?.(autoScrollEnabled ? 'Auto-scroll activé' : 'Auto-scroll désactivé', 'info', 1400);
 }
 
@@ -601,10 +649,10 @@ function renderSnippetsBar(snippets) {
   list.innerHTML = '';
   (snippets || []).forEach((s) => {
     const wrap = document.createElement('span');
-    wrap.className = 'inline-flex items-center rounded bg-white/[0.04] border border-white/[0.08] overflow-hidden shrink-0';
+    wrap.className = 'inline-flex items-center rounded bg-neutral-800/70 border border-neutral-700/70 overflow-hidden shrink-0';
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'px-2 py-0.5 text-zinc-200 hover:bg-white/[0.08] transition';
+    btn.className = 'px-2 py-0.5 text-neutral-200 hover:bg-neutral-800 transition';
     btn.textContent = s.label;
     btn.title = s.cmd;
     btn.onclick = () => {
@@ -617,7 +665,7 @@ function renderSnippetsBar(snippets) {
     };
     const del = document.createElement('button');
     del.type = 'button';
-    del.className = 'px-1.5 py-0.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition';
+    del.className = 'px-1.5 py-0.5 text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition';
     del.textContent = '×';
     del.onclick = () => window.VeltV2?.deleteSnippet(s.id);
     wrap.append(btn, del);
